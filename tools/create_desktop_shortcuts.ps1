@@ -1,7 +1,7 @@
 ﻿# =============================================
 # Even Codex Design Desktop Workspace Generator
 #
-# Version: 2.3.4
+# Version: 2.3.5
 #
 # 功能：
 # 1. 自动识别当前项目根目录
@@ -33,7 +33,7 @@ $ErrorActionPreference = "Stop"
 
 . (Join-Path $PSScriptRoot "lib\adobe_installation.ps1")
 
-$ToolVersion = "2.3.4"
+$ToolVersion = "2.3.5"
 
 
 # =============================================
@@ -1317,6 +1317,19 @@ function New-EvenShortcut {
                 $LegacyLink = $WScriptShell.CreateShortcut($LegacyFile)
                 if ($LegacyLink.Description -eq "打开 $Product Beta 安装脚本目录" -and
                     $LegacyLink.TargetPath -eq $TargetPath) {
+                    Move-Item -LiteralPath $LegacyFile -Destination $ShortcutFile -ErrorAction Stop
+                }
+            }
+        }
+
+        # 迁移旧代理入口，仅处理指向本仓库受管脚本的快捷方式。
+        if ($ShortcutName -eq "Codex 与 GitHub 统一代理配置") {
+            $LegacyFile = Join-Path $ShortcutFolder "Codex 代理环境配置.lnk"
+            if ((Test-Path -LiteralPath $LegacyFile -PathType Leaf) -and
+                -not (Test-Path -LiteralPath $ShortcutFile)) {
+                $LegacyLink = $WScriptShell.CreateShortcut($LegacyFile)
+                if ($LegacyLink.TargetPath -eq $TargetPath -and
+                    $LegacyLink.Arguments -eq $Arguments) {
                     Move-Item -LiteralPath $LegacyFile -Destination $ShortcutFile -ErrorAction Stop
                 }
             }

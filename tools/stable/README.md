@@ -24,3 +24,8 @@
 
 - `create_codex_env_v1.0.0.ps1`：原代理环境生成器，仅供比对；旧版直接覆盖且不备份，不建议恢复为日常入口。
 - `create_desktop_shortcuts_v2.3.3.ps1`：加入代理环境恢复入口前的快捷方式生成器。
+
+- `create_codex_env_v1.1.0.ps1`：统一 Git 代理前的 Codex 环境配置版本，仅供比对。
+- `create_codex_env_v1.2.0.ps1`：统一 Y/N 确认前的代理配置版本，仅供比对。
+- `git_publish_v2.1.0.ps1`：统一 Y/N 确认前的 GitHub 发布版本，仅供比对。
+- `create_desktop_shortcuts_v2.3.4.ps1`：统一代理桌面入口命名前的工作台生成器，仅供比对。

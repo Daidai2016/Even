@@ -433,7 +433,7 @@ AI辅助流程
 
 ## 当前生产入口
 
-- `../jsx/large_format_single_file_process_v22.jsx`：单文件大画面输出，按源文件类型输出 JPG 或 TIFF；图像与报告均保存成功后，关闭输入文档且不保存修改。取消或输出失败时保留窗口；V21 原版保留。
+- `../jsx/large_format_single_file_process_v23.jsx`：单文件大画面输出，按源文件类型输出 JPG 或 TIFF；图像与报告均保存成功后，关闭输入文档且不保存修改。低分辨率与覆盖输出统一输入 Y 同意、N 取消；取消或输出失败时保留窗口；V21、V22 原版保留。
 - `../jsx/large_format_batch_output_v30.jsx`：批量大画面输出，按源文件类型输出 JPG 或 TIFF，保留 V29 的写入检查修复。单文件与批量脚本处理范围不同，不相互替代。
 
 两版统一使用 JPG 品质 12、基线标准；TIFF 单图层、LZW 无损压缩并保留透明。V20 与 V29 原版保留。具体规格和验证结果见 [V21 / V30 格式同步说明](output_formats_v21_v30.md)。

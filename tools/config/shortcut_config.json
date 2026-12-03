@@ -64,11 +64,11 @@
         },
 
         {
-            "name": "Codex 代理环境配置",
+            "name": "Codex 与 GitHub 统一代理配置",
             "group": "01_开发工具",
             "type": "codex_env",
             "icon": "environment_check.ico",
-            "description": "检测代理和 HTTPS 连通性，预览并确认后备份更新 Codex .env"
+            "description": "一次检测代理与连通性；Y 同意、N 取消；备份更新 Codex .env 并同步本仓库 Git，失败回退"
         },
 
         {
@@ -76,7 +76,7 @@
             "group": "01_开发工具",
             "type": "codex_env_restore",
             "icon": "environment_check.ico",
-            "description": "选择 Codex .env 备份，确认后恢复；恢复前保留当前文件"
+            "description": "选择历史备份，Y 同意、N 取消；仅恢复 Codex .env，保留当前文件备份，不回退 Git 代理"
         },
 
         {

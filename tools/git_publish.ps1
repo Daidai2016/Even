@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design GitHub 安全发布 V2.1.0
+# Codex Design GitHub 安全发布 V2.1.1
 # Windows PowerShell 5.1 / UTF-8 with BOM
 #
 # 功能：
@@ -987,13 +987,13 @@ try {
             Write-Host ""
 
             $DeletionConfirmation = Read-Host `
-                "确认这些删除都是预期操作吗？输入 YES 继续"
+                "是否包含上述删除继续发布？（Y/N）"
 
             $DeletionConfirmationText = (
                 [string]$DeletionConfirmation
             ).Trim().ToUpperInvariant()
 
-            if ($DeletionConfirmationText -ne "YES") {
+            if ($DeletionConfirmationText -ne "Y") {
                 Stop-Publish `
                     -Message "用户未确认删除文件，没有执行暂存、提交或推送。"
             }
@@ -1007,13 +1007,13 @@ try {
         Write-Host ""
 
         $PublishConfirmation = Read-Host `
-            "确认上述所有变化都需要发布吗？输入 YES 继续"
+            "是否发布上述所有变化？（Y/N）"
 
         $PublishConfirmationText = (
             [string]$PublishConfirmation
         ).Trim().ToUpperInvariant()
 
-        if ($PublishConfirmationText -ne "YES") {
+        if ($PublishConfirmationText -ne "Y") {
             Stop-Publish `
                 -Message "用户取消发布，没有执行暂存、提交或推送。"
         }
