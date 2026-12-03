@@ -15,3 +15,6 @@ sandbox = "unelevated"
 [mcp_servers.adobe_illustrator]
 url = "http://localhost:18412/v1/mcp"
 bearer_token_env_var = "ADOBE_ILLUSTRATOR_MCP_BEARER_TOKEN"
+
+[mcp_servers.eagle]
+url = "http://127.0.0.1:41596/mcp"
