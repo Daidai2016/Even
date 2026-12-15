@@ -33,18 +33,11 @@ Photoshop主要作为：
 
 
 
-项目通用开发规范：
-
-参考：
-
-CODING_RULES.md
-
-
 Photoshop 局部强制规则：
 
 参考：
 
-scripts/photoshop/AGENTS.md
+scripts/AGENTS.md
 
 
 Adobe整体自动化体系：

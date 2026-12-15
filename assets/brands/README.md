@@ -13,4 +13,6 @@
 - 待提供或待确认：
 - 来源、允许用途与确认记录：
 
-同一品牌的海报、生图、Adobe制作与动态延展共用此处资料，不分别复制品牌手册。通用设计判断沿用 [共享视觉规范](../../AI_Skills/Graphic_Design/references/平面设计生图与动态视觉规范.md)。
+同一品牌的海报、生图、Adobe制作与动态延展共用此处资料，不分别复制品牌手册。通用设计判断沿用 [视觉约束取舍](../../AI_Skills/Graphic_Design/references/shared/conflict-resolution.md)。
+
+品牌参考需结合文化语境、受众经验、媒介和竞品相似风险。把风格词转成可见的形态、材质、光影或节奏，说明借鉴了哪些方法。Logo 动效见 [品牌标志演绎](../../AI_Skills/Graphic_Design/references/routes/motion/motion-hierarchy.md)。

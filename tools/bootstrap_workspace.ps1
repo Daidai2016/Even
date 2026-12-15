@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design 工作区恢复工具 V1.2.3
+# Codex Design 工作区恢复工具 V1.2.4
 # Windows PowerShell 5.1 / UTF-8 with BOM
 #
 # 功能：
@@ -595,13 +595,13 @@ try {
 
     Write-Host ""
     Write-Host "==============================================" -ForegroundColor Cyan
-    Write-Host " Codex Design 工作区恢复工具 V1.2.3" -ForegroundColor Cyan
+    Write-Host " Codex Design 工作区恢复工具 V1.2.4" -ForegroundColor Cyan
     Write-Host "==============================================" -ForegroundColor Cyan
     Write-Host ""
     Write-Host "项目目录：$script:ProjectPath"
     Write-Host "开始时间：$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
 
-    Add-Report "Codex Design 工作区恢复工具 V1.2.3"
+    Add-Report "Codex Design 工作区恢复工具 V1.2.4"
     Add-Report "=============================================="
     Add-Report "项目目录：$script:ProjectPath"
     Add-Report "开始时间：$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
@@ -670,7 +670,6 @@ try {
     $RequiredFiles = @(
         "README.md",
         "AGENTS.md",
-        "CODING_RULES.md",
         ".editorconfig",
         ".gitattributes",
         ".gitignore",

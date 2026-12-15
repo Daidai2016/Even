@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 个人安全基线 | 用户 Codex 配置与全局 `AGENTS.md` | 默认审批、沙箱和跨项目安全底线 |
 | 项目运行配置 | `.codex/config.toml` | 本仓库审批、沙箱、Hooks 和 Illustrator MCP |
-| 项目治理 | `AGENTS.md`、`CODING_RULES.md` | 仓库、生产、安全和交付规则 |
+| 项目治理 | `AGENTS.md` | 仓库、生产、安全和交付规则 |
 | 自动门禁 | `.codex/hooks.json`、`.codex/hooks/` | 工具调用前阻止危险命令，相关文件内容变化后执行去重验证提示 |
 | Skill 源文件 | `AI_Skills/` | 按专业分类维护共享规范、具体 Skill 和初始版本 |
 | 能力封装 | `plugins/`、`.agents/plugins/` | 正式能力与已登记本地测试包；准入口径见 `docs/AIGC_CREATIVE_RULES.md` |
@@ -43,7 +43,7 @@
 
 创意内容从 `experiments/` 开始。Skill 的共享规则、具体入口和初始版本在 `AI_Skills/` 按专业分类维护，并显式记录实验来源与验证状态。只有具备代表性正反样本、来源和授权记录、人工视觉评审与复测证据时，才选择晋级到 `prompts/`、`workflows/`，或把窄范围 Skill 封装到 `plugins/` 并加入本地市场。仓库插件 `codex-design-workflows` 提供这一流程，不将未验证方向包装成正式能力。
 
-`AI_Skills/` 是源文件管理层，`plugins/` 是安装分发层。正式分发须经过晋级；现有静态视觉测试包按 `docs/AIGC_CREATIVE_RULES.md` 第 8.1 节维护，安装状态不得作为生产能力结论。
+`AI_Skills/` 是源文件管理层，`plugins/` 是安装分发层。正式分发须经过晋级；现有静态视觉测试包按 `docs/AIGC_CREATIVE_RULES.md` “已登记的本地测试分发”一节维护，安装状态不得作为生产能力结论。
 
 ## 操作入口
 

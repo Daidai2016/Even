@@ -5,35 +5,45 @@
 
     function isEditable(frame) {
         if (!frame.editable) { return false; }
-        var item = frame;
-        while (item && item.typename !== "Document") {
+        for (var item = frame; item && item.typename !== "Document"; item = item.parent) {
             if (item.locked || item.hidden || item.visible === false) { return false; }
-            item = item.parent;
         }
         return true;
     }
 
-    function getParagraph(doc) {
-        var selection = doc.selection;
-        // With the Type tool, even a blinking caret is exposed as a zero-length TextRange.
-        if (!selection || selection.typename !== "TextRange") { return null; }
-
-        var paragraphs = selection.story.textRange.paragraphs;
-        for (var i = 0; i < paragraphs.length; i++) {
-            var paragraph = paragraphs[i];
-            if (selection.start >= paragraph.start && selection.start <= paragraph.end) {
-                if (selection.end > paragraph.end) { return null; }
-                return paragraph;
-            }
+    // 文字光标也是 TextRange。段落包含末端，串联框仅在最后一框包含末端。
+    function currentTarget(selection, type) {
+        if (!selection) { return null; }
+        if (selection.typename !== "TextRange") {
+            var item = type !== "Paragraph" && selection.length === 1 && selection[0];
+            return item && item.typename === type ? item : null;
+        }
+        if (type === "GroupItem") { return null; }
+        var paragraph = type === "Paragraph", offset = selection.start;
+        var items = paragraph ? selection.story.textRange.paragraphs : selection.story.textFrames;
+        for (var i = 0, n = items.length; i < n; i++) {
+            var range = paragraph ? items[i] : items[i].textRange;
+            if (offset < range.start || offset > range.end) { continue; }
+            if (paragraph) { return selection.end <= range.end ? range : null; }
+            if (offset < range.end || i === n - 1) { return items[i]; }
         }
         return null;
+    }
+
+    function collectGroupFrames(group, frames) {
+        if (group.locked || group.hidden) { return; }
+        var items = group.pageItems;
+        for (var i = 0; i < items.length; i++) {
+            var item = items[i];
+            if (item.typename === "TextFrame") { frames.push(item); }
+            else if (item.typename === "GroupItem") { collectGroupFrames(item, frames); }
+        }
     }
 
     function isOnArtboard(frame, rect) {
         // A frame that crosses the artboard edge is assigned by its center.
         var bounds = frame.geometricBounds;
-        var x = (bounds[0] + bounds[2]) / 2;
-        var y = (bounds[1] + bounds[3]) / 2;
+        var x = (bounds[0] + bounds[2]) / 2, y = (bounds[1] + bounds[3]) / 2;
         return x >= rect[0] && x <= rect[2] && y <= rect[1] && y >= rect[3];
     }
 
@@ -44,39 +54,37 @@
         return range;
     }
 
-    function addMatch(entry, start, end) {
-        var runs = entry.runs;
-        var last = runs.length ? runs[runs.length - 1] : null;
-        if (last && last.end === start) {
-            last.end = end;
-        } else {
-            runs.push({start: start, end: end});
-        }
+    function appendRun(runs, start, end) {
+        var last = runs[runs.length - 1];
+        if (last && last.end === start) { last.end = end; }
+        else { runs.push({start: start, end: end}); }
     }
 
-    function findMatches(entry, range) {
-        var contents = range.contents;
+    function findMatches(entry) {
+        var range = makeRange(entry.story, entry.start, entry.end);
+        var contents = range.contents, count = 0;
+        function record(start, end) {
+            appendRun(entry.runs, start, end);
+            count += end - start;
+        }
         if (contents.length === range.end - range.start) {
-            var pattern = /[A-Za-z0-9]+/g;
-            var match;
+            var pattern = /[A-Za-z0-9]+/g, match, offset = range.start;
             while ((match = pattern.exec(contents)) !== null) {
-                var start = range.start + match.index;
-                addMatch(entry, start, start + match[0].length);
+                var start = offset + match.index;
+                record(start, start + match[0].length);
             }
-            return;
-        }
-
-        // Use Illustrator offsets if the host counts a Unicode sequence differently.
-        var characters = range.characters;
-        for (var i = 0; i < characters.length; i++) {
-            var character = characters[i];
-            if (/^[A-Za-z0-9]+$/.test(character.contents)) {
-                addMatch(entry, character.start, character.end);
+        } else {
+            // Unicode 长度不一致时，使用 Illustrator 的字符偏移。
+            var chars = range.characters;
+            for (var i = 0, n = chars.length; i < n; i++) {
+                var ch = chars[i];
+                if (/^[A-Za-z0-9]+$/.test(ch.contents)) { record(ch.start, ch.end); }
             }
         }
+        return count;
     }
 
-    function scan(doc, scope, paragraph) {
+    function scan(doc, scope, target) {
         var result = {entries: [], count: 0};
         var previousCoordinates = app.coordinateSystem;
         try {
@@ -85,26 +93,24 @@
             }
             var rect = scope === "artboard" ?
                 doc.artboards[doc.artboards.getActiveArtboardIndex()].artboardRect : null;
-            var frames = scope === "paragraph" ? paragraph.story.textFrames : doc.textFrames;
+            var frames;
+            if (scope === "paragraph") { frames = target.story.textFrames; }
+            else if (scope === "frame") { frames = [target]; }
+            else if (scope === "group") { frames = []; collectGroupFrames(target, frames); }
+            else { frames = doc.textFrames; }
             for (var i = 0; i < frames.length; i++) {
                 var frame = frames[i];
                 if (!isEditable(frame) || (rect && !isOnArtboard(frame, rect))) { continue; }
                 var frameRange = frame.textRange;
-                var story = frameRange.story;
-                var start = frameRange.start;
-                var end = frameRange.end;
+                var start = frameRange.start, end = frameRange.end;
                 if (scope === "paragraph") {
-                    start = Math.max(start, paragraph.start);
-                    end = Math.min(end, paragraph.end);
+                    start = Math.max(start, target.start);
+                    end = Math.min(end, target.end);
                 }
                 if (start >= end) { continue; }
-                var entry = {frame: frame, story: story, start: start, end: end, runs: []};
-                findMatches(entry, makeRange(story, start, end));
-                if (!entry.runs.length) { continue; }
-                result.entries.push(entry);
-                for (var j = 0; j < entry.runs.length; j++) {
-                    result.count += entry.runs[j].end - entry.runs[j].start;
-                }
+                var entry = {frame: frame, story: frameRange.story, start: start, end: end, runs: []};
+                result.count += findMatches(entry);
+                if (entry.runs.length) { result.entries.push(entry); }
             }
         } finally {
             if (scope === "artboard") { app.coordinateSystem = previousCoordinates; }
@@ -113,9 +119,7 @@
     }
 
     function hasExactSelection(entry) {
-        var selection = entry.frame.textSelection;
-        var actual = [];
-        var i;
+        var selection = entry.frame.textSelection, actual = [], i;
         for (i = 0; i < selection.length; i++) {
             // A threaded story can expose the same selection to more than one frame.
             var start = Math.max(selection[i].start, entry.start);
@@ -123,14 +127,14 @@
             if (start < end) { actual.push({start: start, end: end}); }
         }
         actual.sort(function (a, b) { return a.start - b.start; });
-        var merged = {runs: []};
+        var merged = [];
         for (i = 0; i < actual.length; i++) {
-            addMatch(merged, actual[i].start, actual[i].end);
+            appendRun(merged, actual[i].start, actual[i].end);
         }
-        if (merged.runs.length !== entry.runs.length) { return false; }
+        if (merged.length !== entry.runs.length) { return false; }
         for (i = 0; i < entry.runs.length; i++) {
-            if (merged.runs[i].start !== entry.runs[i].start ||
-                merged.runs[i].end !== entry.runs[i].end) { return false; }
+            if (merged[i].start !== entry.runs[i].start ||
+                merged[i].end !== entry.runs[i].end) { return false; }
         }
         return true;
     }
@@ -167,10 +171,9 @@
         var families = [];
         var byName = {};
         var fonts = app.textFonts;
-        for (var i = 0; i < fonts.length; i++) {
+        for (var i = 0, n = fonts.length; i < n; i++) {
             var font = fonts[i];
-            var name = font.family;
-            var key = "$" + name;
+            var name = font.family, key = "$" + name;
             if (!byName[key]) {
                 byName[key] = {name: name, fonts: []};
                 families.push(byName[key]);
@@ -224,14 +227,12 @@
         // Resolve the fixed story offsets again on each write. Font and size changes can reflow frames.
         for (var i = 0; i < result.entries.length; i++) {
             var entry = result.entries[i];
-            var storyRange = entry.story.textRange;
-            var characters = storyRange.characters;
+            var storyRange = entry.story.textRange, characters = storyRange.characters;
             for (var j = 0; j < entry.runs.length; j++) {
                 var run = entry.runs[j];
                 var following = run.end < storyRange.end ? characters[run.end - storyRange.start] : null;
                 var hasLineEnding = following && /^[\r\n\u0003]$/.test(following.contents);
-                var original = [];
-                var k;
+                var original = [], k;
                 if (hasLineEnding) {
                     // Illustrator may extend formatting from the last character to the line separator.
                     var endingAttributes = following.characterAttributes;
@@ -263,31 +264,41 @@
     function main() {
         if (!app.documents.length) { alert("请先打开 Illustrator 文档。", TITLE); return; }
         var doc = app.activeDocument;
-        var paragraph = getParagraph(doc);
+        var selection = doc.selection;
         var win = new Window("dialog", TITLE);
         win.alignChildren = "fill";
-        var scopes = win.add("group");
-        var paragraphButton = scopes.add("button", undefined, "选中段落西文");
-        var boardButton = scopes.add("button", undefined, "选中画板西文");
-        var docButton = scopes.add("button", undefined, "选中文档西文");
-        var hint = win.add("statictext", undefined, "段落取自文字光标，画板取自当前活动画板。");
-        paragraphButton.enabled = paragraph !== null;
-        if (!paragraph) { hint.text = "段落模式需先用文字工具将光标置于一个段落。"; }
+        function scopeButton(row, scope, name, type) {
+            var target = type ? currentTarget(selection, type) : undefined;
+            var button = row.add("button", undefined, "选中" + name + "西文");
+            button.enabled = target !== null;
+            button.onClick = function () { choose(scope, "当前" + name, target); };
+        }
+        var local = win.add("group");
+        scopeButton(local, "paragraph", "段落", "Paragraph");
+        scopeButton(local, "frame", "文本框", "TextFrame");
+        scopeButton(local, "group", "编组", "GroupItem");
+        var globalRow = win.add("group");
+        scopeButton(globalRow, "artboard", "画板");
+        scopeButton(globalRow, "document", "文档");
+        var hint = win.add("statictext", undefined,
+            "段落和文本框可用文字光标定位。\n也可用选择工具选中单个文本框或编组。", {multiline: true});
+        hint.preferredSize = [430, 38];
         var edit = win.add("checkbox", undefined, "在脚本中调整字符参数");
         var panel = win.add("panel", undefined, "字符参数");
         panel.alignChildren = "left";
         var fontRow = panel.add("group");
         var useFont = fontRow.add("checkbox", undefined, "字体与字重");
-        var family = fontRow.add("dropdownlist");
-        var style = fontRow.add("dropdownlist");
+        var family = fontRow.add("dropdownlist"), style = fontRow.add("dropdownlist");
         family.preferredSize.width = 190;
         style.preferredSize.width = 125;
         family.enabled = style.enabled = false;
         var fonts = null;
-        var size = field("字号（pt）", "12");
-        var fill = field("填充色（HEX）", "#000000");
-        var tracking = field("字距（千分之一 em）", "0");
-        var shift = field("基线偏移（pt）", "0");
+        var fields = [
+            field("size", "字号", "（pt）", "12", 0.1, 1296),
+            field("fillColor", "填充色", "（HEX）", "#000000"),
+            field("tracking", "字距", "（千分之一 em）", "0", -1000, 10000),
+            field("baselineShift", "基线偏移", "（pt）", "0", -1296, 1296)
+        ];
         panel.enabled = false;
 
         var status = win.add("statictext", undefined, "点击上方按钮选中英文和数字。", {multiline: true});
@@ -297,19 +308,25 @@
         var apply = actions.add("button", undefined, "应用参数");
         actions.add("button", undefined, "关闭", {name: "cancel"});
         apply.enabled = false;
-        var result = null;
-        var editsToApply = null;
-        var wantsSelection = false;
+        var result = null, editsToApply = null, wantsSelection = false;
 
-        function field(label, initial) {
+        function field(property, label, unit, initial, min, max) {
             var row = panel.add("group");
-            var enabled = row.add("checkbox", undefined, label);
+            var enabled = row.add("checkbox", undefined, label + unit);
             enabled.preferredSize.width = 170;
             var input = row.add("edittext", undefined, initial);
             input.characters = 12;
             input.enabled = false;
             enabled.onClick = function () { input.enabled = enabled.value; };
-            return {enabled: enabled, input: input};
+            return function (changes) {
+                if (!enabled.value) { return; }
+                var value = property === "fillColor" ? fillFrom(doc, input.text) :
+                    numberFrom(input.text, label, min, max, property === "tracking");
+                if (property === "tracking" && value === 0) {
+                    throw new Error("字距归零请直接使用 Illustrator 字符面板。");
+                }
+                changes.push({property: property, value: value});
+            };
         }
 
         function showStyles() {
@@ -355,11 +372,11 @@
                 matches.entries.length + " 个文本框。";
         }
 
-        function choose(scope, label) {
+        function choose(scope, label, target) {
             result = null;
             apply.enabled = false;
             try {
-                result = scan(doc, scope, paragraph);
+                result = scan(doc, scope, target);
                 result.label = label;
                 if (!result.count) { status.text = "此范围没有匹配的英文或数字。"; return; }
                 if (!edit.value) {
@@ -375,10 +392,6 @@
             }
         }
 
-        paragraphButton.onClick = function () { choose("paragraph", "当前段落"); };
-        boardButton.onClick = function () { choose("artboard", "当前画板"); };
-        docButton.onClick = function () { choose("document", "当前文档"); };
-
         apply.onClick = function () {
             var changes = [];
             try {
@@ -386,20 +399,7 @@
                     if (!family.selection || !style.selection) { throw new Error("请选择字体和字重。"); }
                     changes.push({property: "textFont", value: fonts[family.selection.index].fonts[style.selection.index].font});
                 }
-                if (size.enabled.value) {
-                    changes.push({property: "size", value: numberFrom(size.input.text, "字号", 0.1, 1296, false)});
-                }
-                if (fill.enabled.value) { changes.push({property: "fillColor", value: fillFrom(doc, fill.input.text)}); }
-                if (tracking.enabled.value) {
-                    var trackingValue = numberFrom(tracking.input.text, "字距", -1000, 10000, true);
-                    if (trackingValue === 0) {
-                        throw new Error("字距归零请直接使用 Illustrator 字符面板。");
-                    }
-                    changes.push({property: "tracking", value: trackingValue});
-                }
-                if (shift.enabled.value) {
-                    changes.push({property: "baselineShift", value: numberFrom(shift.input.text, "基线偏移", -1296, 1296, false)});
-                }
+                for (var i = 0; i < fields.length; i++) { fields[i](changes); }
                 if (!changes.length) { throw new Error("请勾选需要调整的字符参数。"); }
             } catch (error) {
                 alert(error.message, TITLE);

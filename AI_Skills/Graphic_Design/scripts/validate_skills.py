@@ -11,17 +11,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-REQUIRED_SECTIONS = {
-    "边界": ("边界", "boundary"),
-    "触发": ("触发", "trigger"),
-    "输入": ("输入", "input"),
-    "参数": ("参数", "parameters"),
-    "路由": ("路由", "routes"),
-    "工作流": ("工作流", "workflow"),
-    "输出": ("输出", "output"),
-    "审计": ("审计", "audit"),
-}
-
 REQUIRED_ARCHITECTURE_FILES = [
     "standards/VISUAL_SKILL_ARCHITECTURE.md",
     "references/shared/hierarchy.md",
@@ -125,16 +114,6 @@ def parse_frontmatter(content: str) -> tuple[dict[str, object], str]:
     return data, content[match.end():]
 
 
-def has_heading(body: str, aliases: tuple[str, ...]) -> bool:
-    for line in body.splitlines():
-        if not re.match(r"^#{2,6}\s+", line):
-            continue
-        normalized = line.lower()
-        if any(alias.lower() in normalized for alias in aliases):
-            return True
-    return False
-
-
 def local_markdown_links(body: str) -> list[str]:
     links: list[str] = []
     for target in re.findall(r"\[[^\]]+\]\(([^)]+)\)", body):
@@ -145,15 +124,6 @@ def local_markdown_links(body: str) -> list[str]:
             continue
         links.append(target.replace("/", str(Path("/")).replace("/", "\\") if sys.platform == "win32" else "/"))
     return links
-
-
-def ordered_priority_present(body: str) -> bool:
-    pattern = re.compile(
-        r"用户显式参数\s*>\s*品牌/项目硬约束\s*>\s*Skill 专属规则\s*>\s*"
-        r"(?:(?:当前命中的(?:动态)?路由(?:规则)?|当前命中的路由规则)\s*>\s*)?"
-        r"(?:静态父 Skill\s*>\s*)?共享规则\s*>\s*默认值"
-    )
-    return bool(pattern.search(body))
 
 
 def validate_test_matrix(skill_dir: Path, skill_name: str, reporter: Reporter) -> None:
@@ -172,6 +142,9 @@ def validate_test_matrix(skill_dir: Path, skill_name: str, reporter: Reporter) -
         reporter.fail(scope, f"测试矩阵无法按 UTF-8 JSON 解析：{exc}")
         return
 
+    if not isinstance(matrix, dict):
+        reporter.fail(scope, "测试矩阵必须是对象")
+        return
     if matrix.get("skill") != skill_name:
         reporter.fail(scope, "测试矩阵 skill 与 frontmatter name 不一致")
     else:
@@ -181,7 +154,10 @@ def validate_test_matrix(skill_dir: Path, skill_name: str, reporter: Reporter) -
     if not isinstance(cases, list):
         reporter.fail(scope, "cases 必须是数组")
         return
-    ids = {case.get("id") for case in cases if isinstance(case, dict)}
+    if any(not isinstance(case, dict) or not isinstance(case.get("id"), str) for case in cases):
+        reporter.fail(scope, "每条用例必须有字符串 ID")
+        return
+    ids = {case["id"] for case in cases}
     expected_ids = {f"T{number:02d}" for number in range(1, 21)}
     missing = sorted(expected_ids - ids)
     extra = sorted(ids - expected_ids)
@@ -190,6 +166,10 @@ def validate_test_matrix(skill_dir: Path, skill_name: str, reporter: Reporter) -
     else:
         reporter.pass_(scope, "T01-T20 共 20 条结构化用例完整")
 
+    for case in cases:
+        for field in ("prompt", "expected"):
+            if not isinstance(case.get(field), str) or not case[field].strip():
+                reporter.fail(scope, f"{case['id']} 缺少 {field}")
     trigger_cases = {case.get("id"): case for case in cases if isinstance(case, dict)}
     if all(isinstance(trigger_cases.get(test_id, {}).get("expected_trigger"), bool) for test_id in ("T01", "T02", "T03")):
         reporter.pass_(scope, "直接点名、自然语言、模糊表达均记录触发预期")
@@ -231,24 +211,15 @@ def validate_skill(skill_dir: Path, reporter: Reporter) -> None:
     else:
         reporter.fail(scope, "description 缺失")
 
-    missing_sections = [label for label, aliases in REQUIRED_SECTIONS.items() if not has_heading(body, aliases)]
-    if missing_sections:
-        reporter.fail(scope, f"缺少必需章节：{', '.join(missing_sections)}")
-    else:
-        reporter.pass_(scope, "边界/触发/输入/参数/路由/工作流/输出/审计章节完整")
-
-    if "LOCKED" in body and any(phrase in body for phrase in ("不得擅自", "不得让", "不能覆盖")):
-        reporter.pass_(scope, "定义 LOCKED 且禁止擅自修改")
-    else:
-        reporter.fail(scope, "未完整定义 LOCKED 保护规则")
-
-    if ordered_priority_present(body):
-        reporter.pass_(scope, "冲突优先级顺序正确")
-    else:
-        reporter.fail(scope, "未按用户 > 品牌/项目 > Skill > 共享 > 默认定义优先级")
-
     broken_links: list[str] = []
     links = local_markdown_links(body)
+    if not body.strip():
+        reporter.fail(scope, "Skill 正文为空")
+    targets = {(skill_dir / target).resolve() for target in links}
+    shared = skill_dir.parents[1] / "references" / "shared"
+    for filename in ("parameter-lock.md", "conflict-resolution.md"):
+        if (shared / filename).resolve() not in targets:
+            reporter.fail(scope, f"未引用共享约束：{filename}")
     for target in links:
         if not (skill_dir / target).resolve().exists():
             broken_links.append(target)
@@ -291,7 +262,7 @@ def main() -> int:
             reporter.fail("architecture", f"缺少 {relative}")
 
     skills_dir = root / "skills"
-    skill_dirs = sorted(path.parent for path in skills_dir.glob("*/SKILL.md")) if skills_dir.is_dir() else []
+    skill_dirs = sorted(path for path in skills_dir.iterdir() if path.is_dir() and not path.name.startswith((".", "__"))) if skills_dir.is_dir() else []
     if not skill_dirs:
         reporter.fail("skills", "未发现任何 skills/*/SKILL.md")
     else:

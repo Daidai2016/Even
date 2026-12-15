@@ -34,18 +34,11 @@ Illustrator主要作为：
 
 
 
-项目通用开发规范：
-
-参考：
-
-CODING_RULES.md
-
-
 Illustrator 局部强制规则：
 
 参考：
 
-scripts/illustrator/AGENTS.md
+scripts/AGENTS.md
 
 
 Adobe整体自动化体系：

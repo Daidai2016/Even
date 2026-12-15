@@ -1,23 +1,10 @@
 # Visual Skill Architecture v1.0
 
-本规范定义 `AI_Skills/Graphic_Design/` 下视觉类 Skill 的工程结构、参数语义、路由方式、审计与发布闭环。它约束 Skill 如何做判断，不把视觉创作退化为超长 Prompt。
+仅供开发、测试与分发视觉 Skill 时查阅，创作任务从对应 Skill 入口开始。
 
 ## 1. 适用范围与优先级
 
-适用于平面视觉、静态素材、海报、KV、动态海报及其创建、优化和诊断。单个 Skill 必须声明能做什么、不能做什么、输入与输出，不得无边界合并品牌、空间、文案、动效和工具自动化。
-
-冲突优先级固定为：
-
-```text
-用户显式参数
-> 品牌 / 项目硬约束
-> Skill 专属规则
-> 当前命中的路由规则
-> 共享规则
-> 默认值
-```
-
-前四级中已确认且不可改写的值标为 `LOCKED`。低级规则不能覆盖高级规则；如冲突无法同时满足，保留 `LOCKED` 并说明取舍，不得静默修改。
+每个 Skill 说明适用边界、输入与输出。沿用 [参数保护](../references/shared/parameter-lock.md) 和 [冲突处理](../references/shared/conflict-resolution.md)，动态延展保留已确认的静态参数。
 
 ## 2. 最小骨架与渐进披露
 
@@ -29,7 +16,7 @@
 └── tests/            # 结构化触发与回归用例
 ```
 
-`SKILL.md` 只承担边界、触发、输入、参数、路由、工作流、输出和审计。共享规则放在 `references/shared/`，条件规则放在 `references/routes/`。只有当前任务命中的 Task、Style、Production、Motion 路由才读取，禁止每次全量加载。
+`SKILL.md` 聚焦独有方法和使用边界，章节自由组织。引用共享参数保护及冲突处理，避免复写优先级。共享规则放在 `references/shared/`，条件规则放在 `references/routes/`。只有当前任务命中的 Task、Style、Production、Motion 路由才读取，禁止每次全量加载。
 
 ## 3. Frontmatter 与触发
 
@@ -39,7 +26,7 @@
 
 ## 4. 设计语义层
 
-用户需求先解析为九个维度，再选择规则和生产方式：
+设计 Skill 时按需选用以下维度，省略无关项。
 
 | 维度 | 必须回答的问题 |
 | --- | --- |
@@ -149,9 +136,9 @@ RECEIVE → BOUNDARY → PARSE → LOCK → CONFLICT
 ## 12. 发布闭环
 
 1. 运行仓库视觉 Skill 验证脚本与 `skill-creator` 的 `quick_validate.py`。
-2. 修复失效引用、缺失章节和测试缺口。
+2. 修复失效引用、空白入口和测试缺口。
 3. 使用代表性输入做创建、优化、诊断和边界人工测试。
 4. 记录字体授权、素材权利、品牌准确性、印刷或视频生产风险。
 5. 在干净环境重新安装或加载，验证三类触发和引用可达。
-6. 只有证据充分时才从 `initial-example` 晋级为正式能力；已登记本地测试分发沿用仓库 `docs/AIGC_CREATIVE_RULES.md` 第 8.1 节，不改变验证状态。源 Skill、插件入口、元数据和引用依赖须保持一致。
+6. 只有证据充分时才从 `initial-example` 晋级为正式能力；已登记本地测试分发沿用仓库 `docs/AIGC_CREATIVE_RULES.md` “已登记的本地测试分发”一节，不改变验证状态。源 Skill、插件入口、元数据和引用依赖须保持一致。
 7. 发布前更新使用者入口和版本记录。GitHub 发布仍遵循仓库授权与代理规则。

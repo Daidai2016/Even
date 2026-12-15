@@ -2,31 +2,13 @@
 
 app.bringToFront();
 
-
-// =================================
-// 大画面输出助手 V22
-//
-// Photoshop 27.10兼容
-//
-// 图像尺寸放大10倍输出
-//
-// 功能：
-// ppi ÷10
-// 保持像素
-// 跟随源文件格式：JPG 品质12/基线标准；TIFF 单图层/LZW/保留透明
-// 自动归档
-// 客户版输出报告
-//
-// 作者：Huaping Woo
-// 联系：huaping.woo@gmail.com
-//
-// 不修改：
-// CMYK
-// ICC
-// 像素
-// =================================
-
-
+// 大画面输出助手 V25 · Huaping Woo · huaping.woo@gmail.com
+// 分辨率除以 10，保持像素、色彩模式和 ICC，按源格式输出并生成报告。
+// 仅单个 Y 表示同意；空输入、取消及其他输入停止。
+function confirmYN(message) {
+    var answer = prompt(message + "\n\n是否继续？（Y/N）", "N");
+    return answer !== null && /^\s*y\s*$/i.test(answer);
+}
 
 function v20JoinPath(parent, leafName) {
     var base = "";
@@ -172,500 +154,128 @@ function v20WriteReport(file, text) {
     }
 }
 
-// 文件名解码
-
-function decodeFileName(name){
-
-    try{
-
+function decodeFileName(name) {
+    try {
         return decodeURIComponent(name);
-
-    }
-
-    catch(e){
-
+    } catch (e) {
         return name;
-
     }
-
 }
 
-
-
-// 读取ICC
-
-function getICCProfile(){
-
-    try{
-
-
-        var ref =
-        new ActionReference();
-
-
-
-        ref.putProperty(
-            charIDToTypeID("Prpr"),
-            stringIDToTypeID("profile")
-        );
-
-
-
-        ref.putEnumerated(
-            charIDToTypeID("Dcmn"),
-            charIDToTypeID("Ordn"),
-            charIDToTypeID("Trgt")
-        );
-
-
-
-        var desc =
-        executeActionGet(ref);
-
-
-
-        if(
-            desc.hasKey(
-                stringIDToTypeID("profile")
-            )
-        ){
-
-            return desc.getString(
-                stringIDToTypeID("profile")
-            );
-
-        }
-
-
-        return "未嵌入ICC";
-
-
-    }
-
-    catch(e){
-
+function getICCProfile() {
+    try {
+        var profile = stringIDToTypeID("profile");
+        var ref = new ActionReference();
+        ref.putProperty(charIDToTypeID("Prpr"), profile);
+        ref.putEnumerated(charIDToTypeID("Dcmn"), charIDToTypeID("Ordn"), charIDToTypeID("Trgt"));
+        var desc = executeActionGet(ref);
+        return desc.hasKey(profile) ? desc.getString(profile) : "未嵌入ICC";
+    } catch (e) {
         return "ICC读取失败";
-
     }
-
 }
 
-
-
-// 中国时间
-
-function getChinaTime(){
-
-
-    var now =
-    new Date();
-
-
-
-    function zero(n){
-
-        return n < 10 ?
-        "0"+n :
-        n;
-
+function getChinaTime() {
+    var now = new Date();
+    function zero(n) {
+        return n < 10 ? "0" + n : n;
     }
-
-
-
-    return (
-
-        now.getFullYear()+
-        "年"+
-        zero(now.getMonth()+1)+
-        "月"+
-        zero(now.getDate())+
-        "日 "+
-        zero(now.getHours())+
-        ":"+
-        zero(now.getMinutes())+
-        ":"+
-        zero(now.getSeconds())
-
-    );
-
+    return now.getFullYear() + "年" + zero(now.getMonth() + 1) + "月" + zero(now.getDate()) +
+        "日 " + zero(now.getHours()) + ":" + zero(now.getMinutes()) + ":" + zero(now.getSeconds());
 }
 
-
-
-// 判断方向
-
-function getOrientation(w,h){
-
-
-    if(w>h){
-
-        return "横版";
-
-    }
-
-
-    if(w<h){
-
-        return "竖版";
-
-    }
-
-
-    return "正方形";
-
-}
-
-
-
-// ===============================
-// 文件检查
-// ===============================
-
-
-if(app.documents.length===0){
-
-
-    alert(
-        "没有打开文件。\n\n"+
-        "请打开JPG或TIFF文件。"
-    );
-
-
+// 文件检查与输出参数
+if (app.documents.length === 0) {
+    alert("没有打开文件。\n\n请打开JPG或TIFF文件。");
     exit();
-
 }
-
-
-
-var activeDoc =
-app.activeDocument;
-
-var outputExtension = /\.jpe?g$/i.test(activeDoc.name) ? ".jpg" :
-    (/\.tiff?$/i.test(activeDoc.name) ? ".tif" : "");
-if (!outputExtension) {
+var activeDoc = app.activeDocument;
+var docName = activeDoc.name;
+var isJPG = /\.jpe?g$/i.test(docName);
+if (!isJPG && !/\.tiff?$/i.test(docName)) {
     alert("仅支持JPG/JPEG或TIF/TIFF源文件，请打开对应文件后重试。");
     exit();
 }
-var outputFormatName = outputExtension === ".jpg" ? "JPG" : "TIFF";
-var outputFormatDescription = outputExtension === ".jpg" ?
+var outputExtension = isJPG ? ".jpg" : ".tif";
+var outputFormatName = isJPG ? "JPG" : "TIFF";
+var outputFormatDescription = isJPG ?
     "JPG 品质12 / 基线标准" : "TIFF 单图层 / LZW无损压缩 / 保留透明";
 
-
-
-// ===============================
-// 读取信息
-// ===============================
-
-
-var sourcePPI =
-activeDoc.resolution;
-
-
-
-var sourceWidthCM =
-activeDoc.width.as("cm");
-
-
-var sourceHeightCM =
-activeDoc.height.as("cm");
-
-
-
-var outputPPI =
-sourcePPI / 10;
-
-
-
-var finalWidthCM =
-sourceWidthCM * 10;
-
-
-var finalHeightCM =
-sourceHeightCM * 10;
-
-
-
-var orientation =
-getOrientation(
-    finalWidthCM,
-    finalHeightCM
-);
-
-
-
-var colorMode =
-"未知";
-
-
-
-switch(activeDoc.mode){
-
-
-case DocumentMode.CMYK:
-
-    colorMode="CMYK";
-
-    break;
-
-
-
-case DocumentMode.RGB:
-
-    colorMode="RGB";
-
-    break;
-
-
-
-case DocumentMode.LAB:
-
-    colorMode="Lab";
-
-    break;
-
-
-
-case DocumentMode.GRAYSCALE:
-
-    colorMode="灰度";
-
-    break;
-
-
-}
-
-
-
-var iccProfile =
-getICCProfile();
-
-
-
-
-// ===============================
-// 安全检查
-// ===============================
-
-
-if(sourcePPI < 100){
-
-
-    var lowConfirm =
-    confirm(
-
-        "当前文件分辨率较低：\n\n"+
-        sourcePPI+
-        " ppi\n\n"+
-        "请确认是否为1:10制作文件。\n\n"+
-        "是否继续？"
-
-    );
-
-
-    if(!lowConfirm){
-
-        exit();
-
-    }
-
-}
-
-
-
-// ===============================
-// 输出预览
-// ===============================
-
-
-var preview =
-new Window(
-    "dialog"
-    ,
-    "输出确认"
-);
-
-
-
-preview.orientation =
-"column";
-
-
-
-var previewText =
-
-
-"========================\n"+
-"输出确认\n"+
-"========================\n\n"+
-
-
-"文件：\n"+
-decodeFileName(activeDoc.name)+
-"\n\n"+
-
-
-"原始尺寸：\n"+
-sourceWidthCM.toFixed(1)+
-" × "+
-sourceHeightCM.toFixed(1)+
-" cm\n\n"+
-
-
-"成品尺寸：\n"+
-finalWidthCM.toFixed(1)+
-" × "+
-finalHeightCM.toFixed(1)+
-" cm\n\n"+
-
-
-"方向："+
-orientation+
-"\n\n"+
-
-
-"制作DPI："+
-Math.round(outputPPI)+
-"\n\n"+
-
-
-"色彩模式："+
-colorMode+
-"\n\n"+
-
-
-"ICC：\n"+
-iccProfile+
-"\n\n"+
-
-
-"格式：" + outputFormatDescription;
-
-
-
-preview.add(
-    "statictext",
-    undefined,
-    previewText,
-    {
-        multiline:true
-    }
-);
-
-preview.add(
-    "statictext",
-    undefined,
-    ""
-);
-
-
-// 作者信息
-
-// ===============================
-// 作者信息（右下角灰色小字）
-// ===============================
-
-
-var bottomGroup =
-preview.add(
-    "group"
-);
-
-
-bottomGroup.alignment =
-"right";
-
-
-
-var authorText =
-bottomGroup.add(
-    "statictext",
-    undefined,
-    "by Huaping Woo"
-);
-
-
-
-// 设置灰色文字
-
-authorText.graphics.foregroundColor =
-authorText.graphics.newPen(
-    authorText.graphics.PenType.SOLID_COLOR,
-    [0.45,0.45,0.45,1],
-    1
-);
-
-
-
-// 小字号
-
-authorText.graphics.font =
-ScriptUI.newFont(
-    "Arial",
-    "regular",
-    10
-);
-
-
-var btn =
-preview.add("group");
-
-
-
-var ok =
-btn.add(
-    "button",
-    undefined,
-    "确认输出"
-);
-
-
-
-var cancel =
-btn.add(
-    "button",
-    undefined,
-    "取消"
-);
-
-
-
-var run=false;
-
-
-
-ok.onClick=function(){
-
-    run=true;
-
-    preview.close();
-
-};
-
-
-
-cancel.onClick=function(){
-
-    preview.close();
-
-};
-
-
-
-preview.show();
-
-
-
-if(!run){
-
+var sourcePPI = activeDoc.resolution;
+var outputPPI = sourcePPI / 10;
+if (sourcePPI < 100 && !confirmYN("当前文件分辨率较低：\n\n" + sourcePPI +
+    " ppi\n\n请确认是否为1:10制作文件。\n\n是否继续？")) {
     exit();
-
 }
 
+// 直接读取整数像素，避免标尺单位和 UnitValue 默认分辨率影响换算。
+function v25PixelSize(doc) {
+    var oldUnits = app.preferences.rulerUnits;
+    try {
+        app.preferences.rulerUnits = Units.PIXELS;
+        return {width: Math.round(doc.width.value), height: Math.round(doc.height.value)};
+    } finally {
+        app.preferences.rulerUnits = oldUnits;
+    }
+}
 
+// 1 英寸为 25.4 毫米。先按毫米四舍五入，再显示一位小数的厘米值。
+function v25SizeText(px, ppi) {
+    var scale = ppi * 10;
+    var widthMM = Math.round(px.width * 254 / scale);
+    var heightMM = Math.round(px.height * 254 / scale);
+    return (widthMM / 10).toFixed(1) + " × " + (heightMM / 10).toFixed(1) + " cm";
+}
 
-// ===============================
+var pixels = v25PixelSize(activeDoc);
+var sourceSize = v25SizeText(pixels, sourcePPI);
+var finalSize = v25SizeText(pixels, outputPPI);
+var displayDPI = Math.round(outputPPI);
+var orientation = pixels.width > pixels.height ? "横版" : (pixels.width < pixels.height ? "竖版" : "正方形");
+var colorMode = "未知";
+switch (activeDoc.mode) {
+    case DocumentMode.CMYK: colorMode = "CMYK"; break;
+    case DocumentMode.RGB: colorMode = "RGB"; break;
+    case DocumentMode.LAB: colorMode = "Lab"; break;
+    case DocumentMode.GRAYSCALE: colorMode = "灰度"; break;
+}
+var iccProfile = getICCProfile();
+
+// 输出预览
+var preview = new Window("dialog", "输出确认");
+preview.orientation = "column";
+var previewText = "========================\n输出确认\n========================\n\n" +
+    "文件：\n" + decodeFileName(docName) + "\n\n" +
+    "原始尺寸：\n" + sourceSize + "\n\n" +
+    "成品尺寸：\n" + finalSize + "\n\n方向：" + orientation +
+    "\n\n制作DPI：" + displayDPI + "\n\n色彩模式：" + colorMode +
+    "\n\nICC：\n" + iccProfile + "\n\n格式：" + outputFormatDescription;
+preview.add("statictext", undefined, previewText, {multiline: true});
+preview.add("statictext", undefined, "");
+var bottomGroup = preview.add("group");
+bottomGroup.alignment = "right";
+var authorText = bottomGroup.add("statictext", undefined, "by Huaping Woo");
+var graphics = authorText.graphics;
+graphics.foregroundColor = graphics.newPen(graphics.PenType.SOLID_COLOR, [0.45, 0.45, 0.45, 1], 1);
+graphics.font = ScriptUI.newFont("Arial", "regular", 10);
+
+var btn = preview.add("group");
+var ok = btn.add("button", undefined, "确认输出");
+var cancel = btn.add("button", undefined, "取消");
+var run = false;
+ok.onClick = function() {
+    run = true;
+    preview.close();
+};
+cancel.onClick = function() {
+    preview.close();
+};
+preview.show();
+if (!run) {
+    exit();
+}
+
 // 输出位置检查（修改分辨率前完成）
-// ===============================
 var sourceFile;
 try {
     sourceFile = activeDoc.fullName;
@@ -680,7 +290,8 @@ try {
 var parentFolder = sourceFile.parent;
 var projectName = decodeFileName(sourceFile.name).replace(/\.[^\.]+$/, "");
 var outputFolder = new Folder(v20JoinPath(parentFolder, projectName + "_制作文件"));
-var outputFile = new File(v20JoinPath(outputFolder, projectName + "_定稿" + outputExtension));
+var outputName = projectName + "_定稿" + outputExtension;
+var outputFile = new File(v20JoinPath(outputFolder, outputName));
 var reportFile = new File(v20JoinPath(outputFolder, projectName + "_输出报告.txt"));
 
 try {
@@ -703,27 +314,25 @@ try {
 var existingOutputs = [];
 if (outputFile.exists) { existingOutputs.push(outputFile.fsName); }
 if (reportFile.exists) { existingOutputs.push(reportFile.fsName); }
-if (existingOutputs.length && !confirm("以下输出文件已存在：\n\n" + existingOutputs.join("\n") + "\n\n是否覆盖？")) {
+if (existingOutputs.length && !confirmYN("以下输出文件已存在：\n\n" + existingOutputs.join("\n") + "\n\n将覆盖这些输出文件。")) {
     exit();
 }
 
-// ===============================
-// 修改ppi、保持像素，按源格式保存
-// ===============================
+// 保持像素，按源格式保存
 var outputOptions;
-if (outputExtension === ".jpg") {
+if (isJPG) {
     outputOptions = new JPEGSaveOptions();
     outputOptions.quality = 12;
     outputOptions.formatOptions = FormatOptions.STANDARDBASELINE;
-    outputOptions.embedColorProfile = true;
 } else {
     outputOptions = new TiffSaveOptions();
     outputOptions.imageCompression = TIFFEncoding.TIFFLZW;
-    outputOptions.embedColorProfile = true;
     // 只保存可见合成图，保留透明；不合并或展平当前文档的源图层。
     outputOptions.layers = false;
     outputOptions.transparency = true;
 }
+
+outputOptions.embedColorProfile = true;
 
 try {
     activeDoc.resizeImage(undefined, undefined, outputPPI, ResampleMethod.NONE);
@@ -743,86 +352,19 @@ try {
     exit();
 }
 
-
-// ===============================
-// TXT报告
-// ===============================
-
-
-var reportText =
-
-"========================\n"+
-"  输出报告\n"+
-"========================\n\n"+
-
-
-"  项目名称：\n"+
-"  "+
-projectName+
-"\n\n"+
-
-
-"  时间：\n"+
-"  "+
-getChinaTime()+
-"\n\n"+
-
-
-"  尺寸：\n"+
-"  "+
-finalWidthCM.toFixed(1)+
-" × "+
-finalHeightCM.toFixed(1)+
-" cm\n\n"+
-
-
-"  方向：\n"+
-"  "+
-orientation+
-"\n\n"+
-
-
-"  制作DPI：\n"+
-"  "+
-Math.round(outputPPI)+
-"\n\n"+
-
-
-"  色彩模式：\n"+
-"  "+
-colorMode+
-"\n\n"+
-
-
-"  ICC：\n"+
-"  "+
-iccProfile+
-"\n\n"+
-
-
-"  输出文件：\n"+
-"  "+
-projectName+
-"_定稿"+
-outputExtension+
-"\n\n"+
-
-
-"========================\n"+
-"  联系作者：\n"+
-"  huaping.woo@gmail.com"
-;
-
+// 报告复用预览中显示的尺寸和 DPI。
+var reportText = "========================\n  输出报告\n========================\n\n" +
+    "  项目名称：\n  " + projectName + "\n\n  时间：\n  " + getChinaTime() +
+    "\n\n  尺寸：\n  " + finalSize + "\n\n  方向：\n  " + orientation +
+    "\n\n  制作DPI：\n  " + displayDPI + "\n\n  色彩模式：\n  " + colorMode +
+    "\n\n  ICC：\n  " + iccProfile + "\n\n  输出文件：\n  " + outputName +
+    "\n\n========================\n  联系作者：\n  huaping.woo@gmail.com";
 try {
     v20WriteReport(reportFile, reportText);
 } catch (reportError) {
     alert(outputFormatName + "已保存，但输出报告生成失败。\n\n报告位置：" + reportFile.fsName + "\n\n" + v20ErrorText(reportError));
     exit();
 }
-
-// ===============================
-// 完成
-// ===============================
 
 // 图像与报告均已成功保存，关闭输入文档且不保存任何修改。
 try {

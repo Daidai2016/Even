@@ -65,7 +65,7 @@ Codex Design Workspace 是 AI 辅助创意工作流开发与生产平台。目�
 
 详细结构、运行链路和安全边界见 `docs/CODEX_ARCHITECTURE.md`。
 
-`AI_Skills/` 保存 Skill 源文件和共享规范；`plugins/` 保存安装分发包。正式能力须通过证据门禁；现有静态视觉测试包的边界见 `docs/AIGC_CREATIVE_RULES.md` 第 8.1 节，安装成功不代表生产验证通过。
+`AI_Skills/` 保存 Skill 源文件和共享规范；`plugins/` 保存安装分发包。正式能力须通过证据门禁；现有静态视觉测试包的边界见 `docs/AIGC_CREATIVE_RULES.md` “已登记的本地测试分发”一节，安装成功不代表生产验证通过。
 
 
 
@@ -210,11 +210,9 @@ AIGC 主线：创意标准、训练、提示词、skills
 | --- | --- |
 | `README.md` | 项目概览、入口和工作台说明 |
 | `AGENTS.md` | 仓库级操作、安全与交付规则 |
-| `CODING_RULES.md` | 代码、自动化工具和创意交付物的通用开发规范 |
 | `docs/AIGC_CREATIVE_RULES.md` | AIGC 审美、版式、字体、形式创意与 skill 建设规范 |
 | `docs/CODEX_ARCHITECTURE.md` | Codex 本地配置、Hooks、插件、代理与验证架构 |
-| `scripts/photoshop/AGENTS.md` | Photoshop 目录局部强制规则 |
-| `scripts/illustrator/AGENTS.md` | Illustrator 目录局部强制规则 |
+| `scripts/AGENTS.md` | Photoshop 与 Illustrator 脚本规则及生产参数 |
 | `scripts/common/docs/ADOBE_AUTOMATION_GUIDE.md` | Adobe 软件职责与协作指南 |
 | `scripts/*/docs/README.md` | 对应软件的能力和工作流说明 |
 | `tools/docs/ENVIRONMENT.md` | 本地测试环境事实 |

@@ -26,14 +26,7 @@ Adobe Creative Cloud 自动化生产体系。
 
 本文档说明：
 
-各 Adobe 软件在自动化设计生产流程中的定位、职责和协作关系。本文档是体系指南，不替代仓库或软件目录中的 `AGENTS.md`。
-
-
-项目通用开发规范：
-
-参考：
-
-CODING_RULES.md
+各 Adobe 软件在自动化设计生产流程中的定位、职责和协作关系。本文档是体系指南，不替代根目录 `AGENTS.md` 或 `scripts/AGENTS.md`。
 
 
 Codex工作规范：
@@ -441,16 +434,15 @@ PDF检查与交付
 
 # 七、专项导航
 
-- Photoshop 强制规则：`scripts/photoshop/AGENTS.md`
+- Photoshop 与 Illustrator 强制规则：`scripts/AGENTS.md`
 - Photoshop 能力与流程指南：`scripts/photoshop/docs/README.md`
-- Illustrator 强制规则：`scripts/illustrator/AGENTS.md`
 - Illustrator 能力与流程指南：`scripts/illustrator/docs/README.md`
 
 其他 Adobe 软件在出现稳定专项需求后，再建立对应局部规则和指南。
 
 # 八、Codex + Adobe 自动化执行流程
 
-本节完善现有软件协作指南，不创建第二套脚本库。仓库 `AGENTS.md`、`CODING_RULES.md` 和软件局部 `AGENTS.md` 仍分别负责操作、代码与制作硬约束。
+本节完善现有软件协作指南，不创建第二套脚本库。操作和制作约束见根目录与 `scripts/` 下的 `AGENTS.md`。
 
 ## 8.1 分清能力与执行状态
 

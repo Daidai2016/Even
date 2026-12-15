@@ -8,7 +8,7 @@
 
 | 云端聊天名称 | 本地唯一入口 / 存放位置 | 处理范围 |
 | --- | --- | --- |
-| 10_品牌视觉 | [品牌资料](../assets/brands/README.md)；[共享视觉规范](../AI_Skills/Graphic_Design/references/平面设计生图与动态视觉规范.md) | 品牌定位、Logo、VI、IP、色彩与应用系统 |
+| 10_品牌视觉 | [品牌资料](../assets/brands/README.md)；[视觉约束取舍](../AI_Skills/Graphic_Design/references/shared/conflict-resolution.md) | 品牌定位、Logo、VI、IP、色彩与应用系统 |
 | 20_海报与KV | [海报任务路由](../AI_Skills/Graphic_Design/references/routes/task/poster-design.md)；[实验记录](../experiments/) | 传播目标、构图、层级、文案安全区与多画幅适配 |
 | 30_AI生图与修图 | [视觉任务与生图提示模板](../AI_Skills/Graphic_Design/references/Prompt_Framework.md)；[生图生产路由](../AI_Skills/Graphic_Design/references/routes/production/image-generation.md)；[提示词](../prompts/) | 参考边界、锁定参数、受控编辑与生图后期 |
 | 40_字体与排印 | [中文优先排印规则](../AI_Skills/Graphic_Design/references/shared/typography.md)；[资产登记](../assets/README.md) | 中文、西文、数字、字体选择与资产标签 |
@@ -17,29 +17,6 @@
 | 70_动态视觉 | [动态海报路由](../AI_Skills/Graphic_Design/references/routes/task/motion-poster.md)；[运动规则](../AI_Skills/Graphic_Design/references/routes/motion/)；[After Effects路由](../AI_Skills/Graphic_Design/references/routes/production/after-effects.md) | 动态海报、MG、Logo动效、节奏与循环 |
 | 90_规范沉淀与复盘 | [创意建设规范](AIGC_CREATIVE_RULES.md)；[实验模板](../experiments/creative_experiment_record_template.md)；[晋级流程](../workflows/creative_capability_promotion.md) | 任务总结、正反样本、验证证据与可复用成果 |
 
-每个主题先复用已有对应聊天；具体项目变长后再按“编号_项目名_成果”拆分。无需再建“总控台”和独立“灵感研究”聊天。
-
-## 本地归档
-
-- `AI_Skills/Graphic_Design/`：现有视觉规则与 Skill 源码；字体、海报、生图、动态都复用这里。
-- `assets/`：品牌资料、参考与字体样例；[资产索引](../assets/README.md)说明如何登记，已有图标仍在 `icons/`。
-- `scripts/`：现有 Adobe 脚本与软件指南。After Effects 先用已有生产路由，有真实脚本时再建软件目录。
-- `prompts/`：经整理可复用的提示词；生图提示模板仍只维护在原文件。
-- `experiments/`：新方向及未验证方法；已有花卉实验保留原位置和样本。
-- `workflows/`：有验证依据的流程；`docs/`：跨主题文档与复盘；`presentation/`：演示成果。
-- `tools/`、`plugins/`、`.agents/`、`.codex/`：沿用现有工程结构；`work/`、`logs/`：中间文件与运行记录。
-
-具体生产任务有需要时，在本仓库 `assets/<项目名>/` 集中保存该项目素材、可编辑源文件和导出文件，量大后才拆子目录；不要为八个云端主题复制八套目录。已在其他位置的客户原件先登记位置，不批量迁移。大型文件的版本管理沿用根目录规则。
-
-## 云端与本地交接
-
-云端用于设计讨论和当前任务资料；本地原文件为规范、模板、脚本和素材的维护来源。云端需要某份本地资料时，上传或连接该资料并注明版本；本地路径文字本身不代表云端能够读取文件，也不构成自动同步。
-
-交接只保留六项：目标、素材位置、锁定条件、已确认方案、输出规格、待办。提示写法和验收方式沿用原指南，不在聊天另存一套规则。
-
-已确认的通用结论先检查本表链接的原文件：能补原文就补原文；属于一次项目决策的写入该项目记录；可复用能力按既有晋级流程处理。未经视觉验证的实验仍标明实验状态。
-
-云端组织依据：[OpenAI 项目和聊天文档](https://learn.chatgpt.com/zh-Hans/docs/projects)。这里的八个名称是工作台命名约定。
 
 ## 当前能力状态
 
@@ -68,7 +45,7 @@
 生成后实际检查主体、构图、边缘、文字、Logo、颜色、纹理、像素尺寸和透明度。生成结果不自动等于可编辑母版或印刷终稿；图内文字可按需求生成并逐字验收；标准 Logo、精确字体、可编辑排字及生产级一致性采用官方资产与可控后期。尺寸、局部保真或文字不达标时返回修正，不用放大、改分辨率属性或“生成成功”冒充质量通过。详细流程沿用 image-generation.md。
 
 四、Codex + Adobe 生产
-先确认当前能实际操作的软件、文档和工具，再读仓库及软件目录 AGENTS.md。优先复用已有脚本；先用代表性副本验证，再按已授权范围批量执行。Photoshop 负责位图、蒙版、合成和材质，Illustrator 负责矢量、文字及版式，InDesign 负责多页排版，After Effects 负责分层动态，Acrobat 负责 PDF 检查；只进入任务需要的环节。
+先确认当前能实际操作的软件、文档和工具，再读根目录 `AGENTS.md`，涉及 Photoshop 或 Illustrator 脚本时追加 `scripts/AGENTS.md`。优先复用已有脚本；先用代表性副本验证，再按已授权范围批量执行。Photoshop 负责位图、蒙版、合成和材质，Illustrator 负责矢量、文字及版式，InDesign 负责多页排版，After Effects 负责分层动态，Acrobat 负责 PDF 检查；只进入任务需要的环节。
 使用中文操作说明，保留图层、链接、文字及可编辑性；记录尺寸、单位、比例、像素、分辨率、色彩/ICC、出血及格式。保留稳定版本，不擅自覆盖、转曲、栅格化、换色或改输出规则。脚本已生成、软件已执行、导出已核验是不同状态。运行报告与客户交付说明分开，详细步骤沿用 ADOBE_AUTOMATION_GUIDE.md。
 
 五、八个聊天模块与 Skill 接入
@@ -87,50 +64,21 @@
 本地 GitHub 操作只走当前电脑已验证代理，失败停止且不直连；只在用户明确授权时提交或推送，不重复用户已完成的发布。普通设计任务不反复展示工程规则。
 ```
 
-## 按工作台接入规范与 Skill
-
-- 本地 Codex：先读根 `AGENTS.md`，再按上方八模块映射加载本任务的原文件；视觉任务进入 `AI_Skills/Graphic_Design/AGENTS.md`，生产任务追加软件局部规则。路径导航不会自动安装 Skill。
-- ChatGPT Project：通过总指令中的八模块职责匹配当前聊天；以实际上传的项目来源为依据，不假定能读本机目录。不存在或未启用的 Skill 不得伪称已调用；先按已提供规则处理可完成部分。
-- 当前可安装的静态花卉测试 Skill 使用 `floral-texture-poster` 原 ID；工作流评审使用 `promote-creative-workflow`。动态源 Skill 尚未安装分发。品牌、通用海报、排印和 Adobe 生产主要接入规则路由，不为“八模块齐全”新增八个 Skill。
-- 模块职责相同的既有初始化无需重发；Project 层的最新已确认路径与规则用于修正历史路径。后续只有模块自身新增专属决策时，才在对应聊天中追加。
-
 ## 云端来源同步清单
 
-同步日期：2026-09-07（保留上次用户确认日期）；文件版本：VISUAL_WORKBENCH.md v2.2 / 2026-09-14（本次待同步）。本次收紧任务边界、移除额外契约层并统一确认和验证条件；尚未上传云端。
-
-本次待同步来源仅为：
-
-- `VISUAL_WORKBENCH.md`：更新来源文件及 Project“指令”字段，使用上方 2.2 正文。
-- `Prompt_Framework.md`：按需读取，直接表达任务信息，不增加固定契约层。
-- `平面设计生图与动态视觉规范.md`：引用完整冲突优先级。
-- `image-generation.md`：回写规则需在本次授权范围内，后期缺口按交付阶段报告。
-- `typography.md`：只处理实际文字类别，详细记录按任务需要。
-- `AIGC_CREATIVE_RULES.md`：统一任务边界与提示指南引用。
-- `creative_capability_promotion.md`：只读与晋级分开，验证按资产类型执行一次。
-
-下面保留完整来源登记，供查找既有维护位置；未变文件不属于本次同步。自建花卉 Skill 及依赖如已单独上传，才按本次实际差异更新其云端副本，不视为已完成上传或安装。
-
-同步时使用登记的现有原文件，不创建同义规范；只更新内容发生变化的来源，未变文件不重复上传。每次同步在本行记录涉及文件的版本与变更摘要；待同步时保留上次完成日期，确认完成后再更新同步日期与状态。用同名新版本替换项目副本，并刷新复核文件名及关键内容。文件名不同的来源分别负责不同层级，不能互相当作替代。
+上次确认同步为 2026-09-07。本地调整未同步到云端。按需替换变更的来源，旧视觉总纲由专项规则接替。
 
 | 文件 | 维护位置 | 云端作用 |
 | --- | --- | --- |
 | VISUAL_WORKBENCH.md | `docs/VISUAL_WORKBENCH.md` | 总指令、模块边界和路径导航 |
 | Prompt_Framework.md | `AI_Skills/Graphic_Design/references/Prompt_Framework.md` | 视觉任务整理、生图提示原则与可裁剪模板 |
-| 平面设计生图与动态视觉规范.md | `AI_Skills/Graphic_Design/references/平面设计生图与动态视觉规范.md` | 跨任务视觉原则 |
+| conflict-resolution.md | `AI_Skills/Graphic_Design/references/shared/conflict-resolution.md` | 视觉约束取舍 |
 | image-generation.md | `AI_Skills/Graphic_Design/references/routes/production/image-generation.md` | ChatGPT Images 专业流程 |
 | typography.md | `AI_Skills/Graphic_Design/references/shared/typography.md` | 中文优先排印细则 |
 | ADOBE_AUTOMATION_GUIDE.md | `scripts/common/docs/ADOBE_AUTOMATION_GUIDE.md` | Codex + Adobe 执行与验收 |
 | VISUAL_SKILL_ARCHITECTURE.md | `AI_Skills/Graphic_Design/standards/VISUAL_SKILL_ARCHITECTURE.md` | Skill 工程标准 |
 | AIGC_CREATIVE_RULES.md | `docs/AIGC_CREATIVE_RULES.md` | 创意训练、测试分发与晋级 |
 | creative_capability_promotion.md | `workflows/creative_capability_promotion.md` | 规范沉淀与评审流程 |
-
-任务进一步涉及某个未上传路由、品牌手册或源 Skill 时，再上传对应原文件与必要依赖；不要全量复制插件缓存、日志或客户资料。上传参考文件不等于安装 Skill，也不授予本机操作权限。
-
-## 提示词修订交接
-
-2026-09-10 / 2.1：在本地 2.0 版上增补 RCE 上层边界、六段助记顺序和 pixel-identical 确定性合成验收，保留已有四类提示模板。Prompt_Framework.md 继续维护提示写法；image-generation.md 维护执行与文件验收；AIGC_CREATIVE_RULES.md 维护实验记录要求。
-
-本次已合并本地维护源及仓库插件分发副本；云端文件和 Project 指令尚待替换核对，只同步本次变更文件。八模块旧命名与当前会话九模块的差异留待独立维护，不与提示词修订混合。
 
 ## 官方依据
 
