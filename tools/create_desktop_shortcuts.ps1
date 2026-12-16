@@ -1,7 +1,7 @@
 ﻿# =============================================
 # Even Codex Design Desktop Workspace Generator
 #
-# Version: 2.3.6
+# Version: 2.3.7
 #
 # 功能：
 # 1. 自动识别当前项目根目录
@@ -33,7 +33,7 @@ $ErrorActionPreference = "Stop"
 
 . (Join-Path $PSScriptRoot "lib\adobe_installation.ps1")
 
-$ToolVersion = "2.3.6"
+$ToolVersion = "2.3.7"
 
 
 # =============================================
@@ -100,11 +100,6 @@ $GitPublishScript = Join-Path `
 $EnvironmentCheckScript = Join-Path `
     $ToolsPath `
     "environment_check.ps1"
-
-
-$CodexEnvScript = Join-Path `
-    $ToolsPath `
-    "create_codex_env.ps1"
 
 
 $CodexCapabilitySyncScript = Join-Path `
@@ -1311,19 +1306,6 @@ function New-EvenShortcut {
             }
         }
 
-        # 迁移旧代理入口，仅处理指向本仓库受管脚本的快捷方式。
-        if ($ShortcutName -eq "Codex 与 GitHub 统一代理配置") {
-            $LegacyFile = Join-Path $ShortcutFolder "Codex 代理环境配置.lnk"
-            if ((Test-Path -LiteralPath $LegacyFile -PathType Leaf) -and
-                -not (Test-Path -LiteralPath $ShortcutFile)) {
-                $LegacyLink = $WScriptShell.CreateShortcut($LegacyFile)
-                if ($LegacyLink.TargetPath -eq $TargetPath -and
-                    $LegacyLink.Arguments -eq $Arguments) {
-                    Move-Item -LiteralPath $LegacyFile -Destination $ShortcutFile -ErrorAction Stop
-                }
-            }
-        }
-
         # 使用 $LinkObject，避免与 JSON 循环变量重名
 
         $LinkObject = $WScriptShell.CreateShortcut(
@@ -1668,34 +1650,6 @@ foreach ($ShortcutConfigItem in $ShortcutItems) {
                 -IconFileName $ShortcutIcon `
                 -Description "检查 Even Codex Design 本机开发与 Adobe 环境"
 
-
-            break
-        }
-
-
-        "codex_env" {
-
-            New-PowerShellScriptShortcut `
-                -ShortcutFolder $ShortcutFolder `
-                -ShortcutName $ShortcutName `
-                -ScriptFile $CodexEnvScript `
-                -IconFileName $ShortcutIcon `
-                -Description $ShortcutDescription
-
-
-            break
-        }
-
-
-        "codex_env_restore" {
-
-            New-PowerShellScriptShortcut `
-                -ShortcutFolder $ShortcutFolder `
-                -ShortcutName $ShortcutName `
-                -ScriptFile $CodexEnvScript `
-                -IconFileName $ShortcutIcon `
-                -Description $ShortcutDescription `
-                -AdditionalArguments "-Restore"
 
             break
         }

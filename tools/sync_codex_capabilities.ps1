@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Skills and Plugins Reconciler V1.1.0
+# Codex Skills and Plugins Reconciler V1.1.1
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -17,7 +17,6 @@ $ManifestPath = Join-Path $ProjectPath "tools\config\codex_capabilities.json"
 $ProxyGuardPath = Join-Path $ProjectPath "tools\lib\github_proxy_guard.ps1"
 $PluginInstallerPath = Join-Path $ProjectPath "tools\install_codex_design_plugin.ps1"
 $LocalizationPath = Join-Path $ProjectPath "tools\localize_codex_skills.ps1"
-$CodexEnvironmentPath = Join-Path $ProjectPath "tools\create_codex_env.ps1"
 $script:TemporaryRoot = $null
 
 
@@ -543,9 +542,6 @@ try {
         Invoke-ChildScript `
             -ScriptPath $LocalizationPath `
             -Arguments @("-NoPause")
-        Invoke-ChildScript `
-            -ScriptPath $CodexEnvironmentPath `
-            -Arguments @("-Force", "-NoPause")
     }
 
     Write-Host ""

@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Workstation One-click Sync V1.0.0
+# Codex Workstation One-click Sync V1.0.1
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -93,7 +93,7 @@ try {
     }
 
     Write-Host ""
-    Write-Host "[2/2] 同步 Skills、插件与本机代理环境" `
+    Write-Host "[2/2] 同步 Skills 与插件" `
         -ForegroundColor Cyan
     $Arguments = @("-NoPause")
 
