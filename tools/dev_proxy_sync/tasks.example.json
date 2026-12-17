@@ -1,0 +1,26 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "[环境] 开发环境统一代理配置",
+      "type": "process",
+      "command": "${env:USERPROFILE}\\anaconda3\\python.exe",
+      "args": [
+        "-I",
+        "${env:LOCALAPPDATA}\\DevProxySync\\sync_v4.py",
+        "--apply"
+      ],
+      "options": {
+        "cwd": "${env:LOCALAPPDATA}\\DevProxySync"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true,
+        "clear": true
+      },
+      "detail": "仅同步 GitHub 专属代理，检测 Codex 与 Antigravity 服务连接"
+    }
+  ]
+}
