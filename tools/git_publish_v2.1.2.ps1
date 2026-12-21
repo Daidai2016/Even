@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design GitHub 安全发布 V2.1.4
+# Codex Design GitHub 安全发布 V2.1.5
 # Windows PowerShell 5.1 / UTF-8 with BOM
 #
 # 功能：
@@ -679,7 +679,7 @@ try {
         -ForegroundColor Cyan
 
     Write-Host `
-        " Codex Design GitHub 安全发布 V2.1.4" `
+        " Codex Design GitHub 安全发布 V2.1.5" `
         -ForegroundColor Cyan
 
     Write-Host `
@@ -776,7 +776,7 @@ try {
 
     if ($InitialSyncState.Behind -gt 0) {
         Stop-Publish `
-            -Message '远程仓库已有新提交。请先运行“Codex Design 同步GitHub”，确认同步后再发布。'
+            -Message '远程仓库已有新提交。请先运行“一键部署与同步”，确认同步后再发布。'
     }
 
 

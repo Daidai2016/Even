@@ -50,3 +50,30 @@ function Get-CodexVersionResult {
 
     return $Result
 }
+
+
+# Read-only CLI lists v1.1. Never log the raw response.
+function Read-CodexListJson {
+    param([string]$CliPath, [string]$Folder, [string[]]$Query, [int]$TimeoutSeconds = 30)
+    if (($Query -join ' ') -notin @('plugin list --json','plugin list --available --json',
+            'plugin marketplace list --json','mcp list --json')) { throw '不支持的列表查询。' }
+    $job = Start-Job -ArgumentList $CliPath,$Folder,($Query -join ' ') -ScriptBlock {
+        param($cli,$workingDirectory,$command)
+        Set-Location -LiteralPath $workingDirectory -ErrorAction Stop
+        [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
+        $parts = $command.Split(' ')
+        $result = @(& $cli @parts 2>$null)
+        if ($LASTEXITCODE) { throw 'Codex 列表读取失败。' }
+        $result -join [Environment]::NewLine
+    }
+    try {
+        if (!(Wait-Job -Job $job -Timeout $TimeoutSeconds)) {
+            throw [TimeoutException]::new("Codex $($Query[0]) 列表查询超过 $TimeoutSeconds 秒，请检查 CLI 和网络后重试。")
+        }
+        $text = Receive-Job -Job $job -ErrorAction Stop
+        if (!$text) { throw 'Codex 未返回列表。' }
+        return $text.Trim()
+    } finally {
+        Remove-Job -Job $job -Force -ErrorAction SilentlyContinue
+    }
+}

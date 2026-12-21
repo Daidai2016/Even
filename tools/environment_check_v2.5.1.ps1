@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design 环境检查工具 V2.5.2
+# Codex Design 环境检查工具 V2.5.3
 # Windows PowerShell 5.1 / UTF-8 with BOM
 #
 # 主要功能：
@@ -385,24 +385,11 @@ function Test-TcpPort {
 # 不让单项 CLI 查询阻塞整份报告，输出只在内存中解析。
 function Read-CodexList {
     param([ValidateSet('mcp','plugin')][string]$Kind)
-    $job = Start-Job -ArgumentList $CodexVersion.Path,$Kind,$ProjectPath -ScriptBlock {
-        param($cli,$section,$folder)
-        Set-Location -LiteralPath $folder -ErrorAction Stop
-        [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
-        $result = @(& $cli $section list --json 2>$null)
-        if ($LASTEXITCODE) { throw 'CLI failure' }
-        $result -join [Environment]::NewLine
-    }
     try {
-        if (!(Wait-Job -Job $job -Timeout 15)) {
-            Add-Report "  $Kind 查询超过 15 秒，已停止此项。"
-            throw 'CLI timeout'
-        }
-        $text = Receive-Job -Job $job -ErrorAction Stop
-        if (!$text) { throw 'Empty CLI output' }
-        return $text.Trim()
-    } finally {
-        Remove-Job -Job $job -Force -ErrorAction SilentlyContinue
+        Read-CodexListJson -CliPath $CodexVersion.Path -Folder $ProjectPath -Query @($Kind,'list','--json') -TimeoutSeconds 15
+    } catch [TimeoutException] {
+        Add-Report "  $Kind 查询超过 15 秒，已停止此项。"
+        throw
     }
 }
 
@@ -513,7 +500,7 @@ try {
     # 报告标题
     # --------------------------------------
 
-    Add-Report "Codex Design 环境检查 V2.5.2"
+    Add-Report "Codex Design 环境检查 V2.5.3"
     Add-Report "========================================"
     Add-Report "检查时间：$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
     Add-Report "项目目录：$ProjectPath"

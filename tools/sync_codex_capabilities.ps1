@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Skills and Plugins Reconciler V1.2.0
+# Codex Skills and Plugins Reconciler V1.2.1
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -79,6 +79,10 @@ function Invoke-Git {
 
 function Invoke-Codex {
     param([string[]]$Arguments)
+
+    if ($Arguments -contains 'list') {
+        return Read-CodexListJson -CliPath $script:CodexExe -Folder $ProjectPath -Query $Arguments
+    }
 
     $PreviousPreference = $ErrorActionPreference
 

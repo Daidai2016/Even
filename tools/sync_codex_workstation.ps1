@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Workstation One-click Sync V1.0.1
+# Codex Workstation One-click Sync V1.1.0
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -15,23 +15,29 @@ $GitSyncPath = Join-Path $ProjectPath "tools\git_sync.ps1"
 $CapabilitySyncPath = Join-Path $ProjectPath "tools\sync_codex_capabilities.ps1"
 
 
-function Get-WindowsPowerShell {
-    $Candidate = Join-Path `
-        $env:SystemRoot `
-        "System32\WindowsPowerShell\v1.0\powershell.exe"
-
-    if (Test-Path -LiteralPath $Candidate -PathType Leaf) {
-        return $Candidate
+function Test-WorkstationReady {
+    param([string]$Root)
+    $gitDir = & git.exe -C $Root rev-parse --absolute-git-dir
+    if ($LASTEXITCODE -or !$gitDir) { throw '无法读取当前克隆的信息。' }
+    foreach ($hook in @('pre-commit','pre-push')) {
+        $path = Join-Path $gitDir "hooks\$hook"
+        if (!(Test-Path -LiteralPath $path -PathType Leaf) -or
+            !(Select-String -LiteralPath $path -SimpleMatch 'repository_guard.py' -Quiet -Encoding UTF8)) {
+            return $false
+        }
     }
-
-    $Command = Get-Command "powershell.exe" -ErrorAction SilentlyContinue |
-        Select-Object -First 1
-
-    if ($null -eq $Command) {
-        throw "未检测到 Windows PowerShell。"
-    }
-
-    return $Command.Source
+    $config = Get-Content -LiteralPath (Join-Path $Root 'tools\config\shortcut_config.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    $entry = @($config.shortcuts | Where-Object type -eq 'codex_capability_sync')
+    if ($entry.Count -ne 1) { throw '请检查一键部署与同步的快捷方式配置。' }
+    $desktop = [Environment]::GetFolderPath('DesktopDirectory')
+    $folder = Join-Path (Join-Path $desktop $config.workspace.name) $entry[0].group
+    $link = Join-Path $folder ($entry[0].name + '.lnk')
+    if (!(Test-Path -LiteralPath $link -PathType Leaf)) { return $false }
+    $shell = New-Object -ComObject WScript.Shell
+    $shortcut = $shell.CreateShortcut($link)
+    return ($shortcut.WorkingDirectory -eq $Root -and
+        $shortcut.Arguments.EndsWith(('"' + (Join-Path $Root 'tools\sync_codex_workstation.ps1') + '"'),[StringComparison]::OrdinalIgnoreCase) -and
+        (Test-Path -LiteralPath (Join-Path $gitDir 'design-packages.json') -PathType Leaf))
 }
 
 
@@ -58,57 +64,24 @@ function Invoke-SyncScript {
 
 
 try {
-    $script:PowerShellExe = Get-WindowsPowerShell
-
-    Write-Host ""
-    Write-Host "==============================================" -ForegroundColor Cyan
-    Write-Host " Codex Skills 与插件一键同步" -ForegroundColor Cyan
-    Write-Host "==============================================" -ForegroundColor Cyan
-    Write-Host "项目目录：$ProjectPath"
-
+    $script:PowerShellExe = Join-Path $PSHOME 'powershell.exe'
+    Write-Host '一键部署与同步' -ForegroundColor Cyan
     if ($CheckOnly) {
-        Write-Host "模式：只读检查（不会更新仓库）"
+        Write-Host '只读检查本机能力，不更新仓库。'
+        Invoke-SyncScript -ScriptPath $CapabilitySyncPath -Arguments @('-CheckOnly','-NoPause')
+    } elseif ($SkipRepositoryUpdate) {
+        Invoke-SyncScript -ScriptPath $CapabilitySyncPath -Arguments @('-NoPause')
+    } else {
+        Invoke-SyncScript -ScriptPath $GitSyncPath -Arguments @('-NoPause')
+        if (Test-WorkstationReady -Root $ProjectPath) {
+            Write-Host '已部署，正在同步 Skills 和插件。' -ForegroundColor Cyan
+            Invoke-SyncScript -ScriptPath $CapabilitySyncPath -Arguments @('-NoPause')
+        } else {
+            Write-Host '新克隆或部署不完整，正在配置本机。' -ForegroundColor Cyan
+            Invoke-SyncScript -ScriptPath (Join-Path $PSScriptRoot 'setup_codex_design_workstation.ps1') -Arguments @('-NoPause')
+        }
     }
-    elseif ($SkipRepositoryUpdate) {
-        Write-Host "模式：仅同步本机能力"
-    }
-    else {
-        Write-Host "模式：安全更新仓库后同步本机能力"
-    }
-
-    if (-not $CheckOnly -and -not $SkipRepositoryUpdate) {
-        Write-Host ""
-        Write-Host "[1/2] 安全更新 Codex Design 仓库" -ForegroundColor Cyan
-        Invoke-SyncScript `
-            -ScriptPath $GitSyncPath `
-            -Arguments @("-NoPause")
-
-        $CapabilitySyncPath = Join-Path `
-            $ProjectPath `
-            "tools\sync_codex_capabilities.ps1"
-    }
-    else {
-        Write-Host ""
-        Write-Host "[1/2] 已跳过仓库更新" -ForegroundColor DarkGray
-    }
-
-    Write-Host ""
-    Write-Host "[2/2] 同步 Skills 与插件" `
-        -ForegroundColor Cyan
-    $Arguments = @("-NoPause")
-
-    if ($CheckOnly) {
-        $Arguments += "-CheckOnly"
-    }
-
-    Invoke-SyncScript `
-        -ScriptPath $CapabilitySyncPath `
-        -Arguments $Arguments
-
-    Write-Host ""
-    Write-Host "一键同步完成。" -ForegroundColor Green
-    Write-Host "如果安装了新能力，请重新打开 Codex。" `
-        -ForegroundColor DarkGray
+    Write-Host '完成。如有新能力，请重新打开 Codex。' -ForegroundColor Green
 }
 catch {
     Write-Host ""

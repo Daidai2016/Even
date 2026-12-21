@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Design First Workstation Setup V1.0.1
+# Codex Design First Workstation Setup V1.1.0
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -98,30 +98,7 @@ try {
         -Arguments @("-NoPause")
 
     if ($CheckOnly) {
-        Invoke-SetupStep `
-            -Name "检查用户 Skills" `
-            -RelativeScriptPath "tools\sync_codex_capabilities.ps1" `
-            -Arguments @("-SkillsOnly", "-CheckOnly", "-NoPause")
-
-        foreach ($PluginName in @(
-            "codex-design-workflows",
-            "codex-design-visuals"
-        )) {
-            Invoke-SetupStep `
-                -Name "检查插件：$PluginName" `
-                -RelativeScriptPath "tools\install_codex_design_plugin.ps1" `
-                -Arguments @(
-                    "-PluginName",
-                    $PluginName,
-                    "-CheckOnly",
-                    "-NoPause"
-                )
-        }
-
-        Invoke-SetupStep `
-            -Name "检查 Skill 与插件中文界面" `
-            -RelativeScriptPath "tools\localize_codex_skills.ps1" `
-            -Arguments @("-CheckOnly", "-NoPause")
+        Invoke-SetupStep -Name "检查 Skills、插件和中文界面" -RelativeScriptPath "tools\sync_codex_capabilities.ps1" -Arguments @("-CheckOnly", "-NoPause")
 
         Write-Host ""
         Write-Host "部署状态检查通过。" -ForegroundColor Green
@@ -133,29 +110,7 @@ try {
         -RelativeScriptPath "tools\configure_repository_git.ps1" `
         -Arguments @("-NoPause")
 
-    Invoke-SetupStep `
-        -Name "同步用户 Skills" `
-        -RelativeScriptPath "tools\sync_codex_capabilities.ps1" `
-        -Arguments @("-SkillsOnly", "-NoPause")
-
-    foreach ($PluginName in @(
-        "codex-design-workflows",
-        "codex-design-visuals"
-    )) {
-        Invoke-SetupStep `
-            -Name "安装插件：$PluginName" `
-            -RelativeScriptPath "tools\install_codex_design_plugin.ps1" `
-            -Arguments @(
-                "-PluginName",
-                $PluginName,
-                "-NoPause"
-            )
-    }
-
-    Invoke-SetupStep `
-        -Name "应用 Skill 与插件中文界面" `
-        -RelativeScriptPath "tools\localize_codex_skills.ps1" `
-        -Arguments @("-NoPause")
+    Invoke-SetupStep -Name "同步 Skills、插件和中文界面" -RelativeScriptPath "tools\sync_codex_capabilities.ps1" -Arguments @("-NoPause")
 
     if (-not $SkipDesktopShortcuts) {
         Invoke-SetupStep `

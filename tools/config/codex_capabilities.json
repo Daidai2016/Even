@@ -58,7 +58,7 @@
     { "name": "chinese-lettering", "scope": "codex", "type": "snapshot", "sourcePath": "AI_Skills/chinese-lettering" },
     { "name": "image-prompt-reverse", "scope": "codex", "type": "snapshot", "sourcePath": "AI_Skills/image-prompt-reverse" }
   ],
-  "repositoryPlugins": [],
+  "repositoryPlugins": ["codex-design-workflows", "codex-design-visuals"],
   "managedPlugins": [
     "unified-computer-use@openai-bundled",
     "gmail@openai-curated-remote",

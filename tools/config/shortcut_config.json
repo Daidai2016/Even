@@ -1,5 +1,5 @@
 {
-    "version": "2.3",
+    "version": "2.4",
     "workspace": {
         "name": "Even Codex Design",
         "icon": "folder_workspace.ico"
@@ -36,13 +36,6 @@
         },
 
         {
-            "name": "Codex Design 同步GitHub",
-            "group": "01_开发工具",
-            "type": "git_sync",
-            "icon": "git_sync.ico"
-        },
-
-        {
             "name": "Codex Design 发布GitHub",
             "group": "01_开发工具",
             "type": "git_publish",
@@ -64,11 +57,11 @@
         },
 
         {
-            "name": "Codex Skills 与插件同步",
+            "name": "一键部署与同步",
             "group": "01_开发工具",
             "type": "codex_capability_sync",
             "icon": "git_sync.ico",
-            "description": "安全更新仓库并补齐 Codex Skills 与插件"
+            "description": "新电脑首次部署，日常快进同步仓库、Skills 与插件"
         },
 
         {

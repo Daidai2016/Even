@@ -1,7 +1,7 @@
 ﻿# =============================================
 # Even Codex Design Desktop Workspace Generator
 #
-# Version: 2.3.9
+# Version: 2.4.0
 #
 # 功能：
 # 1. 自动识别当前项目根目录
@@ -33,7 +33,7 @@ $ErrorActionPreference = "Stop"
 
 . (Join-Path $PSScriptRoot "lib\adobe_installation.ps1")
 
-$ToolVersion = "2.3.9"
+$ToolVersion = "2.4.0"
 
 
 # =============================================
@@ -85,11 +85,6 @@ $ShortcutConfigFile = Join-Path `
 $GitStatusScript = Join-Path `
     $ToolsPath `
     "git_status.ps1"
-
-
-$GitSyncScript = Join-Path `
-    $ToolsPath `
-    "git_sync.ps1"
 
 
 $GitPublishScript = Join-Path `
@@ -1562,20 +1557,6 @@ foreach ($ShortcutConfigItem in $ShortcutItems) {
                 -ScriptFile $GitStatusScript `
                 -IconFileName $ShortcutIcon `
                 -Description "查看 Even Codex Design Git 状态"
-
-
-            break
-        }
-
-
-        "git_sync" {
-
-            New-PowerShellScriptShortcut `
-                -ShortcutFolder $ShortcutFolder `
-                -ShortcutName $ShortcutName `
-                -ScriptFile $GitSyncScript `
-                -IconFileName $ShortcutIcon `
-                -Description "安全同步 Even Codex Design 的 origin/main"
 
 
             break

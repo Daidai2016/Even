@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design Local Plugin Installer V1.1.3
+# Codex Design Local Plugin Installer V1.1.4
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==========================================
 
@@ -47,13 +47,8 @@ function Invoke-CodexCommand {
 function Get-CodexJson {
     param([string[]]$Arguments)
 
-    $Result = Invoke-CodexCommand -Arguments $Arguments
-
-    if ($Result.ExitCode -ne 0) {
-        throw "Codex 命令执行失败：$($Arguments -join ' ')"
-    }
-
-    return (($Result.Output -join [Environment]::NewLine) | ConvertFrom-Json)
+    $text = Read-CodexListJson -CliPath $script:CodexExe -Folder $ProjectPath -Query $Arguments
+    return ($text | ConvertFrom-Json)
 }
 
 

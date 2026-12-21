@@ -1,15 +1,15 @@
-﻿# Toolbox v1.2. Windows PowerShell 5.1.
+﻿# Toolbox v1.3. Windows PowerShell 5.1.
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 $main = [ordered]@{
     '1' = @('环境、MCP 与仓库检查','validate_repository.ps1','environment_check_v2.5.1.ps1')
     '2' = @('统一代理 7897','dev_proxy_sync\proxy_menu_v1.ps1')
-    '3' = @('同步 GitHub','git_sync.ps1')
+    '3' = @('一键部署与同步','sync_codex_workstation.ps1')
     '4' = @('提交并推送','git_publish_v2.1.2.ps1')
     '5' = @('部署与维护')
 }
 $maintenance = [ordered]@{
-    '1' = @('首次部署','setup_codex_design_workstation.ps1')
+    '1' = @('重新部署本机','setup_codex_design_workstation.ps1')
     '2' = @('恢复工作区','bootstrap_workspace.ps1')
     '3' = @('创建桌面工作台','create_desktop_shortcuts.ps1')
     '4' = @('Git 状态','git_status.ps1')
