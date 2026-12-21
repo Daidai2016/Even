@@ -1,0 +1,27 @@
+{
+  "name": "codex-design-visuals",
+  "version": "0.6.5",
+  "description": "几何纸纹与丝印花卉静态转绘，以及基于已确认母版的动态海报实验。",
+  "author": {
+    "name": "Codex Design"
+  },
+  "keywords": [
+    "visual-design",
+    "poster",
+    "floral-texture"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Codex Design 视觉设计（测试版）",
+    "shortDescription": "花卉肌理静态转绘、完稿与动态海报实验。",
+    "longDescription": "静态转绘保留整株花卉的原色与结构。动态海报为实验能力，仅在已确认母版上规划和制作，需单独评估图层与运动效果。",
+    "developerName": "Codex Design",
+    "category": "Design",
+    "capabilities": [
+      "Analysis",
+      "Write"
+    ],
+    "defaultPrompt": "请使用 Codex Design 视觉 Skill 处理我的花卉素材；默认保留原图完整配色，按我的目标创建、优化或诊断几何纸纹与丝印肌理结果，仅在需要可编辑母版时进入 Photoshop 或 Illustrator 后期。",
+    "brandColor": "#C85B52"
+  }
+}

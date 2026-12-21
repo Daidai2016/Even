@@ -1,0 +1,12 @@
+{
+  "recommendations": [
+    "OpenAI.chatgpt",
+    "ms-vscode.powershell",
+    "Adobe.extendscript-debug",
+    "eamodio.gitlens",
+    "yzhang.markdown-all-in-one",
+    "esbenp.prettier-vscode",
+    "redhat.vscode-yaml",
+    "SimonSiefke.svg-preview"
+  ]
+}

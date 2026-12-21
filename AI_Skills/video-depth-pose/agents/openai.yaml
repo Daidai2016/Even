@@ -1,0 +1,6 @@
+interface:
+  display_name: "白无常·深度图骨骼转换"
+  short_description: "提取人物动作的相对深度与二维骨架，输出时间对齐的控制视频。"
+  default_prompt: "使用 $video-depth-pose 提取这段视频中主角的深度和骨架，检查遮挡与跟踪情况。"
+policy:
+  allow_implicit_invocation: false

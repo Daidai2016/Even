@@ -1,0 +1,6 @@
+interface:
+  display_name: "东方仙侠视觉导演"
+  short_description: "设计仙侠场景的镜头、空间尺度与色光，支持自由创作和原典系列。"
+  default_prompt: "使用 $xianxia-visual-director 为我的仙侠场景设计镜头和构图，给出一段可直接使用的提示词。"
+policy:
+  allow_implicit_invocation: false

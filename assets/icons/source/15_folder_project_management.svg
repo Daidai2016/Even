@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="_图层_1" xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1024 1024">
+  <!-- Generator: Adobe Illustrator 30.8.0, SVG Export Plug-In . SVG Version: 2.1.4 Build 80)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: none;
+        stroke: url(#_未命名的渐变_3);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 34px;
+      }
+
+      .st1 {
+        fill: #fff;
+        fill-opacity: .16;
+      }
+
+      .st2 {
+        fill: #2b258f;
+      }
+
+      .st3 {
+        fill: url(#_未命名的渐变);
+      }
+
+      .st4 {
+        fill: url(#_未命名的渐变_4);
+      }
+
+      .st5 {
+        fill: url(#_未命名的渐变_2);
+      }
+    </style>
+    <radialGradient id="_未命名的渐变" data-name="未命名的渐变" cx="869.84" cy="297.36" fx="869.84" fy="297.36" r="1027.03" gradientTransform="translate(0 1021.8898) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset=".04" stop-color="#aa9bff"/>
+      <stop offset=".26" stop-color="#7686ff"/>
+      <stop offset=".47" stop-color="#738eff"/>
+      <stop offset=".82" stop-color="#3124ff"/>
+    </radialGradient>
+    <radialGradient id="_未命名的渐变_2" data-name="未命名的渐变 2" cx="252.48" cy="661.2" fx="252.48" fy="661.2" r="1023.86" gradientTransform="translate(-.41 1032.0498) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset=".04" stop-color="#aa9bff"/>
+      <stop offset=".26" stop-color="#7686ff"/>
+      <stop offset=".47" stop-color="#738eff"/>
+      <stop offset=".82" stop-color="#3124ff"/>
+    </radialGradient>
+    <linearGradient id="_未命名的渐变_3" data-name="未命名的渐变 3" x1="371.13" y1="231.98" x2="701.13" y2="571.98" gradientTransform="translate(0 249)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".58" stop-color="#f4f7ff"/>
+      <stop offset="1" stop-color="#d5e0ff"/>
+    </linearGradient>
+    <linearGradient id="_未命名的渐变_4" data-name="未命名的渐变 4" x1="461.44" y1="144.32" x2="791.44" y2="484.32" gradientTransform="translate(0 249)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".58" stop-color="#f4f7ff"/>
+      <stop offset="1" stop-color="#d5e0ff"/>
+    </linearGradient>
+  </defs>
+  <g>
+    <path id="folderShape" class="st3" d="M107.59,272.5c0-57,46-103,103-103h202c31,0,61,14,80,39l55,70h265c57,0,103,46,103,103v370c0,57-46,103-103,103H210.59c-57,0-103-46-103-103v-479h0Z"/>
+    <g>
+      <path id="folderFace" class="st2" d="M108.41,407.5c0-55,45-100,100-100h608c55,0,100,45,100,100v344c0,57-46,103-103,103H211.41c-57,0-103-46-103-103v-344h0Z"/>
+      <path id="folderFace1" class="st5" d="M108.41,407.5c0-55,45-100,100-100h608c55,0,100,45,100,100v344c0,57-46,103-103,103H211.41c-57,0-103-46-103-103v-344h0Z"/>
+    </g>
+  </g>
+  <g>
+    <rect class="st1" x="293" y="433.34" width="428" height="366" rx="62" ry="62"/>
+    <path class="st0" d="M356,552.34l36,36,62-68M356,676.34l36,36,62-68M516,557.34h134M516,681.34h104"/>
+    <path class="st4" d="M425,436.34c0-37,30-67,67-67h30c37,0,67,30,67,67v35h-164v-35Z"/>
+  </g>
+</svg>

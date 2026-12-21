@@ -1,0 +1,6 @@
+interface:
+  display_name: 中英混合字体制作 (hanblend-mixed-font)【字体排印】
+  short_description: 搭配中文与西文字体，预览、微调并制作正文和标题用的混合字体。
+  default_prompt: 使用 $hanblend-mixed-font 完成当前任务：搭配中文与西文字体，预览、微调并制作正文和标题用的混合字体。
+policy:
+  allow_implicit_invocation: false

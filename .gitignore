@@ -1,0 +1,62 @@
+# 本机环境与缓存
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.codex/.env.example
+.DS_Store
+Thumbs.db
+*.lnk
+
+# 临时文件与运行报告
+/work/
+*.tmp
+*.bak
+*.log
+logs/environment_check_*.txt
+logs/bootstrap_workspace_*.txt
+
+# 导出文件
+*.pdf
+*.key
+*.mp4
+*.mov
+*.avi
+
+# 外置资源与本地归档
+/AI_Skills/NUL-复合字体-16组/字体/
+/AI_Skills/video-depth-pose/assets/models/
+/AI_Skills/codex-adaptation-30/
+/AI_Skills/codex-skills-14/
+/assets/icons/png/
+/experiments/floral-texture-visual-skills/outputs/
+/tools/stable/
+
+# 本地专用目录及模型、字体、历史包
+Codex_Design_Local/
+/字体/
+/模型/
+/备份/
+/归档/
+/技能/
+/素材/
+/实验/
+/临时文件/
+/缓存/
+.cache/
+.pytest_cache/
+.venv/
+*.ttf
+*.otf
+*.ttc
+*.safetensors
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.gguf
+*.bundle
+*.zip
+*.7z
+*.rar

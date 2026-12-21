@@ -1,0 +1,1758 @@
+{
+  "schemaVersion": 2,
+  "locale": "zh-CN",
+  "skills": [
+    {
+      "name": "imagegen",
+      "displayName": "图像生成与编辑 (imagegen)【视觉设计】",
+      "shortDescription": "按描述生成图片，或基于参考图修改主体、背景、画风和透明层。",
+      "defaultPrompt": "使用 $imagegen 根据参考图制作一张保留主体的透明背景产品图。"
+    },
+    {
+      "name": "openai-docs",
+      "displayName": "OpenAI 产品与文档问答 (openai-docs)【工具管理】",
+      "shortDescription": "解答 Codex 和 ChatGPT Work 的用法、设置与排障，以及首次接入 API 的问题。",
+      "defaultPrompt": "使用 $openai-docs 说明 Codex 如何发现和调用已安装的 Skill。"
+    },
+    {
+      "name": "plugin-creator",
+      "displayName": "Codex 插件创建 (Plugin-Creator)【工具管理】",
+      "shortDescription": "创建或更新 Codex 插件结构、插件清单及个人插件市场登记。",
+      "defaultPrompt": "使用 $plugin-creator 创建或更新一个结构合规的 Codex 插件并完成校验。"
+    },
+    {
+      "name": "review-agent",
+      "displayName": "委派代码审查 (review-agent)【代码开发】",
+      "shortDescription": "只读检查指定提交、分支差异或工作区改动，逐项列出可操作的问题。",
+      "defaultPrompt": "使用 $review-agent 审查指定提交并按严重程度列出需要修复的问题。"
+    },
+    {
+      "name": "skill-creator",
+      "displayName": "Skill 创建与维护 (skill-creator)【工具管理】",
+      "shortDescription": "创建或更新 Codex Skill，整理触发条件、操作指令与必要资源。",
+      "defaultPrompt": "使用 $skill-creator 把这套重复操作整理成一个可复用的 Codex Skill。"
+    },
+    {
+      "name": "skill-installer",
+      "displayName": "Skill 安装 (skill-installer)【工具管理】",
+      "shortDescription": "从官方精选列表或指定 GitHub 仓库查找并安装 Codex Skill。",
+      "defaultPrompt": "使用 $skill-installer 从我提供的 GitHub 仓库安装指定 Skill。"
+    },
+    {
+      "name": "control-in-app-browser",
+      "displayName": "应用内浏览器控制 (Control-In-APP-Browser)【自动化操作】",
+      "shortDescription": "打开并控制 Codex 应用内浏览器，用于导航、交互、检查和截图。",
+      "defaultPrompt": "使用 $control-in-app-browser 打开或检查应用内浏览器中的当前页面。"
+    },
+    {
+      "name": "control-chrome",
+      "displayName": "Chrome 浏览器控制 (Control-Chrome)【自动化操作】",
+      "shortDescription": "控制当前 Chrome 会话中的标签页、登录状态和扩展相关操作。",
+      "defaultPrompt": "使用 $control-chrome 在我当前的 Chrome 会话中完成这个浏览器任务。"
+    },
+    {
+      "name": "computer-use",
+      "displayName": "Windows 桌面操作 (computer-use)【自动化操作】",
+      "shortDescription": "读取并操作 Windows 应用界面，完成点击、输入、导航和观察等桌面任务。",
+      "defaultPrompt": "使用 $computer-use 在当前 Windows 应用里打开指定文件并查看内容。"
+    },
+    {
+      "name": "documents",
+      "displayName": "Word 文档处理 (documents)【文档办公】",
+      "shortDescription": "创建、读取、编辑、批注和修订 Word 文档，并检查页面渲染效果。",
+      "defaultPrompt": "使用 $documents 把这份草稿整理为适合分享的 Word 文档。"
+    },
+    {
+      "name": "pdf",
+      "displayName": "PDF 文档处理 (pdf)【文档办公】",
+      "shortDescription": "查看、制作、检查和验证 PDF 文档，包括版式和可填写表单。",
+      "defaultPrompt": "使用 $pdf 检查这份 PDF 的页面布局和可填写字段。"
+    },
+    {
+      "name": "Presentations",
+      "displayName": "演示文稿制作 (Presentations)【文档办公】",
+      "shortDescription": "创建、读取和修改演示文稿，按任务选择交付环境并检查页面。",
+      "defaultPrompt": "使用 $Presentations 把这份提纲制作成可编辑的 PowerPoint。"
+    },
+    {
+      "name": "sites-building",
+      "displayName": "网站与 Web 应用构建 (Sites-Building)【代码开发】",
+      "shortDescription": "构建落地页、作品集、仪表盘、门户及其他网站或 Web 应用。",
+      "defaultPrompt": "使用 $sites-building 构建这个网站或 Web 应用。"
+    },
+    {
+      "name": "sites-hosting",
+      "displayName": "网站发布与托管 (Sites-Hosting)【代码开发】",
+      "shortDescription": "发布和托管由 Sites 构建的网站，并管理相关部署状态。",
+      "defaultPrompt": "使用 $sites-hosting 发布或管理这个 Sites 网站。"
+    },
+    {
+      "name": "excel-live-control",
+      "displayName": "Excel 工作簿实时操作 (excel-live-control)【数据分析】",
+      "shortDescription": "通过已连接的 Excel 会话读取、编辑和检查当前打开的工作簿。",
+      "defaultPrompt": "使用 $excel-live-control 在当前 Excel 工作簿里整理这张表的数据。"
+    },
+    {
+      "name": "Spreadsheets",
+      "displayName": "电子表格处理 (Spreadsheets)【数据分析】",
+      "shortDescription": "创建、编辑和分析电子表格，编写公式、制作图表并核对计算。",
+      "defaultPrompt": "使用 $Spreadsheets 用这份数据做一个带汇总公式和图表的工作簿。"
+    },
+    {
+      "name": "template-creator",
+      "displayName": "个人交付模板制作 (template-creator)【工具管理】",
+      "shortDescription": "将反复使用的交付物样式和流程整理成可复用的个人 Codex 模板 Skill。",
+      "defaultPrompt": "使用 $template-creator 把这份固定格式的周报做成可复用模板。"
+    },
+    {
+      "name": "visualize",
+      "displayName": "对话可视化与交互工具 (visualize)【数据可视化】",
+      "shortDescription": "在对话中用交互图表、比较工具或视觉演示帮助理解数据和原理。",
+      "defaultPrompt": "使用 $visualize 做一个可调参数的图表来比较这些情景。"
+    },
+    {
+      "name": "anysearch",
+      "displayName": "实时聚合搜索 (AnySearch)【搜索研究】",
+      "shortDescription": "执行实时 Web 搜索、垂直领域搜索、批量检索和网页内容提取。",
+      "defaultPrompt": "使用 $anysearch 搜索并整理这个主题的最新可靠信息。"
+    },
+    {
+      "name": "asset-import",
+      "displayName": "ChatCut 素材导入 (Asset-Import)【视频制作】",
+      "shortDescription": "把本地、附件或下载的媒体素材导入 ChatCut 项目。",
+      "defaultPrompt": "使用 $asset-import 把这些媒体素材导入当前 ChatCut 项目。"
+    },
+    {
+      "name": "browser-use",
+      "displayName": "浏览器自动化 (Browser-Use)【自动化操作 / 代码开发】",
+      "shortDescription": "通过 CDP 控制浏览器，完成网页交互、抓取、测试和截图。",
+      "defaultPrompt": "使用 $browser-use 在浏览器中完成并检查这个任务。"
+    },
+    {
+      "name": "cangjie-skill",
+      "displayName": "长内容知识提炼 (Cangjie-Skill)【文档写作】",
+      "shortDescription": "把书籍、课程、播客、访谈或长视频整理成可执行的知识体系。",
+      "defaultPrompt": "使用 $cangjie-skill 提炼这份长内容并形成结构化知识。"
+    },
+    {
+      "name": "chatcut-plugin-basics",
+      "displayName": "ChatCut 可编辑视频基础 (ChatCut-Plugin-Basics)【视频制作】",
+      "shortDescription": "在 ChatCut 中创建或编辑可继续调整的视频项目。",
+      "defaultPrompt": "使用 $chatcut-plugin-basics 在 ChatCut 中完成这个可编辑视频任务。"
+    },
+    {
+      "name": "code-review",
+      "displayName": "代码审查 (Code-Review)【代码开发】",
+      "shortDescription": "审查代码或 PR 变更并给出具体、可操作的缺陷与改进建议。",
+      "defaultPrompt": "使用 $code-review 审查这些代码变更并列出可操作问题。"
+    },
+    {
+      "name": "create-motion-graphics",
+      "displayName": "ChatCut 动态图形制作 (Create-Motion-Graphics)【视频制作】",
+      "shortDescription": "在 ChatCut 中创建、编排和完善可编辑的动态视觉图形。",
+      "defaultPrompt": "使用 $create-motion-graphics 为当前 ChatCut 项目制作动态视觉。"
+    },
+    {
+      "name": "export",
+      "displayName": "ChatCut 项目导出 (Export)【视频制作】",
+      "shortDescription": "导出或交付 ChatCut 项目中的视频、音频、字幕及相关成果。",
+      "defaultPrompt": "使用 $export 导出并检查当前 ChatCut 项目的交付文件。"
+    },
+    {
+      "name": "find-skills",
+      "displayName": "Skill 查找与安装建议 (Find-Skills)【工具管理】",
+      "shortDescription": "查找适合当前任务的 Agent Skills，并提供安装与使用建议。",
+      "defaultPrompt": "使用 $find-skills 帮我找到适合完成这个任务的 Skill。"
+    },
+    {
+      "name": "firecrawl",
+      "displayName": "Firecrawl 网页检索 (Firecrawl)【搜索研究】",
+      "shortDescription": "使用 Firecrawl 搜索、抓取、爬取和结构化提取实时网页内容。",
+      "defaultPrompt": "使用 $firecrawl 搜索并提取这个主题的网页信息。"
+    },
+    {
+      "name": "frontend-design",
+      "displayName": "前端视觉设计 (Frontend-Design)【视觉设计】",
+      "shortDescription": "为新建或重塑的前端界面提供有辨识度、目标明确的视觉设计。",
+      "defaultPrompt": "使用 $frontend-design 设计并实现这个前端界面。"
+    },
+    {
+      "name": "guizang-ppt-skill",
+      "displayName": "演讲者 PPT（归藏） (guizang-ppt-skill)【HTML】【演示文稿】",
+      "shortDescription": "制作适合现场演讲的 HTML PPT，支持演讲者视图、讲稿备注和观众屏同步。",
+      "defaultPrompt": "使用 $guizang-ppt-skill 制作这份演讲者 PPT，配好讲稿备注和演讲者视图。"
+    },
+    {
+      "name": "humanizer",
+      "displayName": "自然语言润色 (Humanizer)【文档写作】",
+      "shortDescription": "在不改变原意的前提下减少 AI 腔，让文字更自然、更像人工表达。",
+      "defaultPrompt": "使用 $humanizer 把这段文字润色得自然流畅。"
+    },
+    {
+      "name": "known-errors",
+      "displayName": "ChatCut 已知错误诊断 (Known-Errors)【视频制作】",
+      "shortDescription": "诊断 ChatCut 插件失败、编辑被拒、响应异常和阻塞问题。",
+      "defaultPrompt": "使用 $known-errors 诊断这个 ChatCut 插件错误。"
+    },
+    {
+      "name": "multicam-sync",
+      "displayName": "多机位素材同步 (Multicam-Sync)【视频制作】",
+      "shortDescription": "同步多台摄像机与独立录音设备拍摄的素材。",
+      "defaultPrompt": "使用 $multicam-sync 同步这些多机位视频和录音素材。"
+    },
+    {
+      "name": "music",
+      "displayName": "ChatCut 背景音乐生成 (Music)【音频制作】",
+      "shortDescription": "为 ChatCut 项目生成、选择和配置适合的背景音乐。",
+      "defaultPrompt": "使用 $music 为当前 ChatCut 项目生成并配置背景音乐。"
+    },
+    {
+      "name": "planning-with-files",
+      "displayName": "文件化持续规划 (Planning-With-Files)【工具管理】",
+      "shortDescription": "使用持久化计划、发现和进度文件管理复杂的长期任务。",
+      "defaultPrompt": "使用 $planning-with-files 为这个复杂任务建立并维护文件化计划。"
+    },
+    {
+      "name": "playwright",
+      "displayName": "Playwright 浏览器自动化 (Playwright)【自动化操作 / 代码开发】",
+      "shortDescription": "从终端自动控制真实浏览器，完成导航、表单、截图和页面测试。",
+      "defaultPrompt": "使用 $playwright 自动完成并验证这个浏览器任务。"
+    },
+    {
+      "name": "product-help",
+      "displayName": "ChatCut 产品帮助 (Product-Help)【视频制作】",
+      "shortDescription": "解答 ChatCut 的界面、功能、额度、订阅、价格和支付问题。",
+      "defaultPrompt": "使用 $product-help 解答这个 ChatCut 产品使用问题。"
+    },
+    {
+      "name": "shader-gen",
+      "displayName": "WebGL Shader 生成 (Shader-Gen)【视频制作 / 代码开发】",
+      "shortDescription": "生成用于视频特效、转场、遮罩和调色的 WebGL Shader。",
+      "defaultPrompt": "使用 $shader-gen 为这个视觉效果生成 WebGL Shader。"
+    },
+    {
+      "name": "talking-head-guide",
+      "displayName": "口播视频剪辑指导 (Talking-Head-Guide)【视频制作】",
+      "shortDescription": "指导以讲话、访谈或对话为主线的口播视频剪辑。",
+      "defaultPrompt": "使用 $talking-head-guide 规划并完成这段口播视频的剪辑。"
+    },
+    {
+      "name": "transcription",
+      "displayName": "ChatCut 转录与字幕 (Transcription)【视频制作 / 文档写作】",
+      "shortDescription": "处理 ChatCut 转录、字幕、字幕修复和相关文件准备。",
+      "defaultPrompt": "使用 $transcription 为当前 ChatCut 项目生成或修复转录字幕。"
+    },
+    {
+      "name": "verification",
+      "displayName": "ChatCut 编辑验证 (Verification)【视频制作】",
+      "shortDescription": "验证 ChatCut 插件修改是否已反映到项目结构和可见时间线。",
+      "defaultPrompt": "使用 $verification 检查这些 ChatCut 编辑是否已正确生效。"
+    },
+    {
+      "name": "video-depth-pose",
+      "displayName": "视频深度与姿态转换 (Video-Depth-Pose)【视频制作】",
+      "shortDescription": "把人物动作视频转换为时间对齐的深度图和人体关键点视频。",
+      "defaultPrompt": "使用 $video-depth-pose 转换这段人物动作视频的深度与姿态数据。"
+    },
+    {
+      "name": "video-gen",
+      "displayName": "AI 视频生成 (Video-Gen)【视频制作】",
+      "shortDescription": "使用 Seedance、Kling 或 Gemini Omni 生成和扩展 AI 视频。",
+      "defaultPrompt": "使用 $video-gen 根据这个创意要求生成 AI 视频。"
+    },
+    {
+      "name": "voice",
+      "displayName": "配音与音效生成 (Voice)【音频制作】",
+      "shortDescription": "处理 TTS、声音克隆、旁白同步和自定义音效生成。",
+      "defaultPrompt": "使用 $voice 为当前内容生成并同步配音或音效。"
+    },
+    {
+      "name": "widget-forms",
+      "displayName": "ChatCut 结构化表单 (Widget-Forms)【视频制作】",
+      "shortDescription": "通过当前插件宿主支持的表单界面收集结构化 ChatCut 输入。",
+      "defaultPrompt": "使用 $widget-forms 收集完成这个 ChatCut 任务所需的信息。"
+    },
+    {
+      "name": "xianxia-visual-director",
+      "displayName": "东方仙侠视觉导演 (Xianxia-Visual-Director)【视觉设计】",
+      "shortDescription": "生成、优化和诊断明亮电影感东方仙侠场景的结构化图像提示词。",
+      "defaultPrompt": "使用 $xianxia-visual-director 为这个仙侠场景设计视觉提示词。"
+    },
+    {
+      "name": "dws",
+      "displayName": "钉钉工作空间管理 (DWS)【工具管理】",
+      "shortDescription": "管理钉钉文档、云盘、日历、群聊、待办、审批、表格和其他工作能力。",
+      "defaultPrompt": "使用 $dws 在钉钉中完成这个工作空间任务。"
+    },
+    {
+      "name": "adobe-batch-edit-photos",
+      "displayName": "Adobe 批量照片编辑 (Adobe-Batch-Edit-Photos)【视觉设计】",
+      "shortDescription": "对一组照片应用一致的色彩、光线、色调和构图调整。",
+      "defaultPrompt": "使用 $adobe-batch-edit-photos 批量编辑这些照片并统一视觉效果。"
+    },
+    {
+      "name": "adobe-create-mockups",
+      "displayName": "Adobe 场景样机制作 (Adobe-Create-Mockups)【视觉设计】",
+      "shortDescription": "把 Logo、设计稿或草图放入产品与场景样机中进行展示。",
+      "defaultPrompt": "使用 $adobe-create-mockups 为这个设计制作场景样机。"
+    },
+    {
+      "name": "adobe-create-social-variations",
+      "displayName": "Adobe 社交媒体适配 (Adobe-Create-Social-Variations)【视觉设计 / 视频制作】",
+      "shortDescription": "把图片或视频裁切、缩放并导出为各平台适用的社交媒体素材。",
+      "defaultPrompt": "使用 $adobe-create-social-variations 生成这些平台需要的社交媒体版本。"
+    },
+    {
+      "name": "adobe-design-from-template",
+      "displayName": "Adobe 模板设计制作 (Adobe-Design-From-Template)【视觉设计】",
+      "shortDescription": "使用 Adobe Express 模板制作海报、传单和社交媒体视觉。",
+      "defaultPrompt": "使用 $adobe-design-from-template 根据模板制作这个视觉设计。"
+    },
+    {
+      "name": "adobe-edit-quick-cut",
+      "displayName": "Adobe Quick Cut 快剪 (Adobe-Edit-Quick-Cut)【视频制作】",
+      "shortDescription": "使用 Adobe Quick Cut 把视频剪成节奏紧凑的精彩短片。",
+      "defaultPrompt": "使用 $adobe-edit-quick-cut 把这段视频剪成精彩短片。"
+    },
+    {
+      "name": "adobe-retouch-portraits",
+      "displayName": "Adobe 人像批量精修 (Adobe-Retouch-Portraits)【视觉设计】",
+      "shortDescription": "批量精修人像照片，统一肤色、光线、色彩和整体质感。",
+      "defaultPrompt": "使用 $adobe-retouch-portraits 批量精修并统一这些人像照片。"
+    },
+    {
+      "name": "canva-brand-check",
+      "displayName": "Canva 品牌规范检查 (canva-brand-check)【视觉设计】",
+      "shortDescription": "对照品牌规范检查 Canva 设计的配色、字体、标志、图像和文案。",
+      "defaultPrompt": "使用 $canva-brand-check 检查这套 Canva 设计与品牌规范有哪些差异。"
+    },
+    {
+      "name": "canva-branded-presentation",
+      "displayName": "Canva 品牌 PPT（Canva Branded Presentation）【演示文稿】",
+      "shortDescription": "根据提纲或简报创建符合 Brand Kit 的 Canva 演示文稿。",
+      "defaultPrompt": "使用 $canva-branded-presentation 根据这份内容创建品牌演示文稿。"
+    },
+    {
+      "name": "canva-bulk-create",
+      "displayName": "Canva 表格批量出图 (canva-bulk-create)【视觉设计】",
+      "shortDescription": "将 CSV 或表格的每一行填入 Canva 品牌模板，批量生成可编辑设计。",
+      "defaultPrompt": "使用 $canva-bulk-create 用这份商品表和指定模板为每行生成一张设计。"
+    },
+    {
+      "name": "canva-design-feedback",
+      "displayName": "Canva 设计评审 (canva-design-feedback)【视觉设计】",
+      "shortDescription": "评审画面的层级、版式、文字、可读性和一致性，提出具体改进建议。",
+      "defaultPrompt": "使用 $canva-design-feedback 评审这份 Canva 演示的版式和可读性。"
+    },
+    {
+      "name": "canva-edit-design",
+      "displayName": "Canva 现有设计编辑 (canva-edit-design)【视觉设计】",
+      "shortDescription": "编辑现有 Canva 设计的文字、媒体、排版、页面元素或标题。",
+      "defaultPrompt": "使用 $canva-edit-design 把这份 Canva 设计的主标题和主图更新为我提供的版本。"
+    },
+    {
+      "name": "canva-implement-feedback",
+      "displayName": "Canva 评审意见落实 (canva-implement-feedback)【视觉设计】",
+      "shortDescription": "读取 Canva 设计评论，落实明确修改，并列出需要用户判断的事项。",
+      "defaultPrompt": "使用 $canva-implement-feedback 按这份设计的评论实施可以直接确定的修改。"
+    },
+    {
+      "name": "canva-resize-for-social-media",
+      "displayName": "Canva 社媒尺寸适配 (canva-resize-for-social-media)【视觉设计】",
+      "shortDescription": "将已有 Canva 设计适配到各社媒渠道需要的横版、竖版、方形或指定尺寸。",
+      "defaultPrompt": "使用 $canva-resize-for-social-media 把原设计适配为 Instagram 快拍和 YouTube 缩略图。"
+    },
+    {
+      "name": "canva-translate-design",
+      "displayName": "Canva 设计翻译 (Canva-Translate-Design)【文档写作 / 视觉设计】",
+      "shortDescription": "翻译 Canva 设计中的全部文字并创建对应语言的副本。",
+      "defaultPrompt": "使用 $canva-translate-design 把这个 Canva 设计翻译成目标语言。"
+    },
+    {
+      "name": "intake",
+      "owner": "creative-production",
+      "displayName": "创意制作需求收集 (Intake)【视觉设计】",
+      "shortDescription": "在 Creative Production 需求尚不明确时收集创意目标与必要输入。",
+      "defaultPrompt": "使用 $intake 梳理并补全这个 Creative Production 需求。"
+    },
+    {
+      "name": "produce",
+      "owner": "creative-production",
+      "displayName": "视觉创意制作 (Produce)【视觉设计】",
+      "shortDescription": "创建、探索、适配、完善或评审活动和营销视觉创意。",
+      "defaultPrompt": "使用 $produce 制作并完善这个视觉创意。"
+    },
+    {
+      "name": "index",
+      "owner": "data-analytics",
+      "displayName": "数据分析任务向导 (index)【数据分析】",
+      "shortDescription": "理解产品或业务的数据问题，确定数据来源和对应的分析流程。",
+      "defaultPrompt": "使用 $index 根据现有数据分析用户在注册流程中的流失。"
+    },
+    {
+      "name": "analyze-data-quality",
+      "displayName": "数据质量检查 (analyze-data-quality)【数据分析】",
+      "shortDescription": "排查结构化数据和查询结果的缺失、重复、覆盖范围和口径问题。",
+      "defaultPrompt": "使用 $analyze-data-quality 判断这张表能否用于计算每周留存。"
+    },
+    {
+      "name": "build-dashboard",
+      "displayName": "交互式数据看板 (build-dashboard)【数据分析】",
+      "shortDescription": "根据可追溯的数据来源制作或更新可筛选、可探索的运营看板。",
+      "defaultPrompt": "使用 $build-dashboard 用这份数据搭建一个可按地区筛选的运营看板。"
+    },
+    {
+      "name": "build-report",
+      "displayName": "数据分析报告 (build-report)【数据分析】",
+      "shortDescription": "将分析、证据和可视化整理成面向指定读者的完整报告。",
+      "defaultPrompt": "使用 $build-report 把这次用户留存分析整理成管理层可阅读的报告。"
+    },
+    {
+      "name": "create-data-context",
+      "displayName": "数据语义上下文创建 (Create-Data-Context)【数据分析】",
+      "shortDescription": "创建、更新、检查或修复 Data Analytics 语义层。",
+      "defaultPrompt": "使用 $create-data-context 为这些数据建立或修复语义上下文。"
+    },
+    {
+      "name": "design-kpis",
+      "displayName": "KPI 指标体系设计 (design-kpis)【数据分析】",
+      "shortDescription": "设计业务指标、统计口径、目标值、约束指标和测量计划。",
+      "defaultPrompt": "使用 $design-kpis 为产品上线制定一套 KPI 和测量计划。"
+    },
+    {
+      "name": "gather-business-context",
+      "displayName": "业务上下文收集 (Gather-Business-Context)【搜索研究】",
+      "shortDescription": "从连接或提供的来源收集下游分析需要的业务背景。",
+      "defaultPrompt": "使用 $gather-business-context 收集这项分析所需的业务上下文。"
+    },
+    {
+      "name": "jupyter-notebooks",
+      "displayName": "Jupyter 分析笔记本 (jupyter-notebooks)【数据分析】",
+      "shortDescription": "创建、编辑、验证或导出包含 SQL 或 Python 分析的 Jupyter 笔记本。",
+      "defaultPrompt": "使用 $jupyter-notebooks 用 Jupyter 笔记本记录这次分析并验证结果。"
+    },
+    {
+      "name": "kpi-reporting",
+      "displayName": "KPI 复盘与汇报 (kpi-reporting)【数据分析】",
+      "shortDescription": "根据量化指标产出周报、月报、业务复盘和管理层摘要。",
+      "defaultPrompt": "使用 $kpi-reporting 把本周业务 KPI 整理成周度复盘。"
+    },
+    {
+      "name": "market-sizing",
+      "displayName": "市场规模估算 (market-sizing)【数据分析】",
+      "shortDescription": "以透明的假设、数据来源和区间估算市场或业务机会的规模。",
+      "defaultPrompt": "使用 $market-sizing 估算这个市场的 TAM、SAM 和 SOM。"
+    },
+    {
+      "name": "metric-diagnostics",
+      "displayName": "指标波动诊断 (metric-diagnostics)【数据分析】",
+      "shortDescription": "按时间、用户和业务细分追查指标波动，检验可能的变化驱动因素。",
+      "defaultPrompt": "使用 $metric-diagnostics 查明上周转化率下降主要来自哪些环节。"
+    },
+    {
+      "name": "product-business-analysis",
+      "displayName": "产品与业务分析 (product-business-analysis)【数据分析】",
+      "shortDescription": "用产品或业务数据检验假设、比较选项并支持具体决策。",
+      "defaultPrompt": "使用 $product-business-analysis 用现有数据评估是否值得继续投入这项功能。"
+    },
+    {
+      "name": "publish-artifact-to-sites",
+      "displayName": "数据成果发布到 Sites (publish-artifact-to-sites)【数据分析】",
+      "shortDescription": "把既有 HTML 数据报告或看板发布到 Sites，交付可访问的页面。",
+      "defaultPrompt": "使用 $publish-artifact-to-sites 把已经确认的 HTML 看板发布到 Sites。"
+    },
+    {
+      "name": "validate-data",
+      "displayName": "数据分析验证 (validate-data)【数据分析】",
+      "shortDescription": "核对分析方法、数据源、计算、图表和结论，验证报告或看板的完整性。",
+      "defaultPrompt": "使用 $validate-data 复核这份报告的计算口径和图表结论。"
+    },
+    {
+      "name": "visualize-data",
+      "displayName": "数据可视化制作 (visualize-data)【数据分析】",
+      "shortDescription": "为分析报告、看板或笔记本制作和优化能准确表达数据的图表。",
+      "defaultPrompt": "使用 $visualize-data 把各地区的月度变化画成便于比较的图表。"
+    },
+    {
+      "name": "deep-research",
+      "displayName": "深度研究 (Deep-Research)【搜索研究】",
+      "shortDescription": "使用权威来源开展多轮研究并形成有引用支撑的结论。",
+      "defaultPrompt": "使用 $deep-research 深入研究这个主题并给出来源明确的结论。"
+    },
+    {
+      "name": "figma-code-connect",
+      "displayName": "Figma Code Connect 映射 (figma-code-connect)【代码开发】",
+      "shortDescription": "创建和维护 Figma 组件到代码组件的 Code Connect 示例与映射。",
+      "defaultPrompt": "使用 $figma-code-connect 把这组 Figma 按钮映射到仓库里的组件。"
+    },
+    {
+      "name": "figma-create-new-file",
+      "displayName": "Figma 新文件创建 (figma-create-new-file)【视觉设计】",
+      "shortDescription": "按需求新建 Figma Design、FigJam 或 Figma Slides 文件。",
+      "defaultPrompt": "使用 $figma-create-new-file 新建一个 FigJam 文件做项目梳理。"
+    },
+    {
+      "name": "figma-design-to-code",
+      "displayName": "Figma 设计转代码 (figma-design-to-code)【代码开发】",
+      "shortDescription": "读取 Figma 设计和组件上下文，将指定界面实现为可运行的代码。",
+      "defaultPrompt": "使用 $figma-design-to-code 按这个 Figma 选区实现响应式界面。"
+    },
+    {
+      "name": "figma-generate-design",
+      "displayName": "应用界面生成到 Figma (figma-generate-design)【视觉设计】",
+      "shortDescription": "将应用页面、视图或多区域布局转为可编辑的 Figma 设计。",
+      "defaultPrompt": "使用 $figma-generate-design 把这个应用页面整理成可编辑的 Figma 设计。"
+    },
+    {
+      "name": "figma-generate-diagram",
+      "displayName": "Figma 图表生成 (figma-generate-diagram)【视觉设计】",
+      "shortDescription": "将描述、结构或流程转换为 Figma 中可以继续编辑的图表。",
+      "defaultPrompt": "使用 $figma-generate-diagram 把这段操作步骤生成可编辑流程图。"
+    },
+    {
+      "name": "figma-generate-library",
+      "displayName": "Figma 设计系统生成 (figma-generate-library)【视觉设计】",
+      "shortDescription": "从实际代码和设计约定生成 Figma 变量、设计令牌、样式和组件库。",
+      "defaultPrompt": "使用 $figma-generate-library 从现有代码库建立 Figma 设计系统。"
+    },
+    {
+      "name": "figma-implement-motion",
+      "displayName": "Figma 动效实现 (figma-implement-motion)【代码开发】",
+      "shortDescription": "把 Figma 的交互动效、过渡时间和缓动设置转成可运行的应用代码。",
+      "defaultPrompt": "使用 $figma-implement-motion 把原型里的展开动画实现到前端项目。"
+    },
+    {
+      "name": "figma-swiftui",
+      "displayName": "Figma 与 SwiftUI 转换 (figma-swiftui)【代码开发】",
+      "shortDescription": "在 Figma 设计和 SwiftUI 实现之间转换 iPhone、iPad 等苹果端界面。",
+      "defaultPrompt": "使用 $figma-swiftui 把这个 iPhone 界面实现为 SwiftUI 视图。"
+    },
+    {
+      "name": "figma-use",
+      "displayName": "Figma 设计文件操作 (figma-use)【视觉设计】",
+      "shortDescription": "在 Figma 文件中检查和编辑页面、节点、组件、样式与变量。",
+      "defaultPrompt": "使用 $figma-use 在当前 Figma 文件里调整选中组件的样式。"
+    },
+    {
+      "name": "figma-use-figjam",
+      "displayName": "FigJam 白板操作 (figma-use-figjam)【视觉设计】",
+      "shortDescription": "创建、检查和整理 FigJam 白板中的页面、便签、图形和连线。",
+      "defaultPrompt": "使用 $figma-use-figjam 在 FigJam 上把这些观点整理成有分组的白板。"
+    },
+    {
+      "name": "figma-use-motion",
+      "displayName": "Figma 动效编辑 (figma-use-motion)【视觉设计】",
+      "shortDescription": "用关键帧、缓动和交互设置创建或编辑 Figma 原型中的节点动画。",
+      "defaultPrompt": "使用 $figma-use-motion 为这些 Figma 卡片添加依次出现的动画。"
+    },
+    {
+      "name": "figma-use-slides",
+      "displayName": "Figma Slides 演示编辑 (figma-use-slides)【文档办公】",
+      "shortDescription": "从零制作或根据 Figma 设计编辑 Figma Slides 演示和页面内容。",
+      "defaultPrompt": "使用 $figma-use-slides 把这组设计整理成 Figma Slides 汇报。"
+    },
+    {
+      "name": "google-docs",
+      "displayName": "Google 文档编辑 (google-docs)【文档办公】",
+      "shortDescription": "通过连接的 Google Drive 工具创建、读取或修改原生 Google 文档。",
+      "defaultPrompt": "使用 $google-docs 把会议纪要整理成一个 Google 文档。"
+    },
+    {
+      "name": "google-drive",
+      "displayName": "Google 云端硬盘管理 (google-drive)【文档办公】",
+      "shortDescription": "在 Google 云端硬盘中查找和组织文件，检查分享情况或导出资料。",
+      "defaultPrompt": "使用 $google-drive 在云端硬盘里查找项目最近更新的文件。"
+    },
+    {
+      "name": "google-drive-comments",
+      "displayName": "Google Drive 评论处理 (google-drive-comments)【文档办公】",
+      "shortDescription": "结合内容定位，在 Google 文档、表格、演示或云盘文件上处理评论。",
+      "defaultPrompt": "使用 $google-drive-comments 检查这份文档的评论并整理待处理事项。"
+    },
+    {
+      "name": "google-sheets",
+      "displayName": "Google 表格分析与编辑 (google-sheets)【数据分析】",
+      "shortDescription": "按工作表及单元格范围读取、分析和编辑在线 Google 表格。",
+      "defaultPrompt": "使用 $google-sheets 在指定工作表中按月份汇总销售数据。"
+    },
+    {
+      "name": "google-slides",
+      "displayName": "Google 幻灯片制作 (google-slides)【文档办公】",
+      "shortDescription": "创建或编辑 Google 幻灯片，也可按原生模板或参考演示延续版式。",
+      "defaultPrompt": "使用 $google-slides 沿用这套 Google 幻灯片模板制作项目汇报。"
+    },
+    {
+      "name": "gsap",
+      "displayName": "GSAP 动画参考 (GSAP)【视频制作】",
+      "shortDescription": "提供 HyperFrames 使用的 GSAP 动画、缓动、错列和时间线参考。",
+      "defaultPrompt": "使用 $gsap 为这个 HyperFrames 动画选择并实现 GSAP 方案。"
+    },
+    {
+      "name": "hyperframes",
+      "displayName": "HyperFrames 视频制作 (HyperFrames)【视频制作】",
+      "shortDescription": "创建视频合成、动画、标题、字幕、配音和音频响应视觉。",
+      "defaultPrompt": "使用 $hyperframes 创建这个可渲染的视频合成。"
+    },
+    {
+      "name": "hyperframes-cli",
+      "displayName": "HyperFrames CLI (HyperFrames-CLI)【视频制作】",
+      "shortDescription": "使用 HyperFrames CLI 初始化、检查、预览、渲染、转录和配音。",
+      "defaultPrompt": "使用 $hyperframes-cli 运行并检查这个 HyperFrames 项目。"
+    },
+    {
+      "name": "hyperframes-registry",
+      "displayName": "HyperFrames 组件库 (HyperFrames-Registry)【视频制作】",
+      "shortDescription": "安装并连接 HyperFrames Registry 中的区块和组件。",
+      "defaultPrompt": "使用 $hyperframes-registry 为当前合成安装并接入所需组件。"
+    },
+    {
+      "name": "website-to-hyperframes",
+      "displayName": "网站转 HyperFrames 视频 (Website-To-HyperFrames)【视频制作】",
+      "shortDescription": "采集网站画面并创建可编辑、可渲染的 HyperFrames 视频。",
+      "defaultPrompt": "使用 $website-to-hyperframes 把这个网站制作成 HyperFrames 视频。"
+    },
+    {
+      "name": "notion-knowledge-capture",
+      "displayName": "Notion 知识沉淀 (Notion-Knowledge-Capture)【文档写作】",
+      "shortDescription": "把对话和决策整理为结构清晰的 Notion 知识页面。",
+      "defaultPrompt": "使用 $notion-knowledge-capture 把这些内容沉淀到 Notion。"
+    },
+    {
+      "name": "notion-meeting-intelligence",
+      "displayName": "Notion 会议准备 (Notion-Meeting-Intelligence)【文档写作】",
+      "shortDescription": "结合 Notion 上下文与补充研究准备会议材料。",
+      "defaultPrompt": "使用 $notion-meeting-intelligence 为这次会议准备材料。"
+    },
+    {
+      "name": "notion-research-documentation",
+      "displayName": "Notion 研究与文档 (Notion-Research-Documentation)【文档写作】",
+      "shortDescription": "跨 Notion 内容开展研究并综合为结构化文档。",
+      "defaultPrompt": "使用 $notion-research-documentation 在 Notion 中研究并整理这个主题。"
+    },
+    {
+      "name": "notion-spec-to-implementation",
+      "displayName": "Notion 规格转实施 (Notion-Spec-To-Implementation)【工具管理】",
+      "shortDescription": "把 Notion 规格转成实施计划、任务和进度跟踪。",
+      "defaultPrompt": "使用 $notion-spec-to-implementation 把这份 Notion 规格转成实施任务。"
+    },
+    {
+      "name": "agents-sdk",
+      "displayName": "OpenAI Agents SDK 开发 (Agents-SDK)【代码开发】",
+      "shortDescription": "构建、运行、部署和评估基于 OpenAI Agents SDK 的应用。",
+      "defaultPrompt": "使用 $agents-sdk 构建或调试这个 OpenAI Agents SDK 应用。"
+    },
+    {
+      "name": "build-chatgpt-app",
+      "displayName": "ChatGPT APP 构建 (Build-ChatGPT-APP)【代码开发】",
+      "shortDescription": "搭建、重构和排查结合 MCP 服务与界面的 ChatGPT Apps SDK 应用。",
+      "defaultPrompt": "使用 $build-chatgpt-app 构建或修复这个 ChatGPT App。"
+    },
+    {
+      "name": "chatgpt-app-submission",
+      "displayName": "ChatGPT APP 提交准备 (ChatGPT-APP-Submission)【代码开发】",
+      "shortDescription": "检查 ChatGPT Apps MCP 服务并生成合规的应用提交清单。",
+      "defaultPrompt": "使用 $chatgpt-app-submission 检查并准备这个 ChatGPT App 的提交文件。"
+    },
+    {
+      "name": "openai-api-troubleshooting",
+      "displayName": "OpenAI API 故障排查 (OpenAI-API-Troubleshooting)【代码开发】",
+      "shortDescription": "分类 OpenAI API 请求失败原因并给出针对性的排查与修复建议。",
+      "defaultPrompt": "使用 $openai-api-troubleshooting 排查这个 OpenAI API 错误。"
+    },
+    {
+      "name": "openai-platform-api-key",
+      "displayName": "OpenAI API Key 配置 (OpenAI-Platform-API-Key)【代码开发】",
+      "shortDescription": "为 OpenAI 支持的应用安全配置、检查和使用 API Key。",
+      "defaultPrompt": "使用 $openai-platform-api-key 配置或检查这个项目的 OpenAI API Key。"
+    },
+    {
+      "name": "index",
+      "owner": "product-design",
+      "displayName": "产品设计任务入口 (Index)【视觉设计】",
+      "shortDescription": "确认产品设计简报并把需求路由到合适的专业工作流。",
+      "defaultPrompt": "使用 $index 判断并执行这个产品设计任务。"
+    },
+    {
+      "name": "audit",
+      "displayName": "产品流程审计 (Audit)【搜索研究】",
+      "shortDescription": "审计产品流程、旅程、漏斗、入门、结账或设置体验。",
+      "defaultPrompt": "使用 $audit 审计这个产品流程并提出改进建议。"
+    },
+    {
+      "name": "ideate",
+      "displayName": "产品设计方向探索 (Ideate)【视觉设计】",
+      "shortDescription": "根据产品设计简报生成图像化替代方案、重混或新方向。",
+      "defaultPrompt": "使用 $ideate 为这个产品设计需求探索多个视觉方向。"
+    },
+    {
+      "name": "image-to-code",
+      "displayName": "设计图转前端代码 (Image-To-Code)【代码开发】",
+      "shortDescription": "把选定图片、截图或视觉稿忠实实现为响应式前端。",
+      "defaultPrompt": "使用 $image-to-code 把这张设计参考实现成响应式前端。"
+    },
+    {
+      "name": "url-to-code",
+      "displayName": "网页 URL 转前端代码 (URL-To-Code)【代码开发】",
+      "shortDescription": "把在线网页 URL 复刻为可运行的本地前端应用。",
+      "defaultPrompt": "使用 $url-to-code 把这个网页复刻为本地前端应用。"
+    },
+    {
+      "name": "plugin-management",
+      "displayName": "插件发现与管理 (Plugin-Management)【工具管理】",
+      "shortDescription": "发现合适插件并检查、管理应用连接、权限和依赖。",
+      "defaultPrompt": "使用 $plugin-management 查找或管理完成这个任务所需的插件。"
+    },
+    {
+      "name": "gpt-image-2-style-library",
+      "displayName": "GPT-Image2 风格与提示词库 (GPT-Image-2-Style-Library)【视觉设计】",
+      "shortDescription": "从风格库选择视觉风格与提示词模板，优化图像生成提示词。",
+      "defaultPrompt": "使用 $gpt-image-2-style-library 完成当前任务：从风格库选择视觉风格与提示词模板，优化图像生成提示词。"
+    },
+    {
+      "name": "microsoft-foundry",
+      "displayName": "Microsoft Foundry 开发 (microsoft-foundry)【模型开发】",
+      "shortDescription": "在 Microsoft Foundry 上构建、部署、评估和优化模型或智能体。",
+      "defaultPrompt": "使用 $microsoft-foundry 梳理这个 Foundry 智能体的部署与评估流程。"
+    },
+    {
+      "name": "finetuning",
+      "displayName": "Microsoft Foundry 模型微调 (finetuning)【模型开发】",
+      "shortDescription": "准备用于 SFT、DPO 或 RFT 的训练数据，提交并评估微调任务。",
+      "defaultPrompt": "使用 $finetuning 检查这份微调数据并整理训练和评估步骤。"
+    },
+    {
+      "name": "deploy-model",
+      "displayName": "Azure 模型部署向导 (deploy-model)【模型开发】",
+      "shortDescription": "根据部署目标选择快速部署、自定义部署或容量查询的工作流程。",
+      "defaultPrompt": "使用 $deploy-model 根据我的吞吐量和区域要求选择并完成模型部署。"
+    },
+    {
+      "name": "capacity",
+      "displayName": "Azure 模型容量查询 (capacity)【模型开发】",
+      "shortDescription": "按模型和容量要求比较 Azure 区域与项目，了解配额和可用容量。",
+      "defaultPrompt": "使用 $capacity 查出哪些区域能满足指定模型和吞吐量的需求。"
+    },
+    {
+      "name": "customize",
+      "displayName": "Azure 模型自定义部署 (customize)【模型开发】",
+      "shortDescription": "逐步选择 Azure 模型版本、SKU、容量、内容筛选和高级部署选项。",
+      "defaultPrompt": "使用 $customize 按指定版本与 SKU 配置 Azure 模型部署。"
+    },
+    {
+      "name": "preset",
+      "displayName": "Azure 模型快速部署 (preset)【模型开发】",
+      "shortDescription": "以当前区域和模型容量为依据，为 Azure OpenAI 选择合适的部署区域。",
+      "defaultPrompt": "使用 $preset 为指定模型选择有容量的区域并快速部署。"
+    },
+    {
+      "name": "design-qa",
+      "displayName": "产品原型视觉质检 (Design-QA)【视觉设计】",
+      "shortDescription": "在交付前对照设计参考与实际渲染结果，检查原型实现差异。",
+      "defaultPrompt": "使用 $design-qa 完成当前任务：在交付前对照设计参考与实际渲染结果，检查原型实现差异。"
+    },
+    {
+      "name": "get-context",
+      "displayName": "产品设计需求梳理 (Get-Context)【搜索研究】",
+      "shortDescription": "明确产品、使用目标和设计范围，为后续设计工作整理简报。",
+      "defaultPrompt": "使用 $get-context 完成当前任务：明确产品、使用目标和设计范围，为后续设计工作整理简报。"
+    },
+    {
+      "name": "research",
+      "displayName": "产品用户体验研究 (Research)【搜索研究】",
+      "shortDescription": "研究指定产品的用户痛点、流程阻碍和当前反馈，并提供来源依据。",
+      "defaultPrompt": "使用 $research 完成当前任务：研究指定产品的用户痛点、流程阻碍和当前反馈，并提供来源依据。"
+    },
+    {
+      "name": "share",
+      "displayName": "产品原型发布与分享 (Share)【视觉设计】",
+      "shortDescription": "使用用户选定的部署工具发布可运行原型，便于分享。",
+      "defaultPrompt": "使用 $share 完成当前任务：使用用户选定的部署工具发布可运行原型，便于分享。"
+    },
+    {
+      "name": "user-context",
+      "displayName": "产品设计背景与偏好 (User-Context)【搜索研究】",
+      "shortDescription": "保存、读取和更新常用产品资料、设计参考与用户偏好。",
+      "defaultPrompt": "使用 $user-context 完成当前任务：保存、读取和更新常用产品资料、设计参考与用户偏好。"
+    },
+    {
+      "name": "report-to-google-doc",
+      "displayName": "分析报告转 Google Docs (Report-To-Google-Doc)【文档写作】",
+      "shortDescription": "将已有 HTML 分析报告转换为 DOCX，并通过 Google Drive 分享。",
+      "defaultPrompt": "使用 $report-to-google-doc 完成当前任务：将已有 HTML 分析报告转换为 DOCX，并通过 Google Drive 分享。"
+    },
+    {
+      "name": "report-to-google-slides",
+      "displayName": "分析报告转 Google Slides (Report-To-Google-Slides)【演示文稿】",
+      "shortDescription": "将已有 HTML 分析报告转换为原生 Google Slides 演示文稿。",
+      "defaultPrompt": "使用 $report-to-google-slides 完成当前任务：将已有 HTML 分析报告转换为原生 Google Slides 演示文稿。"
+    },
+    {
+      "name": "report-to-pdf",
+      "displayName": "数据报告导出 PDF (report-to-pdf)【文档办公】",
+      "shortDescription": "将已有分析报告转为适合保存和分享的 PDF，保留主要图表和证据。",
+      "defaultPrompt": "使用 $report-to-pdf 把这份分析报告导出为 PDF。"
+    },
+    {
+      "name": "canvas",
+      "displayName": "Infinite Canvas 画布操作 (Canvas)【视觉设计】",
+      "shortDescription": "读取画布与选区，创建节点、连接生成流程并触发生成。",
+      "defaultPrompt": "使用 $canvas 完成当前任务：读取画布与选区，创建节点、连接生成流程并触发生成。"
+    },
+    {
+      "name": "open-canvas",
+      "displayName": "打开 Infinite Canvas (Open-Canvas)【视觉设计】",
+      "shortDescription": "打开在线或本地画布，并连接本地 Canvas Agent。",
+      "defaultPrompt": "使用 $open-canvas 完成当前任务：打开在线或本地画布，并连接本地 Canvas Agent。"
+    },
+    {
+      "name": "artifact-template-analytics-dashboard",
+      "displayName": "数据分析仪表盘模板 (Artifact-Template-Analytics-Dashboard)【数据分析】",
+      "shortDescription": "创建电子表格，使用图表监控获客、互动、留存、收入与转化 KPI。",
+      "defaultPrompt": "使用 $artifact-template-analytics-dashboard 模板完成当前任务。"
+    },
+    {
+      "name": "artifact-template-business-review",
+      "displayName": "业务回顾模板 (Artifact-Template-Business-Review)【演示文稿】",
+      "shortDescription": "创建演示文稿，汇报经营表现、KPI、业务分部、战略重点与展望。",
+      "defaultPrompt": "使用 $artifact-template-business-review 模板完成当前任务。"
+    },
+    {
+      "name": "artifact-template-design-report",
+      "displayName": "设计报告模板 (Artifact-Template-Design-Report)【文档写作】",
+      "shortDescription": "创建设计报告文档，包含摘要、主要发现、影响、建议与附录。",
+      "defaultPrompt": "使用 $artifact-template-design-report 模板完成当前任务。"
+    },
+    {
+      "name": "artifact-template-experiment-analysis",
+      "displayName": "实验分析模板 (Artifact-Template-Experiment-Analysis)【文档写作】",
+      "shortDescription": "创建实验分析文档，整理假设、方法、结果、解读、局限与后续步骤。",
+      "defaultPrompt": "使用 $artifact-template-experiment-analysis 模板完成当前任务。"
+    },
+    {
+      "name": "artifact-template-financial-budget",
+      "displayName": "财务预算模板 (Artifact-Template-Financial-Budget)【数据分析】",
+      "shortDescription": "创建电子表格，分析实际值、预算、情景预测、差异与现金可支撑时长。",
+      "defaultPrompt": "使用 $artifact-template-financial-budget 模板完成当前任务。"
+    },
+    {
+      "name": "artifact-template-investment-committee-memo",
+      "displayName": "投资委员会备忘录模板 (Artifact-Template-Investment-Committee-Memo)【文档写作】",
+      "shortDescription": "创建文档，整理投资逻辑、交易信息、财务分析、风险与建议。",
+      "defaultPrompt": "使用 $artifact-template-investment-committee-memo 模板完成当前任务。"
+    },
+    {
+      "name": "artifact-template-legal-memorandum",
+      "displayName": "法律备忘录模板 (Artifact-Template-Legal-Memorandum)【文档写作】",
+      "shortDescription": "创建文档，整理法律问题、简要答复、相关事实、分析与结论。",
+      "defaultPrompt": "使用 $artifact-template-legal-memorandum 模板完成当前任务。"
+    },
+    {
+      "name": "artifact-template-market-trends-report",
+      "displayName": "市场趋势报告模板 (Artifact-Template-Market-Trends-Report)【演示文稿】",
+      "shortDescription": "创建演示文稿，说明市场趋势、支持证据、影响与应对建议。",
+      "defaultPrompt": "使用 $artifact-template-market-trends-report 模板完成当前任务。"
+    },
+    {
+      "name": "artifact-template-minimal-letterhead",
+      "displayName": "简洁信头模板 (Artifact-Template-Minimal-Letterhead)【文档写作】",
+      "shortDescription": "使用简洁信头版式创建包含发件人、收件人、正文与签名的商务信函。",
+      "defaultPrompt": "使用 $artifact-template-minimal-letterhead 模板完成当前任务。"
+    },
+    {
+      "name": "artifact-template-operating-calendar",
+      "displayName": "运营日历模板 (Artifact-Template-Operating-Calendar)【数据分析】",
+      "shortDescription": "创建电子表格，规划年度与月度里程碑、活动、发布、截止日期及例行事项。",
+      "defaultPrompt": "使用 $artifact-template-operating-calendar 模板完成当前任务。"
+    },
+    {
+      "name": "artifact-template-operating-review",
+      "displayName": "运营回顾模板 (Artifact-Template-Operating-Review)【演示文稿】",
+      "shortDescription": "创建周度运营回顾演示文稿，整理评分卡、职能进展、风险、决策与行动。",
+      "defaultPrompt": "使用 $artifact-template-operating-review 模板完成当前任务。"
+    },
+    {
+      "name": "artifact-template-project-kickoff",
+      "displayName": "项目启动模板 (Artifact-Template-Project-Kickoff)【演示文稿】",
+      "shortDescription": "创建演示文稿，明确项目目标、范围、角色、里程碑、风险与协作方式。",
+      "defaultPrompt": "使用 $artifact-template-project-kickoff 模板完成当前任务。"
+    },
+    {
+      "name": "artifact-template-project-tracker",
+      "displayName": "项目进度跟踪模板 (Artifact-Template-Project-Tracker)【数据分析】",
+      "shortDescription": "创建电子表格，管理任务、负责人、状态、优先级、日期和 Gantt 进度。",
+      "defaultPrompt": "使用 $artifact-template-project-tracker 模板完成当前任务。"
+    },
+    {
+      "name": "artifact-template-sales-pipeline",
+      "displayName": "销售机会管理模板 (Artifact-Template-Sales-Pipeline)【数据分析】",
+      "shortDescription": "创建电子表格，跟踪商机阶段、负责人、金额、概率、预测、下一步与风险。",
+      "defaultPrompt": "使用 $artifact-template-sales-pipeline 模板完成当前任务。"
+    },
+    {
+      "name": "artifact-template-simple-dark-mode",
+      "displayName": "简洁深色主题模板 (Artifact-Template-Simple-Dark-Mode)【演示文稿】",
+      "shortDescription": "创建深色演示文稿，使用醒目字体、简洁章节、图表与图片。",
+      "defaultPrompt": "使用 $artifact-template-simple-dark-mode 模板完成当前任务。"
+    },
+    {
+      "name": "artifact-template-simple-light-mode",
+      "displayName": "简洁浅色主题模板 (Artifact-Template-Simple-Light-Mode)【演示文稿】",
+      "shortDescription": "创建浅色演示文稿，使用宽松排版、简洁章节、图表与图片。",
+      "defaultPrompt": "使用 $artifact-template-simple-light-mode 模板完成当前任务。"
+    },
+    {
+      "name": "artifact-template-strategy-memorandum",
+      "displayName": "战略备忘录模板 (Artifact-Template-Strategy-Memorandum)【文档写作】",
+      "shortDescription": "创建文档，说明战略背景、选择、依据、风险、里程碑与明确建议。",
+      "defaultPrompt": "使用 $artifact-template-strategy-memorandum 模板完成当前任务。"
+    },
+    {
+      "name": "artifact-template-system-design",
+      "displayName": "系统设计模板 (Artifact-Template-System-Design)【文档写作】",
+      "shortDescription": "创建文档，记录架构、需求、组件、数据流、API、取舍与运维考虑。",
+      "defaultPrompt": "使用 $artifact-template-system-design 模板完成当前任务。"
+    },
+    {
+      "name": "artifact-template-team-alignment",
+      "displayName": "团队共识模板 (Artifact-Template-Team-Alignment)【演示文稿】",
+      "shortDescription": "创建演示文稿，用于团队规划会议，明确背景、目标、重点、决策与行动。",
+      "defaultPrompt": "使用 $artifact-template-team-alignment 模板完成当前任务。"
+    },
+    {
+      "name": "artifact-template-three-statement-forecast",
+      "displayName": "三大财务报表预测模板 (Artifact-Template-Three-Statement-Forecast)【数据分析】",
+      "shortDescription": "创建关联利润表、资产负债表和现金流量表的预测工作簿，包含假设与校验。",
+      "defaultPrompt": "使用 $artifact-template-three-statement-forecast 模板完成当前任务。"
+    },
+    {
+      "name": "codex-ppt",
+      "displayName": "Codex PPT (codex-ppt)【图片 / PPTX·图片式】【演示文稿】",
+      "shortDescription": "生成整页 PNG 图片并组装为 PPTX；PPTX 页面以图片为主，非逐元素可编辑。",
+      "defaultPrompt": "使用 $codex-ppt 完成当前任务：将文章、报告或提纲生成风格统一的整页图片式 PPTX，并配套讲稿。"
+    },
+    {
+      "name": "dashi-ppt",
+      "displayName": "Dashi PPT (dashi-ppt)【HTML / PPTX】【演示文稿】",
+      "shortDescription": "基于视觉主题生成可离线打开、可在浏览器编辑的 HTML PPT，并支持导出 PPTX。",
+      "defaultPrompt": "使用 $dashi-ppt 基于这份内容制作可离线打开、可在浏览器编辑的 HTML PPT。"
+    },
+    {
+      "name": "frontend-slides",
+      "displayName": "动态 HTML PPT（Frontend Slides）【HTML】【演示文稿】",
+      "shortDescription": "创建带动画的 HTML PPT，支持将 PPTX 输入转换为 HTML；可另导出 PDF。",
+      "defaultPrompt": "使用 $frontend-slides 完成当前任务：创建带动画的 HTML 幻灯片，或将 PowerPoint 转换为网页演示。"
+    },
+    {
+      "name": "gh-address-comments",
+      "displayName": "GitHub 评审意见处理 (GH-Address-Comments)【代码开发】",
+      "shortDescription": "读取当前分支的拉取请求评审意见，逐项修改并验证。",
+      "defaultPrompt": "使用 $gh-address-comments 完成当前任务：读取当前分支的拉取请求评审意见，逐项修改并验证。"
+    },
+    {
+      "name": "gh-fix-ci",
+      "displayName": "GitHub 自动检查修复 (GH-Fix-Ci)【代码开发】",
+      "shortDescription": "分析 GitHub Actions 失败日志，定位并修复持续集成问题。",
+      "defaultPrompt": "使用 $gh-fix-ci 完成当前任务：分析 GitHub Actions 失败日志，定位并修复持续集成问题。"
+    },
+    {
+      "name": "grill-me",
+      "displayName": "方案深度追问 (Grill-Me)【搜索研究】",
+      "shortDescription": "手动启动多轮访谈，澄清计划、设计与关键决策，调用 grilling 执行。",
+      "defaultPrompt": "使用 $grill-me 完成当前任务：手动启动多轮访谈，澄清计划、设计与关键决策，调用 grilling 执行。"
+    },
+    {
+      "name": "grilling",
+      "displayName": "需求与决策澄清 (Grilling)【搜索研究】",
+      "shortDescription": "通过分轮提问和建议检验想法，明确决策依赖，形成共同理解。",
+      "defaultPrompt": "使用 $grilling 完成当前任务：通过分轮提问和建议检验想法，明确决策依赖，形成共同理解。"
+    },
+    {
+      "name": "html-ppt",
+      "displayName": "HTML PPT 工作室 (html-ppt)【HTML / 图片】【演示文稿】",
+      "shortDescription": "制作静态 HTML PPT 与多页图文，支持渲染导出 PNG 图片。",
+      "defaultPrompt": "使用 $html-ppt 完成当前任务：使用主题、版式和动画模板制作静态 HTML 幻灯片与多页图文。"
+    },
+    {
+      "name": "huashu-design",
+      "displayName": "花叔设计（Huashu Design）【HTML / PPTX / 图片】【视觉设计 / 演示文稿】",
+      "shortDescription": "制作 HTML PPT，按需导出可编辑 PPTX；亦支持信息图等设计的 PNG、SVG 图片输出。",
+      "defaultPrompt": "使用 $huashu-design 完成当前任务：用 HTML 制作高保真原型、幻灯片、动画与可视化，提供设计方向和评审。"
+    },
+    {
+      "name": "image-prompt-reverse",
+      "displayName": "图片提示词反推 (Image-Prompt-Reverse)【视觉设计】",
+      "shortDescription": "分析参考图的主体、构图、风格与质感，生成可复用的绘图提示词。",
+      "defaultPrompt": "使用 $image-prompt-reverse 完成当前任务：分析参考图的主体、构图、风格与质感，生成可复用的绘图提示词。"
+    },
+    {
+      "name": "migrate-to-codex",
+      "displayName": "Codex 配置迁移 (Migrate-To-Codex)【工具管理】",
+      "shortDescription": "将其他工具的指令、技能、代理与 MCP 配置迁移为 Codex 支持的形式。",
+      "defaultPrompt": "使用 $migrate-to-codex 完成当前任务：将其他工具的指令、技能、代理与 MCP 配置迁移为 Codex 支持的形式。"
+    },
+    {
+      "name": "photo-story",
+      "displayName": "照片故事化转换 (Photo-Story)【视觉设计】",
+      "shortDescription": "保留照片主体和布局，将照片转换为水彩、铅笔画等叙事视觉风格。",
+      "defaultPrompt": "使用 $photo-story 完成当前任务：保留照片主体和布局，将照片转换为水彩、铅笔画等叙事视觉风格。"
+    },
+    {
+      "name": "ppt-master",
+      "displayName": "PPT 大师（PPT Master）【PPTX】【演示文稿】",
+      "shortDescription": "生成可编辑 PPTX，支持模板套用、现有 PPT 修改与美化。",
+      "defaultPrompt": "使用 $ppt-master 完成当前任务：制作和优化可编辑 PPTX，支持模板填充、版式重建、动画与旁白。"
+    },
+    {
+      "name": "screenshot",
+      "displayName": "桌面截图 (Screenshot)【视觉设计】",
+      "shortDescription": "按要求截取整个屏幕、指定窗口或屏幕区域，用于检查和记录。",
+      "defaultPrompt": "使用 $screenshot 完成当前任务：按要求截取整个屏幕、指定窗口或屏幕区域，用于检查和记录。"
+    },
+    {
+      "name": "security-best-practices",
+      "displayName": "代码安全实践审查 (Security-Best-Practices)【代码开发】",
+      "shortDescription": "检查支持语言与框架的安全实践，给出具体风险和改进建议。",
+      "defaultPrompt": "使用 $security-best-practices 完成当前任务：检查支持语言与框架的安全实践，给出具体风险和改进建议。"
+    },
+    {
+      "name": "transcribe",
+      "displayName": "音频文字转写 (Transcribe)【音频制作】",
+      "shortDescription": "将音频转成文字，可区分说话人并使用已知说话人信息。",
+      "defaultPrompt": "使用 $transcribe 完成当前任务：将音频转成文字，可区分说话人并使用已知说话人信息。"
+    },
+    {
+      "name": "vercel-deploy",
+      "displayName": "Vercel 网站部署 (Vercel-Deploy)【代码开发】",
+      "shortDescription": "将应用或网站部署到 Vercel，按要求生成预览或正式发布地址。",
+      "defaultPrompt": "使用 $vercel-deploy 完成当前任务：将应用或网站部署到 Vercel，按要求生成预览或正式发布地址。"
+    },
+    {
+      "name": "verysmallwoods-video",
+      "displayName": "小木头视频制作流水线 (Verysmallwoods-Video)【视频制作】",
+      "shortDescription": "通过 HyperFrames 制作讲解视频，并生成多比例封面、平台文案、博客和推文。",
+      "defaultPrompt": "使用 $verysmallwoods-video 完成当前任务：通过 HyperFrames 制作讲解视频，并生成多比例封面、平台文案、博客和推文。"
+    },
+    {
+      "name": "writing-for-agents",
+      "displayName": "AI 指令文档编写 (Writing-For-Agents)【文档写作 / 工具管理】",
+      "shortDescription": "编写和优化 Skill、代理规则及提示文档，明确流程和验收标准，精简无效指令。",
+      "defaultPrompt": "使用 $writing-for-agents 完成当前任务：编写和优化 Skill、代理规则及提示文档，明确流程和验收标准，精简无效指令。"
+    },
+    {
+      "name": "yeet",
+      "displayName": "GitHub 提交与拉取请求 (Yeet)【代码开发】",
+      "shortDescription": "在明确授权后，完成暂存、提交、推送并创建 GitHub 拉取请求。",
+      "defaultPrompt": "使用 $yeet 完成当前任务：在明确授权后，完成暂存、提交、推送并创建 GitHub 拉取请求。"
+    },
+    {
+      "name": "sites-preview-troubleshooting",
+      "displayName": "网站预览故障排查 (Sites-Preview-Troubleshooting)【代码开发】",
+      "shortDescription": "排查 Sites 预览加载、显示和运行问题，定位故障并验证修复。",
+      "defaultPrompt": "使用 $sites-preview-troubleshooting 完成当前任务：排查 Sites 预览加载、显示和运行问题，定位故障并验证修复。"
+    },
+    {
+      "name": "agents",
+      "displayName": "OpenAI 智能体开发 (Agents)【代码开发】",
+      "shortDescription": "使用 Agents API 或 Agents SDK 构建带工具调用和工作流的智能体应用。",
+      "defaultPrompt": "使用 $agents 完成当前任务：使用 Agents API 或 Agents SDK 构建带工具调用和工作流的智能体应用。"
+    },
+    {
+      "name": "figma-generative-plugins",
+      "displayName": "Figma 生成式插件开发 (figma-generative-plugins)【代码开发】",
+      "shortDescription": "创建和更新 Figma 生成式插件，定义交互与生成行为并验证结果。",
+      "defaultPrompt": "使用 $figma-generative-plugins 建立一个从规则生成图形布局的 Figma 插件。"
+    },
+    {
+      "name": "figma-shaders",
+      "displayName": "Figma 着色器制作 (figma-shaders)【视觉设计】",
+      "shortDescription": "在 Figma 中创建或调整着色器，制作可配置的程序化视觉效果。",
+      "defaultPrompt": "使用 $figma-shaders 为这个视觉背景制作可调配色的着色器。"
+    },
+    {
+      "name": "convert-to-doc",
+      "displayName": "分析成果转文档 (convert-to-doc)【文档办公】",
+      "shortDescription": "将已有分析报告、图表和证据整理成适合阅读、编辑和分享的文档。",
+      "defaultPrompt": "使用 $convert-to-doc 把这份数据分析转成可编辑文档。"
+    },
+    {
+      "name": "convert-to-slides",
+      "displayName": "分析成果转演示 (convert-to-slides)【文档办公】",
+      "shortDescription": "将已有分析报告或数据结果改编为带关键图表的演示文稿。",
+      "defaultPrompt": "使用 $convert-to-slides 把这份分析整理成汇报用的演示文稿。"
+    },
+    {
+      "name": "schedule-refresh-jobs",
+      "displayName": "数据刷新任务排程 (schedule-refresh-jobs)【数据分析】",
+      "shortDescription": "根据数据可用时间安排周期性刷新，保持报告或看板与来源同步。",
+      "defaultPrompt": "使用 $schedule-refresh-jobs 为这份每周更新的数据报告设置刷新计划。"
+    },
+    {
+      "name": "share-artifact-summary",
+      "displayName": "数据成果分享摘要 (share-artifact-summary)【数据分析】",
+      "shortDescription": "为已有报告、看板或分析结果提炼适合分享的要点和背景。",
+      "defaultPrompt": "使用 $share-artifact-summary 为这份看板写一段发给项目团队的摘要。"
+    },
+    {
+      "name": "hanblend-mixed-font",
+      "displayName": "中英混合字体制作 (hanblend-mixed-font)【字体排印】",
+      "shortDescription": "搭配中文与西文字体，预览、微调并制作正文和标题用的混合字体。",
+      "defaultPrompt": "使用 $hanblend-mixed-font 完成当前任务：搭配中文与西文字体，预览、微调并制作正文和标题用的混合字体。"
+    },
+    {
+      "name": "create-pet",
+      "displayName": "创建桌面伙伴 (create-pet)【桌面伙伴】",
+      "shortDescription": "创建、验证、预览并启用自定义动画伙伴。",
+      "defaultPrompt": "使用 $create-pet 完成当前任务：创建、验证、预览并启用自定义动画伙伴。"
+    },
+    {
+      "name": "pets",
+      "displayName": "管理桌面伙伴 (pets)【桌面伙伴】",
+      "shortDescription": "查看、选择、下载和管理已安装的动画伙伴。",
+      "defaultPrompt": "使用 $pets 完成当前任务：查看、选择、下载和管理已安装的动画伙伴。"
+    },
+    {
+      "name": "update-pet",
+      "displayName": "更新桌面伙伴 (update-pet)【桌面伙伴】",
+      "shortDescription": "检查、修复和更新自定义动画伙伴。",
+      "defaultPrompt": "使用 $update-pet 完成当前任务：检查、修复和更新自定义动画伙伴。"
+    },
+    {
+      "name": "sites",
+      "displayName": "Sites 网站制作 (sites)【网站开发】",
+      "shortDescription": "用 Sites 创建或修改落地页、作品集、看板、门户或其他交互网站。",
+      "defaultPrompt": "使用 $sites 用这些资料搭建一页可预览的作品集网站。"
+    },
+    {
+      "name": "sites-remix",
+      "displayName": "Sites 网站改编 (sites-remix)【网站开发】",
+      "shortDescription": "以用户指定的 Sites 网站为基础，改编内容、视觉或结构生成新站。",
+      "defaultPrompt": "使用 $sites-remix 以这个 Sites 网站为基础做一版活动专题页。"
+    },
+    {
+      "name": "devday-guide",
+      "displayName": "OpenAI 活动指南 (devday-guide)【搜索研究】",
+      "shortDescription": "查询 OpenAI DevDay 活动安排、现场信息和参会指南。",
+      "defaultPrompt": "使用 $devday-guide 完成当前任务：查询 OpenAI DevDay 活动安排、现场信息和参会指南。"
+    },
+    {
+      "name": "openai-api-migration",
+      "displayName": "OpenAI API 迁移 (openai-api-migration)【代码开发】",
+      "shortDescription": "检查并迁移现有 OpenAI API 集成。",
+      "defaultPrompt": "使用 $openai-api-migration 完成当前任务：检查并迁移现有 OpenAI API 集成。"
+    },
+    {
+      "name": "openai-computer-use",
+      "displayName": "电脑操作智能体开发 (openai-computer-use)【代码开发 / 自动化操作】",
+      "shortDescription": "构建和调试使用 OpenAI 电脑操作能力的应用。",
+      "defaultPrompt": "使用 $openai-computer-use 完成当前任务：构建和调试使用 OpenAI 电脑操作能力的应用。"
+    },
+    {
+      "name": "setup",
+      "displayName": "OpenAI 开发环境设置 (setup)【代码开发】",
+      "shortDescription": "完成 OpenAI Developers 插件的初始设置。",
+      "defaultPrompt": "使用 $setup 完成当前任务：完成 OpenAI Developers 插件的初始设置。",
+      "owner": "openai-developers"
+    },
+    {
+      "name": "notion-build-my-engineering-wiki",
+      "displayName": "Notion 工程知识库 (notion-build-my-engineering-wiki)【知识管理】",
+      "shortDescription": "将技术资料整理为个性化的工程知识库。",
+      "defaultPrompt": "使用 $notion-build-my-engineering-wiki 完成当前任务：将技术资料整理为个性化的工程知识库。"
+    },
+    {
+      "name": "notion-create-my-team-handbook",
+      "displayName": "Notion 团队手册 (notion-create-my-team-handbook)【知识管理】",
+      "shortDescription": "将分散的团队流程和规范整理成团队手册。",
+      "defaultPrompt": "使用 $notion-create-my-team-handbook 完成当前任务：将分散的团队流程和规范整理成团队手册。"
+    },
+    {
+      "name": "notion-database-designer",
+      "displayName": "Notion 数据库设计 (notion-database-designer)【知识管理】",
+      "shortDescription": "将笔记和重复任务组织成实用的 Notion 数据库。",
+      "defaultPrompt": "使用 $notion-database-designer 完成当前任务：将笔记和重复任务组织成实用的 Notion 数据库。"
+    },
+    {
+      "name": "notion-meeting-prep",
+      "displayName": "Notion 会议准备 (notion-meeting-prep)【协作办公】",
+      "shortDescription": "整理会议议程、预读材料和需要讨论的决策。",
+      "defaultPrompt": "使用 $notion-meeting-prep 完成当前任务：整理会议议程、预读材料和需要讨论的决策。"
+    },
+    {
+      "name": "notion-organize-my-semester",
+      "displayName": "Notion 学期规划 (notion-organize-my-semester)【知识管理】",
+      "shortDescription": "根据课程资料和教学安排组织学期学习计划。",
+      "defaultPrompt": "使用 $notion-organize-my-semester 完成当前任务：根据课程资料和教学安排组织学期学习计划。"
+    },
+    {
+      "name": "notion-plan-marketing-campaigns",
+      "displayName": "Notion 营销活动规划 (notion-plan-marketing-campaigns)【协作办公】",
+      "shortDescription": "组织营销活动需求、内容想法和制作计划。",
+      "defaultPrompt": "使用 $notion-plan-marketing-campaigns 完成当前任务：组织营销活动需求、内容想法和制作计划。"
+    },
+    {
+      "name": "notion-set-up-my-project",
+      "displayName": "Notion 项目搭建 (notion-set-up-my-project)【协作办公】",
+      "shortDescription": "创建包含任务和项目资料的 Notion 项目主页。",
+      "defaultPrompt": "使用 $notion-set-up-my-project 完成当前任务：创建包含任务和项目资料的 Notion 项目主页。"
+    },
+    {
+      "name": "notion-setup",
+      "displayName": "Notion 初始设置 (notion-setup)【知识管理】",
+      "shortDescription": "设置 Notion 工作空间以保存偏好和工作上下文。",
+      "defaultPrompt": "使用 $notion-setup 完成当前任务：设置 Notion 工作空间以保存偏好和工作上下文。"
+    },
+    {
+      "name": "notion-weekly-project-digest",
+      "displayName": "Notion 项目周报 (notion-weekly-project-digest)【协作办公】",
+      "shortDescription": "基于项目记录整理可追溯的每周进展摘要。",
+      "defaultPrompt": "使用 $notion-weekly-project-digest 完成当前任务：基于项目记录整理可追溯的每周进展摘要。"
+    },
+    {
+      "name": "figma-code-workflows",
+      "displayName": "Figma 与代码工作流 (figma-code-workflows)【代码开发】",
+      "shortDescription": "将本地项目、网页或仓库接入 Figma 代码工作流，或同步 GitHub 的更新。",
+      "defaultPrompt": "使用 $figma-code-workflows 把这个本地项目接入 Figma 的代码工作流。"
+    },
+    {
+      "name": "figma-spec",
+      "displayName": "Figma 规格文档 (figma-spec)【文档办公】",
+      "shortDescription": "在 Figma 中创建、阅读、修改或评审需求、设计简报及规格文档。",
+      "defaultPrompt": "使用 $figma-spec 把这份产品需求整理成 Figma 规格文档。"
+    },
+    {
+      "name": "answers-follow-up",
+      "displayName": "数据分析后续任务 (answers-follow-up)【数据分析】",
+      "shortDescription": "从当前分析结果出发，提供一至三个紧贴结论且可继续执行的问题或任务。",
+      "defaultPrompt": "使用 $answers-follow-up 根据这次分析提出最值得继续核实的问题。"
+    },
+    {
+      "name": "customize-data-plugin",
+      "displayName": "数据分析工作配置 (customize-data-plugin)【工具管理】",
+      "shortDescription": "将个人或团队的数据口径、常用来源和分析惯例整理成可复用配置。",
+      "defaultPrompt": "使用 $customize-data-plugin 整理我们团队反复使用的数据口径和分析约定。"
+    },
+    {
+      "name": "onboarding",
+      "displayName": "数据分析入门配置 (onboarding)【工具管理】",
+      "shortDescription": "为数据分析插件完成初始设置，并将用户引导到适合的首个分析任务。",
+      "defaultPrompt": "使用 $onboarding 按我的工作场景配置数据分析环境。",
+      "owner": "data-analytics"
+    },
+    {
+      "name": "adobe-fonts",
+      "displayName": "Adobe 字体查找与预览 (adobe-fonts)【视觉设计】",
+      "shortDescription": "查找和预览 Adobe Fonts 中可授权的字体，核对字重、字形与语言支持。",
+      "defaultPrompt": "使用 $adobe-fonts 给这张海报找几款适合标题且支持简体中文的字体。"
+    },
+    {
+      "name": "promote-creative-workflow",
+      "displayName": "创意工作流评审与沉淀 (promote-creative-workflow)【工作流管理】",
+      "shortDescription": "评审创意实验的可复用性并按授权沉淀提示词、工作流和技能。",
+      "defaultPrompt": "使用 $promote-creative-workflow 完成当前任务：评审创意实验的可复用性并按授权沉淀提示词、工作流和技能。"
+    },
+    {
+      "name": "floral-texture-poster",
+      "displayName": "几何纸纹花卉海报 (floral-texture-poster)【视觉设计】",
+      "shortDescription": "创建和优化几何纸纹与丝印肌理花卉静态视觉素材。",
+      "defaultPrompt": "使用 $floral-texture-poster 完成当前任务：创建和优化几何纸纹与丝印肌理花卉静态视觉素材。"
+    },
+    {
+      "name": "create-statusline",
+      "displayName": "Codex 状态栏配置 (create-statusline)【工具管理】",
+      "shortDescription": "为 Codex CLI 创建并启用自定义状态栏，在终端底部显示所需信息。",
+      "defaultPrompt": "使用 $create-statusline 给 Codex CLI 配置一个显示当前模型和工作目录的状态栏。"
+    },
+    {
+      "name": "diagram-design",
+      "displayName": "专业图表设计 (diagram-design)【视觉设计】",
+      "shortDescription": "制作或转换架构图、流程图、时序图、数据图等可交付的专业图表。",
+      "defaultPrompt": "使用 $diagram-design 根据系统组件和调用关系画一张架构图。"
+    },
+    {
+      "name": "thinking-partner",
+      "displayName": "结构化思考伙伴 (thinking-partner)【思考决策】",
+      "shortDescription": "澄清目标、推敲假设、比较取舍，并将问题转成可验证的下一步。",
+      "defaultPrompt": "使用 $thinking-partner 检验这个方案的关键假设并整理主要取舍。"
+    },
+    {
+      "name": "adobe-before-and-after-image-edit",
+      "owner": "app-69312da8e4dc81919370cb86fd172b6c",
+      "displayName": "Adobe 修图前后对比 (adobe-before-and-after-image-edit)【图像编辑】",
+      "shortDescription": "将提供的原图和已编辑图片并排排列，标注处理前后的版本。",
+      "defaultPrompt": "使用 $adobe-before-and-after-image-edit 把这两张图做成带有处理前后标签的对比图。"
+    },
+    {
+      "name": "adobe-cleanup-audio",
+      "owner": "app-69312da8e4dc81919370cb86fd172b6c",
+      "displayName": "Adobe 人声降噪 (adobe-cleanup-audio)【音频制作】",
+      "shortDescription": "从录音或视频人声中降低背景噪声与回声，交付清理后的文件。",
+      "defaultPrompt": "使用 $adobe-cleanup-audio 清理这段访谈的背景噪声和回声。"
+    },
+    {
+      "name": "adobe-design-to-pdf",
+      "owner": "app-69312da8e4dc81919370cb86fd172b6c",
+      "displayName": "Adobe 印刷设计与 PDF (adobe-design-to-pdf)【视觉设计】",
+      "shortDescription": "套用 Adobe Express 模板制作印刷设计，并交付 PDF 或分享链接。",
+      "defaultPrompt": "使用 $adobe-design-to-pdf 做一份活动传单并导出印刷用 PDF。"
+    },
+    {
+      "name": "adobe-expand-image",
+      "owner": "app-69312da8e4dc81919370cb86fd172b6c",
+      "displayName": "Adobe 图片扩边 (adobe-expand-image)【图像编辑】",
+      "shortDescription": "保留原图构图，用 Adobe Firefly 扩展画面边缘以匹配所需比例。",
+      "defaultPrompt": "使用 $adobe-expand-image 保留原图完整画面，把两侧扩展成横版封面。"
+    },
+    {
+      "name": "adobe-firefly-boards",
+      "owner": "app-69312da8e4dc81919370cb86fd172b6c",
+      "displayName": "Adobe Firefly 灵感板 (adobe-firefly-boards)【视觉设计】",
+      "shortDescription": "把参考图和素材整理成分组清晰、可分享的 Firefly 灵感板。",
+      "defaultPrompt": "使用 $adobe-firefly-boards 按配色和构图整理这组参考图，生成 Firefly 灵感板。"
+    },
+    {
+      "name": "adobe-match-style",
+      "owner": "app-69312da8e4dc81919370cb86fd172b6c",
+      "displayName": "Adobe 参考图调色 (adobe-match-style)【图像编辑】",
+      "shortDescription": "用 Photoshop 调整照片色彩以匹配参考图或指定风格，并整理调色设置。",
+      "defaultPrompt": "使用 $adobe-match-style 把这张照片调成参考图的色调并给出可复用设置。"
+    },
+    {
+      "name": "adobe-product-photo-cutout",
+      "owner": "app-69312da8e4dc81919370cb86fd172b6c",
+      "displayName": "Adobe 商品抠图 (adobe-product-photo-cutout)【图像编辑】",
+      "shortDescription": "移除商品照片的背景，统一画布尺寸、主体位置、留白和底色。",
+      "defaultPrompt": "使用 $adobe-product-photo-cutout 把这张商品照做成居中的透明背景目录图。"
+    },
+    {
+      "name": "adobe-remove-replace-objects",
+      "owner": "app-69312da8e4dc81919370cb86fd172b6c",
+      "displayName": "Adobe 局部去除与替换 (adobe-remove-replace-objects)【图像编辑】",
+      "shortDescription": "清除或替换单张照片中的物体和背景，也可改局部颜色或修瑕疵。",
+      "defaultPrompt": "使用 $adobe-remove-replace-objects 移除照片背景中的路人，保留主体和构图。"
+    },
+    {
+      "name": "adobe-standardize-headshots",
+      "owner": "app-69312da8e4dc81919370cb86fd172b6c",
+      "displayName": "Adobe 团队头像统一 (adobe-standardize-headshots)【图像编辑】",
+      "shortDescription": "统一团队头像的裁切、背景和色调，同时保留每个人的外观。",
+      "defaultPrompt": "使用 $adobe-standardize-headshots 把这组员工头像统一成相同构图和浅色背景。"
+    },
+    {
+      "name": "adobe-stock-search-and-license",
+      "owner": "app-69312da8e4dc81919370cb86fd172b6c",
+      "displayName": "Adobe Stock 素材查找 (adobe-stock-search-and-license)【搜索研究】",
+      "shortDescription": "在 Adobe Stock 中查找和预览图片、视频、矢量及图标，按需处理授权。",
+      "defaultPrompt": "使用 $adobe-stock-search-and-license 为这份演示找到三张可选的实拍素材。"
+    },
+    {
+      "name": "adobe-summarize-media",
+      "owner": "app-69312da8e4dc81919370cb86fd172b6c",
+      "displayName": "Adobe 音视频摘要 (adobe-summarize-media)【文档办公】",
+      "shortDescription": "从会议录音、访谈或视频的口语内容中提炼要点，并保存为 PDF。",
+      "defaultPrompt": "使用 $adobe-summarize-media 总结这份会议录音的讨论、结论与待办，并导出 PDF。"
+    },
+    {
+      "name": "canva-agent-guide",
+      "displayName": "Canva 工作流指南 (canva-agent-guide)【视觉设计】",
+      "shortDescription": "按 Canva 任务选择工具与工作流，覆盖新建设计、编辑、评审、导入和导出。",
+      "defaultPrompt": "使用 $canva-agent-guide 为这个 Canva 设计需求选用合适的流程。"
+    },
+    {
+      "name": "canva-autofill",
+      "displayName": "Canva 品牌模板自动填充 (canva-autofill)【视觉设计】",
+      "shortDescription": "读取 Canva 品牌模板的字段，将文案、结构化数据和素材填进设计。",
+      "defaultPrompt": "使用 $canva-autofill 把这些人名和照片填到指定的 Canva 品牌模板。"
+    },
+    {
+      "name": "canva-cli",
+      "displayName": "Canva 命令行与 API (canva-cli)【工具管理】",
+      "shortDescription": "通过 Canva CLI 调用 REST API，处理设计、文件夹、素材和导出任务。",
+      "defaultPrompt": "使用 $canva-cli 用 Canva CLI 查询指定文件夹中的设计。"
+    },
+    {
+      "name": "canva-create-flyer",
+      "displayName": "Canva 单页传单制作 (canva-create-flyer)【视觉设计】",
+      "shortDescription": "依据活动、商品或服务信息制作单页可编辑传单，核验日期、价格和联系方式。",
+      "defaultPrompt": "使用 $canva-create-flyer 为这次活动制作一张 Canva 传单。"
+    },
+    {
+      "name": "canva-instagram-post",
+      "displayName": "Canva Instagram 内容制作 (canva-instagram-post)【视觉设计】",
+      "shortDescription": "以现有设计、文档、网站或产品图制作 Instagram 帖子、快拍或轮播。",
+      "defaultPrompt": "使用 $canva-instagram-post 用这张产品图做一组 Instagram 轮播。"
+    },
+    {
+      "name": "canva-product-ad",
+      "displayName": "Canva 电商商品广告 (canva-product-ad)【视觉设计】",
+      "shortDescription": "使用提供的商品照片和卖点制作可编辑的 Canva 广告，核对商品及价格。",
+      "defaultPrompt": "使用 $canva-product-ad 用这张商品照和促销信息制作一张广告。"
+    },
+    {
+      "name": "canva-social-media-campaign",
+      "displayName": "Canva 社媒活动套图 (canva-social-media-campaign)【视觉设计】",
+      "shortDescription": "围绕同一主题制作相互协调的 Instagram 帖子、轮播和短视频。",
+      "defaultPrompt": "使用 $canva-social-media-campaign 根据这个活动简报制作一套 Instagram 推广物料。"
+    },
+    {
+      "name": "canva-thumbnail-maker",
+      "displayName": "Canva YouTube 缩略图 (canva-thumbnail-maker)【视觉设计】",
+      "shortDescription": "根据用户提供的视频或静帧制作可编辑的 YouTube 缩略图。",
+      "defaultPrompt": "使用 $canva-thumbnail-maker 从这个视频里选合适的画面做一张 YouTube 缩略图。"
+    },
+    {
+      "name": "figma-3d-transforms",
+      "owner": "figma",
+      "displayName": "Figma 三维变换 (figma-3d-transforms)【视觉设计】",
+      "shortDescription": "为 Figma 对象设置景深、透视、倾斜、轴向旋转和等距等效果。",
+      "defaultPrompt": "使用 $figma-3d-transforms 为这个 Figma 组件加入适合展示的三维透视。"
+    },
+    {
+      "name": "figma-weave-workflows",
+      "owner": "figma",
+      "displayName": "Figma Weave 工作流 (figma-weave-workflows)【自动化操作】",
+      "shortDescription": "在 Figma Weave 中建立和调试工作流，连接输入、生成与处理节点。",
+      "defaultPrompt": "使用 $figma-weave-workflows 搭建一个从参考图片输入到生成变体的 Weave 流程。"
+    },
+    {
+      "name": "maintain-space",
+      "owner": "pages",
+      "displayName": "ChatGPT 空间内容维护 (maintain-space)【文档办公】",
+      "shortDescription": "根据补充材料核对 ChatGPT 空间里的现有页面，并更新过时或缺失内容。",
+      "defaultPrompt": "使用 $maintain-space 用本周的会议结论更新现有空间页面。"
+    },
+    {
+      "name": "manage-schedules",
+      "owner": "pages",
+      "displayName": "ChatGPT 空间定时任务 (manage-schedules)【自动化操作】",
+      "shortDescription": "检查 ChatGPT 空间页面的定时任务，按要求新增、修改或删除排程。",
+      "defaultPrompt": "使用 $manage-schedules 检查这个空间的定时任务和更新时间。"
+    },
+    {
+      "name": "organize-space",
+      "owner": "pages",
+      "displayName": "ChatGPT 空间结构整理 (organize-space)【文档办公】",
+      "shortDescription": "根据用户要求调整 ChatGPT 空间中的页面层级、归类和排列顺序。",
+      "defaultPrompt": "使用 $organize-space 按项目阶段重新整理这个空间的页面层级。"
+    },
+    {
+      "name": "write-page",
+      "owner": "pages",
+      "displayName": "ChatGPT 页面撰写 (write-page)【文档办公】",
+      "shortDescription": "为 ChatGPT 空间撰写或编辑页面，也可保存为独立的 Markdown 文稿。",
+      "defaultPrompt": "使用 $write-page 把这些材料整理成一份项目启动说明页面。"
+    },
+    {
+      "name": "plan",
+      "owner": "plan",
+      "displayName": "任务规划 (plan)【思考决策】",
+      "shortDescription": "通过聚焦问题梳理目标、约束、取舍与未决事项，形成可执行的计划。",
+      "defaultPrompt": "使用 $plan 帮我梳理项目范围，整理待确认事项和执行计划。"
+    }
+  ],
+  "plugins": [
+    {
+      "name": "browser",
+      "displayName": "应用内浏览器 (browser)",
+      "shortDescription": "在 Codex 中打开、控制和检查网页",
+      "longDescription": "控制 ChatGPT 应用内浏览器，完成网页打开、导航、点击、输入、检查和截图。适合 localhost、127.0.0.1、file:// URL 及当前应用内标签页；保留 @browser、@browser-use、browser-use 和 Browser 等调用别名。",
+      "defaultPrompts": [
+        "打开并检查这个本地网页"
+      ]
+    },
+    {
+      "name": "chrome",
+      "displayName": "Chrome",
+      "shortDescription": "控制当前 Chrome 会话和登录状态",
+      "longDescription": "控制用户现有 Chrome 会话中的标签页、登录状态、Cookie、扩展和 ChatGPT Chrome Extension。优先使用专用连接器、API 或 CLI；只有在用户同意时才把 Chrome 作为需要登录状态的后备方案。",
+      "defaultPrompts": [
+        "在我当前登录的 Chrome 会话中完成这个任务",
+        "检查当前 Chrome 标签页中的页面状态",
+        "使用现有 Chrome 登录状态执行这个网页操作"
+      ]
+    },
+    {
+      "name": "computer-use",
+      "displayName": "Windows 电脑操作 (computer-use)",
+      "shortDescription": "控制 Windows 桌面应用",
+      "longDescription": "通过 Computer Use 控制 Windows 桌面应用，完成需要可视界面点击、输入、滚动和检查的任务。适合没有更直接 API、连接器或 CLI 的本机应用操作。",
+      "defaultPrompts": [
+        "在 Windows 桌面应用中完成这个任务",
+        "打开并检查这个 Windows 应用",
+        "按照这些步骤操作当前桌面界面"
+      ]
+    },
+    {
+      "name": "sites",
+      "displayName": "Sites",
+      "shortDescription": "使用 Sites 构建和发布网站",
+      "longDescription": "使用 Sites 创建、预览和部署网站、落地页、作品集、仪表盘及交互式 Web 应用。使用时须遵守 ChatGPT Sites Terms，并由用户对网站内容负责。",
+      "defaultPrompts": [
+        "使用 Sites 构建这个网站",
+        "把这个 Sites 网站发布上线",
+        "检查并更新当前 Sites 项目"
+      ]
+    },
+    {
+      "name": "visualize",
+      "displayName": "交互式可视化 (visualize)",
+      "shortDescription": "创建可交互的图表、地图和模拟器",
+      "longDescription": "直接在 Codex 对话中创建交互式图表、地图、关系图、模拟器、3D 模型、数据探索器和 UI 预览。支持筛选、选择、对比和参数调整。",
+      "defaultPrompts": [
+        "把这份数据制作成带筛选器的交互式探索工具",
+        "用可调节的 3D 模拟展示这个原理",
+        "把这个数据结构可视化为交互式关系图"
+      ]
+    },
+    {
+      "name": "documents",
+      "displayName": "文档 (documents)",
+      "shortDescription": "创建和编辑 Word 与 Google Docs 文档",
+      "longDescription": "在 Codex 中创建、编辑、修订、批注并验证文档成果，包括 Word 文件和面向 Google Docs 的文档。适合需要专业结构、样式和版式检查的交付。",
+      "defaultPrompts": [
+        "创建一份结构清晰的 Word 文档",
+        "编辑并校对这份文档",
+        "检查这份 Word 文档的内容和版式"
+      ]
+    },
+    {
+      "name": "pdf",
+      "displayName": "PDF",
+      "shortDescription": "读取、创建、渲染和验证 PDF",
+      "longDescription": "在 Codex 中读取、创建、检查、渲染和验证 PDF 文件。适合页面布局、表单、转换、视觉 QA 和最终交付检查。",
+      "defaultPrompts": [
+        "读取并总结这份 PDF",
+        "创建并渲染这份 PDF",
+        "检查这份 PDF 的页面布局"
+      ]
+    },
+    {
+      "name": "presentations",
+      "displayName": "PPT 创建与编辑（Presentations）【PPTX】",
+      "shortDescription": "创建、编辑和验证演示文稿",
+      "longDescription": "创建、编辑、渲染、验证和导出演示文稿，包括 PowerPoint、Google Slides、PPT 和 PPTX。适合从内容策划到最终版式检查的完整幻灯片工作。",
+      "defaultPrompts": [
+        "根据这份提纲创建 PowerPoint 演示文稿",
+        "编辑并统一这份演示文稿的版式",
+        "渲染并检查这份 PPTX 的最终效果"
+      ]
+    },
+    {
+      "name": "spreadsheets",
+      "displayName": "电子表格 (spreadsheets)",
+      "shortDescription": "创建、分析和验证 Excel 与 Google Sheets",
+      "longDescription": "在 Codex 中创建、编辑、分析、可视化、渲染和导出电子表格，包括 Microsoft Excel、CSV 和面向 Google Sheets 的工作簿。",
+      "defaultPrompts": [
+        "分析这份 Excel 数据并总结关键发现",
+        "创建包含公式和图表的电子表格",
+        "检查并修复这份工作簿"
+      ]
+    },
+    {
+      "name": "template-creator",
+      "displayName": "模板创建 (template-creator)",
+      "shortDescription": "从参考内容创建可复用个人模板",
+      "longDescription": "根据文件、Google Docs、Slides、Sheets 链接、ImageGen 或 Product Design 图片、邮件、Slack 消息和 Sites 项目，创建或更新可复用的个人模板。",
+      "defaultPrompts": [
+        "根据这个参考文件创建可复用模板",
+        "把这份内容整理成个人模板",
+        "更新现有模板以匹配这个新示例"
+      ]
+    },
+    {
+      "name": "app-69312da8e4dc81919370cb86fd172b6c",
+      "displayName": "Adobe",
+      "shortDescription": "使用 Adobe 编辑照片、视频、设计和文档",
+      "longDescription": "在对话中使用 Adobe Creative Cloud 与 Acrobat 能力完成创意和生产工作，包括批量修图、人像精修、模板设计、社交媒体适配、视频快剪、Creative Cloud 素材搜索、PDF 处理和数据驱动文档制作。可作为访客开始使用，连接 Adobe 账户后可获得更多工具、存储与跨会话工作能力。",
+      "defaultPrompts": [
+        "使用 Adobe 批量统一这些照片的色彩和光线",
+        "使用 Adobe 模板制作这套社交媒体视觉",
+        "使用 Adobe 调整并导出这段视频的平台版本"
+      ]
+    },
+    {
+      "name": "app-6938a7d323f48191aeabaf579802bf45",
+      "displayName": "Adobe Acrobat",
+      "shortDescription": "整理、转换和编辑 PDF 文档",
+      "longDescription": "使用 Adobe Acrobat 编辑、重排、旋转、拆分和合并 PDF 页面，转换格式、隐去敏感信息、通过 OCR 提取扫描文字、压缩文件并快速制作有序文档包。",
+      "defaultPrompts": [
+        "使用 Adobe Acrobat 整理并合并这些 PDF",
+        "使用 OCR 提取这份扫描 PDF 的文字"
+      ]
+    },
+    {
+      "name": "canva",
+      "displayName": "Canva",
+      "shortDescription": "创建、修改和评审 Canva 设计",
+      "longDescription": "把 Canva 设计流程带入 Codex，通过自然语言完成社交媒体尺寸适配、品牌模板批量创建、文字与媒体编辑、视觉设计反馈、评审意见实施、品牌规范检查和设计翻译。使用前需连接 Canva 账户，部分批量功能需要符合条件的 Canva Enterprise 方案。",
+      "defaultPrompts": [
+        "使用 Canva 把这个设计适配到多个社交媒体平台",
+        "使用 Canva 根据表格数据批量创建设计",
+        "使用 Canva 检查这个设计是否符合 Brand Kit"
+      ]
+    },
+    {
+      "name": "creative-production",
+      "displayName": "创意制作 (creative-production)",
+      "shortDescription": "探索并制作营销与产品视觉创意",
+      "longDescription": "探索和制作活动创意、概念图、Mood Board、产品植入、广告方向、商品图、社交媒体内容和发布素材，并支持视觉方向的适配、完善与评审。",
+      "defaultPrompts": [
+        "为这个活动探索三套视觉创意方向",
+        "制作这款产品的发布视觉素材",
+        "评审并完善这套营销创意"
+      ]
+    },
+    {
+      "name": "data-analytics",
+      "displayName": "数据分析 (data-analytics)",
+      "shortDescription": "用数据回答产品和业务问题",
+      "longDescription": "围绕产品和业务决策完成数据质量检查、指标诊断、KPI 设计与汇报、市场规模测算、Notebook 分析、图表设计、仪表盘和报告构建，并验证最终结论是否可靠可分享。",
+      "defaultPrompts": [
+        "分析这些数据并解释指标变化原因",
+        "根据这份数据制作管理层仪表盘",
+        "验证这份分析是否准确且证据充分"
+      ]
+    },
+    {
+      "name": "deep-research-work",
+      "displayName": "深度研究 (deep-research-work)",
+      "shortDescription": "在当前会话中开展多轮引用研究",
+      "longDescription": "在当前 Work 或 Codex 会话中使用权威来源开展多轮研究，比较证据、记录不确定性，并产出带准确引用的综合结论。",
+      "defaultPrompts": [
+        "深入研究这个主题并给出带引用的结论",
+        "比较不同权威来源对这个问题的看法",
+        "核实这些说法并整理证据"
+      ]
+    },
+    {
+      "name": "figma",
+      "displayName": "Figma",
+      "shortDescription": "连接 Figma 设计、代码与设计系统流程",
+      "longDescription": "支持 Figma 设计实现、Code Connect 模板、设计系统规则生成、SwiftUI 转换、动效实现以及 Figma、FigJam 和 Slides 场景中的专业工作流。",
+      "defaultPrompts": [
+        "把这个 Figma 设计实现为前端代码",
+        "根据代码库生成 Figma 设计系统",
+        "在 Figma 中创建并完善这个设计"
+      ]
+    },
+    {
+      "name": "github",
+      "displayName": "GitHub",
+      "shortDescription": "检查仓库、PR、Issue 和 CI",
+      "longDescription": "通过 GitHub 连接器与 CLI 工作流检查代码仓库、分类处理 PR 和 Issue、诊断 CI，并在获得明确授权后发布变更。所有 GitHub 网络操作仍遵守当前环境的代理与安全规则。",
+      "defaultPrompts": [
+        "检查这个 GitHub 仓库并总结当前状态"
+      ]
+    },
+    {
+      "name": "gmail",
+      "displayName": "Gmail",
+      "shortDescription": "使用已连接的 Gmail 处理邮件",
+      "longDescription": "通过已配置的 Gmail 应用连接器查找、阅读、整理和处理邮件；涉及发送、回复或其他外部写入时遵循明确授权。",
+      "defaultPrompts": [
+        "在 Gmail 中查找并整理这些邮件"
+      ]
+    },
+    {
+      "name": "google-drive",
+      "displayName": "Google Drive (google-drive)",
+      "shortDescription": "统一处理 Drive、Docs、Sheets 和 Slides",
+      "longDescription": "以 Google Drive 为单一入口查找、读取、创建和编辑 Drive 文件、Google Docs、Google Sheets 与 Google Slides，并按任务选择合适的专用工作流。",
+      "defaultPrompts": [
+        "在 Google Drive 中查找并处理这些文件"
+      ]
+    },
+    {
+      "name": "hyperframes",
+      "displayName": "HyperFrames by HeyGen",
+      "shortDescription": "用 HTML 与 GSAP 制作可渲染视频",
+      "longDescription": "使用 HyperFrames 编写 HTML 并渲染视频，支持合成、GSAP 动画、字幕、配音、音频响应视觉和网站转视频采集。",
+      "defaultPrompts": [
+        "使用 HyperFrames 制作这个动态图形视频",
+        "把这个网站制作成 HyperFrames 视频",
+        "为这个合成添加字幕、配音和 GSAP 动画"
+      ]
+    },
+    {
+      "name": "notion",
+      "displayName": "Notion",
+      "shortDescription": "在 Notion 中规划、研究和沉淀知识",
+      "longDescription": "使用 Notion 完成实施规划、研究综合、会议准备和知识沉淀，把规格、对话、决策与资料转成结构化页面、任务和可跟踪计划。",
+      "defaultPrompts": [
+        "把这些讨论和决策整理到 Notion"
+      ]
+    },
+    {
+      "name": "openai-developers",
+      "displayName": "OpenAI Developers (openai-developers)",
+      "shortDescription": "构建 OpenAI API、Agents SDK 与 ChatGPT Apps",
+      "longDescription": "使用 OpenAI API、Agents SDK 和 ChatGPT Apps 构建、调试、部署和评估应用，排查 API 错误，并在获得授权后安全配置 OpenAI API Key。",
+      "defaultPrompts": [
+        "使用 OpenAI API 构建这个功能",
+        "创建并调试这个 Agents SDK 应用",
+        "检查这个 ChatGPT App 的实现与提交材料"
+      ]
+    },
+    {
+      "name": "openai-templates",
+      "displayName": "默认模板 (openai-templates)",
+      "shortDescription": "OpenAI 文档、演示和表格默认模板",
+      "longDescription": "提供 OpenAI 默认文档、演示文稿和电子表格模板，用于快速创建结构完整、风格统一的常见专业成果。",
+      "defaultPrompts": [
+        "使用默认模板创建这份文档",
+        "使用默认模板制作这份演示文稿",
+        "使用默认模板生成这份电子表格"
+      ]
+    },
+    {
+      "name": "outlook-email",
+      "displayName": "Outlook 邮件 (outlook-email)",
+      "shortDescription": "使用已连接的 Outlook 处理邮件",
+      "longDescription": "通过已配置的 Microsoft Outlook 应用连接器查找、阅读、整理和处理邮件；涉及发送、回复或其他外部写入时遵循明确授权。",
+      "defaultPrompts": [
+        "在 Outlook 中查找并整理这些邮件"
+      ]
+    },
+    {
+      "name": "plugin-management",
+      "displayName": "插件管理 (plugin-management)",
+      "shortDescription": "发现插件并管理连接、权限和依赖",
+      "longDescription": "发现适合当前任务的插件，检查应用连接、权限与依赖，并在用户明确要求时安装、启用或管理插件。",
+      "defaultPrompts": [
+        "查找适合完成这个任务的插件",
+        "检查当前插件的连接和权限",
+        "管理这个插件及其依赖"
+      ]
+    },
+    {
+      "name": "product-design",
+      "displayName": "产品设计 (product-design)",
+      "shortDescription": "把早期想法转成可评审产品原型",
+      "longDescription": "从确认设计简报开始，探索产品方向、审计用户流程、根据在线 URL 构建原型，并把静态截图转成可交互、可评审的前端体验。",
+      "defaultPrompts": [
+        "为这个产品需求探索多个设计方向",
+        "审计这个用户流程并提出改进方案",
+        "把这个设计参考实现成可交互原型"
+      ]
+    },
+    {
+      "name": "slack",
+      "displayName": "Slack",
+      "shortDescription": "使用已配置的 Slack 集成处理消息",
+      "longDescription": "通过已配置的 Slack 集成查找、阅读、整理和处理频道与消息；涉及发送、回复或其他外部写入时遵循明确授权。",
+      "defaultPrompts": [
+        "在 Slack 中查找并整理这些消息"
+      ]
+    },
+    {
+      "name": "infinite-canvas",
+      "displayName": "Infinite Canvas 无限画布 (infinite-canvas)",
+      "shortDescription": "通过 Codex 操作 Infinite Canvas 当前画布",
+      "longDescription": "连接本地 Canvas Agent MCP 服务，读取当前画布、创建节点、连接流程，并通过网页画布确认流程触发生成。",
+      "defaultPrompts": [
+        "打开 Infinite Canvas",
+        "读取当前画布并总结节点结构",
+        "根据选中节点创建一组生图提示词"
+      ]
+    }
+  ]
+}

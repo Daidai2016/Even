@@ -1,0 +1,18 @@
+HanBlend Mixed Font Skill
+Copyright (c) 2026 NUL design (Not Usual Lab). All rights reserved.
+
+本授权只针对这个 Skill 本身（SKILL.md、scripts、references、assets/tuner 及相关说明）。
+
+可以：
+- 个人免费下载、安装和使用，用它制作自己需要的字体。
+- 把做出来的字体用在设计项目里（字体的授权见下方）。
+
+不可以：
+- 转售、收费分发这个 Skill，或把它放进付费课程、付费社群、素材包。
+- 把这个 Skill 或修改版本用于商业产品或商业服务，比如代做字体服务、SaaS。
+- 去掉版权信息，或改名后当作自己的作品发布。
+
+需要商业授权，请联系 NUL design。
+
+用它做出来的字体不受本授权限制：字体由 SIL OFL 1.1 开源字体合成，按 SIL OFL 1.1 发布，不能单独售卖，转发时要带上授权文件。
+assets/OFL-1.1.txt 是 OFL 原文，不属于本授权。这个 Skill 运行时使用的 fontTools、uharfbuzz、Pillow、harfbuzzjs 各自有自己的开源授权，没有打包在内。

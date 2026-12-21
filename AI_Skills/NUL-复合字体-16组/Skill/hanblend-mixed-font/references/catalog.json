@@ -1,0 +1,887 @@
+{
+ "source": "Google Fonts 官方仓库 github.com/google/fonts",
+ "commit": "6157dfaa640ca5738b4d1a7070fe389c3036d7fc",
+ "reviewed": "2026-10-30",
+ "fonts": [
+  {
+   "id": "notoserifsc",
+   "role": "chinese",
+   "label": "思源宋体（Noto Serif SC）",
+   "class": "serif",
+   "mood": [
+    "人文",
+    "书卷",
+    "正式",
+    "出版",
+    "耐读"
+   ],
+   "file": "NotoSerifSC[wght].ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/notoserifsc/NotoSerifSC%5Bwght%5D.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/notoserifsc/OFL.txt",
+   "sha256": "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9",
+   "mb": 24.0,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {
+    "wght": [
+     200.0,
+     200.0,
+     900.0
+    ]
+   },
+   "glyphs": 31058,
+   "gb2312_level1": 1.0,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2012 Google Inc. All Rights Reserved.",
+   "start": {
+    "wght": 400
+   }
+  },
+  {
+   "id": "notosanssc",
+   "role": "chinese",
+   "label": "思源黑体（Noto Sans SC）",
+   "class": "sans",
+   "mood": [
+    "现代",
+    "中性",
+    "界面",
+    "清晰",
+    "通用"
+   ],
+   "file": "NotoSansSC[wght].ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/notosanssc/OFL.txt",
+   "sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
+   "mb": 16.9,
+   "licence": "OFL-1.1",
+   "rfn": [
+    "Source"
+   ],
+   "axes": {
+    "wght": [
+     100.0,
+     100.0,
+     900.0
+    ]
+   },
+   "glyphs": 31036,
+   "gb2312_level1": 1.0,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'",
+   "start": {
+    "wght": 400
+   }
+  },
+  {
+   "id": "zcoolxiaowei",
+   "role": "chinese",
+   "label": "站酷小薇",
+   "class": "serif",
+   "mood": [
+    "复古",
+    "文艺",
+    "标题",
+    "杂志"
+   ],
+   "file": "ZCOOLXiaoWei-Regular.ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/zcoolxiaowei/ZCOOLXiaoWei-Regular.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/zcoolxiaowei/OFL.txt",
+   "sha256": "a42b620140f493db42f741351dfbf343c0936d58588ee8004b8b2a218d997ff1",
+   "mb": 6.0,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {},
+   "glyphs": 7019,
+   "gb2312_level1": 1.0,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2018 The ZCOOL XiaoWei Project Authors (https://github.com/googlefonts/zcool-xiaowei/)",
+   "note": "字形风格强，部分字（如 术）不易辨认，只适合做标题，不适合正文。"
+  },
+  {
+   "id": "zcoolqingkehuangyou",
+   "role": "chinese",
+   "label": "站酷庆科黄油体",
+   "class": "sans",
+   "mood": [
+    "几何",
+    "潮流",
+    "海报",
+    "标题",
+    "硬朗"
+   ],
+   "file": "ZCOOLQingKeHuangYou-Regular.ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/zcoolqingkehuangyou/ZCOOLQingKeHuangYou-Regular.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/zcoolqingkehuangyou/OFL.txt",
+   "sha256": "54f0c0df4308cd74cd0f2fd3494ae054dbc4a1fd6fa7d71f4807eb4cdd8b4136",
+   "mb": 7.9,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {},
+   "glyphs": 9433,
+   "gb2312_level1": 1.0,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2018 The ZCOOL QingKe HuangYou Project Authors (https://www.github.com/googlefonts/zcool-qingke-huangyou)",
+   "note": "字形风格强，部分字（如 术）不易辨认，只适合做标题，不适合正文。"
+  },
+  {
+   "id": "zcoolkuaile",
+   "role": "chinese",
+   "label": "站酷快乐体",
+   "class": "sans",
+   "mood": [
+    "手写",
+    "活泼",
+    "可爱",
+    "童趣"
+   ],
+   "file": "ZCOOLKuaiLe-Regular.ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/zcoolkuaile/ZCOOLKuaiLe-Regular.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/zcoolkuaile/OFL.txt",
+   "sha256": "812a6fc1fe54b6d73a419245c32dfeba8aa33104d5be90d1cf6af082007cb71d",
+   "mb": 1.4,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {},
+   "glyphs": 7055,
+   "gb2312_level1": 1.0,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2018 The ZCOOL KuaiLe Project Authors (https://github.com/googlefonts/zcool-kuaile)"
+  },
+  {
+   "id": "mashanzheng",
+   "role": "chinese",
+   "label": "马善政楷书",
+   "class": "script",
+   "mood": [
+    "书法",
+    "传统",
+    "手写",
+    "国风"
+   ],
+   "file": "MaShanZheng-Regular.ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/mashanzheng/MaShanZheng-Regular.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/mashanzheng/OFL.txt",
+   "sha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
+   "mb": 5.6,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {},
+   "glyphs": 7017,
+   "gb2312_level1": 1.0,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2018 The Ma Shan Zheng Project Authors (https://github.com/googlefonts/mashanzheng)",
+   "note": "书法字形，只适合做标题。"
+  },
+  {
+   "id": "sourceserif4",
+   "role": "latin",
+   "label": "Source Serif 4",
+   "class": "serif",
+   "mood": [
+    "人文",
+    "耐读",
+    "出版",
+    "稳重"
+   ],
+   "file": "SourceSerif4[opsz,wght].ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/sourceserif4/SourceSerif4%5Bopsz%2Cwght%5D.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/sourceserif4/OFL.txt",
+   "sha256": "97b2d4da6e3cb494b5a1e66ae176914d852ccabef49e0c02c0df25f3e39aca0b",
+   "mb": 1.2,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {
+    "wght": [
+     200.0,
+     400.0,
+     900.0
+    ],
+    "opsz": [
+     8.0,
+     20.0,
+     60.0
+    ]
+   },
+   "glyphs": 1463,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2014 The Source Serif 4 Project Authors (https://github.com/adobe-fonts/source-serif)",
+   "start": {
+    "wght": 400
+   }
+  },
+  {
+   "id": "newsreader",
+   "role": "latin",
+   "label": "Newsreader",
+   "class": "serif",
+   "mood": [
+    "新闻",
+    "阅读",
+    "人文"
+   ],
+   "file": "Newsreader[opsz,wght].ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/newsreader/Newsreader%5Bopsz%2Cwght%5D.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/newsreader/OFL.txt",
+   "sha256": "8a08d13f8a6c0d51be379a60af84f945f65369a67e509ee3c3bdcc421254d7c1",
+   "mb": 0.4,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {
+    "wght": [
+     200.0,
+     400.0,
+     800.0
+    ],
+    "opsz": [
+     6.0,
+     18.0,
+     72.0
+    ]
+   },
+   "glyphs": 658,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)",
+   "start": {
+    "wght": 400
+   }
+  },
+  {
+   "id": "ebgaramond",
+   "role": "latin",
+   "label": "EB Garamond",
+   "class": "serif",
+   "mood": [
+    "古典",
+    "人文",
+    "书卷",
+    "优雅"
+   ],
+   "file": "EBGaramond[wght].ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/ebgaramond/EBGaramond%5Bwght%5D.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/ebgaramond/OFL.txt",
+   "sha256": "ef9512f92f6d579e5dc75af59a5a4b1b8b47d2eda89e00b954d44520e5369027",
+   "mb": 0.8,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {
+    "wght": [
+     400.0,
+     400.0,
+     800.0
+    ]
+   },
+   "glyphs": 3247,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12)",
+   "start": {
+    "wght": 400
+   }
+  },
+  {
+   "id": "cormorantgaramond",
+   "role": "latin",
+   "label": "Cormorant Garamond",
+   "class": "serif",
+   "mood": [
+    "优雅",
+    "高反差",
+    "时尚",
+    "标题"
+   ],
+   "file": "CormorantGaramond[wght].ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/cormorantgaramond/CormorantGaramond%5Bwght%5D.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/cormorantgaramond/OFL.txt",
+   "sha256": "b20b7d9626dd956b2c5e558692ad328b1f19e3275e2782db4fa07670d83f35e0",
+   "mb": 1.1,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {
+    "wght": [
+     300.0,
+     300.0,
+     700.0
+    ]
+   },
+   "glyphs": 3241,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)",
+   "start": {
+    "wght": 400
+   }
+  },
+  {
+   "id": "spectral",
+   "role": "latin",
+   "label": "Spectral",
+   "class": "serif",
+   "mood": [
+    "文艺",
+    "屏幕阅读",
+    "细腻"
+   ],
+   "file": "Spectral-Regular.ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/spectral/Spectral-Regular.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/spectral/OFL.txt",
+   "sha256": "c89021dc20720c8d0dcf40b0b2f6e00c13665fa8041717f581396f51b8c78f5d",
+   "mb": 0.2,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {},
+   "glyphs": 1480,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2017 The Spectral Project Authors (https://github.com/productiontype/Spectral)"
+  },
+  {
+   "id": "librecaslontext",
+   "role": "latin",
+   "label": "Libre Caslon Text",
+   "class": "serif",
+   "mood": [
+    "古典",
+    "英式",
+    "传统"
+   ],
+   "file": "LibreCaslonText[wght].ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/librecaslontext/LibreCaslonText%5Bwght%5D.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/librecaslontext/OFL.txt",
+   "sha256": "c11809dbfd5445886293d89b32bfc2584075c80e77750cf1c284113e36b8b3f4",
+   "mb": 0.1,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {
+    "wght": [
+     400.0,
+     400.0,
+     700.0
+    ]
+   },
+   "glyphs": 548,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2018 The Libre Caslon Text Project Authors (https://github.com/thundernixon/Libre-Caslon)",
+   "start": {
+    "wght": 400
+   }
+  },
+  {
+   "id": "fraunces",
+   "role": "latin",
+   "label": "Fraunces",
+   "class": "serif",
+   "mood": [
+    "复古",
+    "柔软",
+    "个性",
+    "标题"
+   ],
+   "file": "Fraunces[SOFT,WONK,opsz,wght].ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/fraunces/Fraunces%5BSOFT%2CWONK%2Copsz%2Cwght%5D.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/fraunces/OFL.txt",
+   "sha256": "177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb",
+   "mb": 0.3,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {
+    "opsz": [
+     9.0,
+     9.0,
+     144.0
+    ],
+    "wght": [
+     100.0,
+     900.0,
+     900.0
+    ],
+    "SOFT": [
+     0.0,
+     0.0,
+     100.0
+    ],
+    "WONK": [
+     0.0,
+     1.0,
+     1.0
+    ]
+   },
+   "glyphs": 698,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)",
+   "start": {
+    "wght": 400
+   }
+  },
+  {
+   "id": "literata",
+   "role": "latin",
+   "label": "Literata",
+   "class": "serif",
+   "mood": [
+    "阅读",
+    "书卷",
+    "温和"
+   ],
+   "file": "Literata[opsz,wght].ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/literata/Literata%5Bopsz%2Cwght%5D.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/literata/OFL.txt",
+   "sha256": "b41138c9373112f32abb589cc22e8674b06ed4048b0c513be922bdd26f274440",
+   "mb": 0.9,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {
+    "opsz": [
+     7.0,
+     12.0,
+     72.0
+    ],
+    "wght": [
+     200.0,
+     400.0,
+     900.0
+    ]
+   },
+   "glyphs": 1789,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2017 The Literata Project Authors (https://github.com/googlefonts/literata)",
+   "start": {
+    "wght": 400
+   }
+  },
+  {
+   "id": "lora",
+   "role": "latin",
+   "label": "Lora",
+   "class": "serif",
+   "mood": [
+    "温和",
+    "文艺",
+    "书法感"
+   ],
+   "file": "Lora[wght].ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/lora/Lora%5Bwght%5D.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/lora/OFL.txt",
+   "sha256": "822a6621ccbe8d97d20ac88c1c41f5615c9c2c202eaa75f272cd452aac6475a7",
+   "mb": 0.2,
+   "licence": "OFL-1.1",
+   "rfn": [
+    "Lora"
+   ],
+   "axes": {
+    "wght": [
+     400.0,
+     400.0,
+     700.0
+    ]
+   },
+   "glyphs": 892,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name \"Lora\".",
+   "start": {
+    "wght": 400
+   }
+  },
+  {
+   "id": "bitter",
+   "role": "latin",
+   "label": "Bitter",
+   "class": "serif",
+   "mood": [
+    "板状衬线",
+    "结实",
+    "现代"
+   ],
+   "file": "Bitter[wght].ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/bitter/Bitter%5Bwght%5D.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/bitter/OFL.txt",
+   "sha256": "ef2b9a711fb02f1e5823b34da1b7450e0fc76793b7d733a8b41006e24916d4a7",
+   "mb": 0.3,
+   "licence": "OFL-1.1",
+   "rfn": [
+    "Bitter Pro"
+   ],
+   "axes": {
+    "wght": [
+     100.0,
+     100.0,
+     900.0
+    ]
+   },
+   "glyphs": 1542,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2011 The Bitter Project Authors (https://github.com/solmatas/BitterPro)",
+   "start": {
+    "wght": 400
+   }
+  },
+  {
+   "id": "geist",
+   "role": "latin",
+   "label": "Geist",
+   "class": "sans",
+   "mood": [
+    "现代",
+    "科技",
+    "中性",
+    "界面"
+   ],
+   "file": "Geist[wght].ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/geist/Geist%5Bwght%5D.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/geist/OFL.txt",
+   "sha256": "73894e0448cae90a92b6c2f8732b7bb9acb7b94c418bff559dad4a18e1de9659",
+   "mb": 0.2,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {
+    "wght": [
+     100.0,
+     400.0,
+     900.0
+    ]
+   },
+   "glyphs": 975,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)",
+   "start": {
+    "wght": 400
+   }
+  },
+  {
+   "id": "instrumentsans",
+   "role": "latin",
+   "label": "Instrument Sans",
+   "class": "sans",
+   "mood": [
+    "现代",
+    "品牌",
+    "利落"
+   ],
+   "file": "InstrumentSans[wdth,wght].ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/instrumentsans/InstrumentSans%5Bwdth%2Cwght%5D.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/instrumentsans/OFL.txt",
+   "sha256": "b24f1812584816958afcf22e22d08e44318c5e51651e25d2438efdde389b33b1",
+   "mb": 0.2,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {
+    "wdth": [
+     75.0,
+     100.0,
+     100.0
+    ],
+    "wght": [
+     400.0,
+     400.0,
+     700.0
+    ]
+   },
+   "glyphs": 501,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)",
+   "start": {
+    "wght": 400
+   }
+  },
+  {
+   "id": "publicsans",
+   "role": "latin",
+   "label": "Public Sans",
+   "class": "sans",
+   "mood": [
+    "中性",
+    "清晰",
+    "通用"
+   ],
+   "file": "PublicSans[wght].ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/publicsans/PublicSans%5Bwght%5D.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/publicsans/OFL.txt",
+   "sha256": "d75a7dc1a27eb9e336d5b33f55489d2ecb5621bf694d5c43b2415bce2ca830a8",
+   "mb": 0.1,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {
+    "wght": [
+     100.0,
+     100.0,
+     900.0
+    ]
+   },
+   "glyphs": 648,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2015 The Public Sans Project Authors (https://github.com/uswds/public-sans)",
+   "start": {
+    "wght": 400
+   }
+  },
+  {
+   "id": "archivo",
+   "role": "latin",
+   "label": "Archivo",
+   "class": "sans",
+   "mood": [
+    "怪诞",
+    "海报",
+    "有力"
+   ],
+   "file": "Archivo[wdth,wght].ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/archivo/Archivo%5Bwdth%2Cwght%5D.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/archivo/OFL.txt",
+   "sha256": "0e094a7d3c7c4c25cf1310c4b30014f1dae9332220b1c2c88f4fa996f0b05053",
+   "mb": 0.6,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {
+    "wght": [
+     100.0,
+     600.0,
+     900.0
+    ],
+    "wdth": [
+     62.0,
+     100.0,
+     125.0
+    ]
+   },
+   "glyphs": 834,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)",
+   "start": {
+    "wght": 400
+   }
+  },
+  {
+   "id": "worksans",
+   "role": "latin",
+   "label": "Work Sans",
+   "class": "sans",
+   "mood": [
+    "亲和",
+    "编辑",
+    "通用"
+   ],
+   "file": "WorkSans[wght].ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/worksans/WorkSans%5Bwght%5D.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/worksans/OFL.txt",
+   "sha256": "f50f61f2ba738e239442d40bf1069adb195c224b6a5a73a581fc2f3ed62a9f63",
+   "mb": 0.3,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {
+    "wght": [
+     100.0,
+     400.0,
+     900.0
+    ]
+   },
+   "glyphs": 1349,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2019 The Work Sans Project Authors (https://github.com/weiweihuanghuang/Work-Sans)",
+   "start": {
+    "wght": 400
+   }
+  },
+  {
+   "id": "barlow",
+   "role": "latin",
+   "label": "Barlow",
+   "class": "sans",
+   "mood": [
+    "工业",
+    "路牌",
+    "利落"
+   ],
+   "file": "Barlow-Regular.ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/barlow/Barlow-Regular.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/barlow/OFL.txt",
+   "sha256": "95aa02c7c43096e0dd44d787ba6216864a67157e402adab59b35572e0c1577ea",
+   "mb": 0.1,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {},
+   "glyphs": 694,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)"
+  },
+  {
+   "id": "dmsans",
+   "role": "latin",
+   "label": "DM Sans",
+   "class": "sans",
+   "mood": [
+    "几何",
+    "友好",
+    "品牌"
+   ],
+   "file": "DMSans[opsz,wght].ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/dmsans/DMSans%5Bopsz%2Cwght%5D.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/dmsans/OFL.txt",
+   "sha256": "8cd08d97e89c24d0aa92edd2f0f4c8ee6195eee9b7c9f154865a58b02f0c1c0d",
+   "mb": 0.2,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {
+    "opsz": [
+     9.0,
+     9.0,
+     40.0
+    ],
+    "wght": [
+     100.0,
+     400.0,
+     1000.0
+    ]
+   },
+   "glyphs": 486,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)",
+   "start": {
+    "wght": 400
+   }
+  },
+  {
+   "id": "manrope",
+   "role": "latin",
+   "label": "Manrope",
+   "class": "sans",
+   "mood": [
+    "现代",
+    "几何",
+    "科技"
+   ],
+   "file": "Manrope[wght].ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/manrope/Manrope%5Bwght%5D.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/manrope/OFL.txt",
+   "sha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6",
+   "mb": 0.2,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {
+    "wght": [
+     200.0,
+     200.0,
+     800.0
+    ]
+   },
+   "glyphs": 742,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)",
+   "start": {
+    "wght": 400
+   }
+  },
+  {
+   "id": "spacegrotesk",
+   "role": "latin",
+   "label": "Space Grotesk",
+   "class": "sans",
+   "mood": [
+    "科技",
+    "个性",
+    "实验"
+   ],
+   "file": "SpaceGrotesk[wght].ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/spacegrotesk/OFL.txt",
+   "sha256": "acad6de1fc93436f5c0f1f4137751ef04f1aea3063e7036535970ffcfbd79f72",
+   "mb": 0.1,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {
+    "wght": [
+     300.0,
+     300.0,
+     700.0
+    ]
+   },
+   "glyphs": 1001,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)",
+   "start": {
+    "wght": 400
+   }
+  },
+  {
+   "id": "librefranklin",
+   "role": "latin",
+   "label": "Libre Franklin",
+   "class": "sans",
+   "mood": [
+    "美式",
+    "报刊",
+    "经典"
+   ],
+   "file": "LibreFranklin[wght].ttf",
+   "url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/librefranklin/LibreFranklin%5Bwght%5D.ttf",
+   "ofl_url": "https://raw.githubusercontent.com/google/fonts/6157dfaa640ca5738b4d1a7070fe389c3036d7fc/ofl/librefranklin/OFL.txt",
+   "sha256": "2329f394b10ed1c71107df20fddc11e2bb1b68c1ecbb385f975b36fd64a971f8",
+   "mb": 0.2,
+   "licence": "OFL-1.1",
+   "rfn": [],
+   "axes": {
+    "wght": [
+     100.0,
+     100.0,
+     900.0
+    ]
+   },
+   "glyphs": 1007,
+   "name_table_licence": [
+    "OFL-1.1"
+   ],
+   "copyright": "Copyright 2020 The Libre Franklin Project Authors (https://github.com/googlefonts/Libre-Franklin)",
+   "start": {
+    "wght": 400
+   }
+  }
+ ],
+ "maintainer": "NUL design",
+ "skill_id": "NUL-HANBLEND-2026-WXWK001"
+}

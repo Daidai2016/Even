@@ -1,0 +1,35 @@
+中英混合字体 Skill 安装说明
+
+这个 Skill 能在 AI 工具里，通过对话带你做出一款中英混合字体。
+它不包含字体文件，用到的字体会在你同意后，从 Google Fonts 官方仓库下载。
+
+一、你需要
+- Claude Code（其他支持 skill 的 AI 工具没有测试过）
+- 能联网。第一次使用时，AI 会检查电脑环境，缺什么会告诉你怎么装（需要 Python 3.11 或更高版本）
+
+二、安装
+1. 解压后，把 hanblend-mixed-font 文件夹放到这里：
+   Windows：C:\Users\你的用户名\.claude\skills\
+   Mac：~/.claude/skills/
+   （.claude 是隐藏文件夹。skills 文件夹不存在就自己新建一个）
+2. 放好后的样子，要能看到这个文件：
+   .claude/skills/hanblend-mixed-font/SKILL.md
+   如果中间多套了一层文件夹，就识别不到。
+3. 重新开一个对话。
+
+三、使用
+直接说一句话：
+- 还没想好字体：帮我混合一款人文气息的衬线体
+- 已有想要的字体：把思源宋体和 Source Serif 4 合成字体
+没有自动启用的话，输入 /hanblend-mixed-font 再说。
+
+之后 AI 会一步步问你：能不能安装工具、能不能下载字体、喜欢哪一组、字体叫什么名字。
+你只需要回答问题和看图。
+
+四、做好之后
+- 双击 Text 和 Display 两个 .ttf 文件，点"安装"。已打开的设计软件要重启才看得到。
+- WPS 里搜"合字"，Figma 里搜"HanBlend"。
+- 32px 以下用 Text，48px 以上用 Display。
+
+五、授权
+只合成 SIL OFL 1.1 开源字体。做出来的字体可以用在设计项目里，不能把字体单独拿去卖，转发时请带上授权文件夹。

@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>混排调校台</title>
+<style>
+:root{--paper:#F2F0EA;--ink:#111;--muted:#6b6963;--line:#d6d3ca;--accent:#2F3BFF;--panel:#fbfaf7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:13px/1.5 system-ui,-apple-system,"Microsoft YaHei",sans-serif;display:flex;height:100vh;overflow:hidden}
+aside{width:340px;flex:none;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:16px}
+main{flex:1;overflow:hidden;position:relative;display:flex;flex-direction:column}
+#scroller{flex:1;overflow:auto;position:relative}
+#stage{position:relative}
+#cv{position:absolute;left:0;top:0;margin:0}
+h1{font-size:15px;margin:0 0 4px}
+h2{font-size:12px;margin:18px 0 8px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.row{display:grid;grid-template-columns:86px 1fr 64px;gap:8px;align-items:center;margin:6px 0}
+.row label{color:var(--muted)}
+input[type=range]{width:100%}
+input[type=number]{width:64px;padding:2px 4px;border:1px solid var(--line);border-radius:4px;background:#fff;font:inherit}
+textarea{width:100%;height:96px;border:1px solid var(--line);border-radius:6px;padding:8px;font:13px/1.5 inherit;resize:vertical}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button,.btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 8px;font:inherit;cursor:pointer}
+.check{display:flex;gap:6px;align-items:center;margin:4px 0;color:var(--muted)}
+.readout{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px;font:12px/1.6 ui-monospace,Consolas,monospace;white-space:pre}
+.note{color:var(--muted);font-size:12px}
+#status{position:sticky;top:0;padding:8px 16px;color:var(--muted);background:var(--paper);border-bottom:1px solid var(--line);z-index:1}
+canvas{display:block;margin:16px}
+#guides.off{opacity:.4}
+.btn:disabled{opacity:.4;cursor:default}
+.swatch{display:inline-block;width:10px;height:2px;vertical-align:middle;margin-right:4px}
+</style>
+</head>
+<body>
+<aside>
+  <h1>混排调校台</h1>
+  <select id="groupSel" style="width:100%;margin:8px 0 4px;padding:4px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff"></select>
+  <div class="note" id="groupLabel">加载中…</div>
+
+  <h2>编辑哪个样式</h2>
+  <div class="tabs" id="tabs"></div>
+  <div class="check"><input type="checkbox" id="showAll" checked><label for="showAll">预览里同时显示全部样式</label></div>
+  <div style="display:flex;gap:6px;margin-top:6px">
+    <button class="btn" id="undo" title="Ctrl+Z">↶ 撤销</button>
+    <button class="btn" id="redo" title="Ctrl+Shift+Z">↷ 重做</button>
+  </div>
+
+  <h2>写入字体（只作用于西文：字母、数字、半角符号）</h2>
+  <div id="paramRows"></div>
+  <div class="readout" id="readout"></div>
+
+  <h2>预览</h2>
+  <textarea id="sample"></textarea>
+  <div class="note" id="sizeFor">字号跟随当前编辑的样式</div>
+  <div class="row"><label>字号 px</label><input type="range" id="size" min="8" max="320" step="1"><input type="number" id="sizeN" min="8" max="320" step="1"></div>
+  <div class="chips" id="sizeChips"></div>
+  <div class="row"><label>画面缩放</label><input type="range" id="zoom" min="0.25" max="4" step="0.05"><input type="number" id="zoomN" min="0.25" max="4" step="0.05"></div>
+  <div id="trackRow"></div>
+  <div class="row"><label>整体行距</label><input type="range" id="lh" min="0.9" max="2" step="0.01"><input type="number" id="lhN" min="0.9" max="2" step="0.01"></div>
+
+
+  <h2>参考线（参照 InDesign 复合字体预览）</h2>
+  <label class="check" style="color:var(--ink);font-weight:600"><input type="checkbox" id="guidesMaster">显示参考线（总开关，不改动下面各项的勾选）</label>
+  <div id="guides"></div>
+
+  <h2>导出</h2>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <button class="btn primary" id="exportAll">导出全部组</button>
+    <button class="btn" id="export">导出本组</button>
+    <button class="btn" id="copy">复制参数</button>
+    <button class="btn" id="reset">恢复默认</button>
+    <label class="btn">导入 JSON<input type="file" id="import" accept=".json" hidden></label>
+  </div>
+  <p class="note">导出的参数交给构建脚本，生成正式的 Text / Display 字体文件。预览用的是两款原始字体实时混排，和最终文件的误差在 1 个单位左右。</p>
+</aside>
+<main>
+  <div id="status">正在加载排版引擎和字体…</div>
+  <div id="scroller"><div id="stage"><canvas id="cv"></canvas></div></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/harfbuzzjs@0.3.6/hbjs.js"></script>
+<script>
+let GROUP = new URLSearchParams(location.search).get("group");
+const PARAMS = [
+  ["scale", "西文缩放", 0.8, 1.5, 0.005],
+  ["shift", "基线位移", -200, 120, 0.5],
+  ["wght", "西文字重", 100, 900, 1],
+  ["ltrack", "西文字距", -150, 100, 1],
+  ["tracking", "整体字距", -200, 200, 1],
+];
+const UNITS = { scale: "×", shift: "/1000 em", wght: "wght", ltrack: "/1000 em，写入字体，只作用于西文；−50 = −5%", tracking: "/1000 em，模拟设计软件里的字距，中英文都加；不写入", gap: "/1000 em" };
+const DEFAULT_SAMPLE = "上海 PRINT 艺术书展 2026\n字体 Typeface 设计 Design\n10.28~10.31 · M50 创意园 7号楼 B33 · Open 11:00—19:00\nHamburgefonstiv 中文排版 Ag 0123456789";
+// key, glyph shown in the legend, legend label, colour, default on
+const GUIDES = [
+  ["em", "字", "全角字框", "#3fb6c9", true],
+  ["icf", "字", "表意字框 ICF（字体 BASE 表）", "#2F3BFF", true],
+  ["mid", "中", "表意字框中线", "#e07a7a", true],
+  ["base", "B", "基线（西文实际基线）", "#d23a3a", true],
+  ["cap", "C", "西文大写高", "#3a9a3a", true],
+  ["asc", "d", "西文上伸部（d 顶）", "#8a8a2a", false],
+  ["desc", "p", "西文下伸部（p 底）", "#b5651d", false],
+  ["x", "x", "西文 x 高", "#c23ac2", true],
+];
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+let GROUP_ORDER = [];
+let allGroups = {};
+let hb, cfg, fonts = {}, presets = {}, editing = "Display", cover = { zh: new Map(), la: new Map() }, pathCache = new Map(), metricCache = new Map();
+const view = { sizes: { "Text": 24, "Display": 140, "Codex 原版": 140 }, zoom: 1, lh: 1.3, sample: DEFAULT_SAMPLE };
+const sizeOf = n => view.sizes[n] || 140;
+const guideOn = Object.fromEntries(GUIDES.map(g => [g[0], g[4]]));
+const $ = id => document.getElementById(id);
+
+async function boot() {
+  try {
+    const wasm = await (await fetch("https://cdn.jsdelivr.net/npm/harfbuzzjs@0.3.6/hb.wasm")).arrayBuffer();
+    const { instance } = await WebAssembly.instantiate(wasm);
+    hb = hbjs(instance);
+    allGroups = await (await fetch("groups.json")).json();
+    GROUP_ORDER = Object.keys(allGroups); if (!GROUP || !allGroups[GROUP]) GROUP = GROUP_ORDER[0];
+    cfg = allGroups[GROUP];
+    const sel = $("groupSel");
+    for (const id of GROUP_ORDER.filter(g => allGroups[g])) {
+      const o = document.createElement("option"); o.value = id;
+      o.textContent = `${store.get("tuner:" + id) ? "● " : "○ "}${allGroups[id].name}`;
+      o.selected = id === GROUP; sel.appendChild(o);
+    }
+    sel.onchange = () => { location.search = "?group=" + sel.value; };
+    $("status").textContent = `正在加载 ${cfg.name} 的字体…`;
+    for (const [key, src] of [["zh", cfg.chinese], ["la", cfg.latin]]) {
+      const buf = await (await fetch(src.file)).arrayBuffer();
+      const face = hb.createFace(hb.createBlob(buf), 0);
+      fonts[key] = { face, font: hb.createFont(face), upm: face.upem };
+    }
+    if (cfg.chinese.variations && Object.keys(cfg.chinese.variations).length) fonts.zh.font.setVariations(cfg.chinese.variations);
+    const saved = store.get("tuner:" + GROUP);
+    presets = saved ? JSON.parse(saved) : structuredClone(cfg.presets);
+    for (const k of Object.keys(cfg.presets)) if (!presets[k]) presets[k] = structuredClone(cfg.presets[k]);
+    // Groups tuned before the Latin-tracking option existed keep their look: their old overall tracking stays as
+    // software tracking and the baked Latin tracking starts at 0. Untouched groups take the new defaults.
+    const LEGACY_TUNED = [];
+    for (const k of Object.keys(presets)) if (presets[k].ltrack === undefined) presets[k].ltrack = LEGACY_TUNED.includes(GROUP) ? 0 : (cfg.presets[k]?.ltrack ?? 0);
+    $("groupLabel").textContent = `${cfg.name} · 中文 ${cfg.chinese.label} · 西文 ${cfg.latin.label}`;
+    buildUI();
+    committed = snapshot(); updateHistoryButtons();
+    $("status").textContent = "就绪。拖动左侧滑杆实时预览；数值是 1000 单位/em 的字体内部单位。";
+    render();
+  } catch (e) {
+    $("status").textContent = "加载失败：" + e.message;
+    console.error(e);
+  }
+}
+
+function has(key, ch) {
+  const m = cover[key];
+  if (m.has(ch)) return m.get(ch);
+  const b = hb.createBuffer(); b.addText(ch); b.guessSegmentProperties();
+  hb.shape(fonts[key].font, b, ""); const ok = b.json().every(g => g.g !== 0); b.destroy();
+  m.set(ch, ok); return ok;
+}
+// Half-width ASCII (letters, digits, punctuation, symbols) always comes from the Latin font so it scales and shifts
+// with the Latin; ambiguous marks such as · — “ ” ‘ ’ … stay with the Chinese font.
+const WESTERN = /[ -~ \p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Nd}\p{M}]/u;
+function pick(ch) {
+  if (WESTERN.test(ch) && has("la", ch)) return "la";
+  if (has("zh", ch)) return "zh";
+  return has("la", ch) ? "la" : "zh";
+}
+function runs(text) {
+  const out = [];
+  for (const ch of text) { const k = pick(ch); if (out.length && out.at(-1).k === k) out.at(-1).t += ch; else out.push({ k, t: ch }); }
+  return out;
+}
+const hasWght = () => !!(cfg.latin.axes && cfg.latin.axes.wght);
+function setWght(p) {
+  const v = Object.assign({}, cfg.latin.variations || {});
+  if (hasWght() && p.wght != null) v.wght = p.wght;
+  if (Object.keys(v).length) fonts.la.font.setVariations(v);
+}
+function glyphPath(key, gid, wght) {
+  const id = key + ":" + (key === "la" ? wght : 0) + ":" + gid;
+  if (!pathCache.has(id)) pathCache.set(id, new Path2D(fonts[key].font.glyphToPath(gid)));
+  return pathCache.get(id);
+}
+function bounds(d) {
+  const n = (d.match(/-?\d+(\.\d+)?/g) || []).map(Number); let y0 = Infinity, y1 = -Infinity;
+  for (let i = 1; i < n.length; i += 2) { y0 = Math.min(y0, n[i]); y1 = Math.max(y1, n[i]); }
+  return [y0, y1];
+}
+function latinMetrics(wght) {
+  if (metricCache.has(wght)) return metricCache.get(wght);
+  setWght({ wght });
+  const m = {};
+  for (const [name, ch, side] of [["cap", "H", 1], ["x", "x", 1], ["asc", "d", 1], ["desc", "p", 0]]) {
+    const b = hb.createBuffer(); b.addText(ch); b.guessSegmentProperties(); hb.shape(fonts.la.font, b, "");
+    const g = b.json()[0].g; b.destroy();
+    m[name] = bounds(fonts.la.font.glyphToPath(g))[side] * 1000 / fonts.la.upm;
+  }
+  metricCache.set(wght, m); return m;
+}
+function layout(text, p) {
+  setWght(p);
+  const glyphs = []; let x = 0, start = 0;
+  for (const r of runs(text)) {
+    const f = fonts[r.k], s = (r.k === "la" ? p.scale : 1) * 1000 / f.upm, dy = r.k === "la" ? p.shift : 0;
+    const b = hb.createBuffer(); b.addText(r.t); b.guessSegmentProperties(); hb.shape(f.font, b, r.k === "la" ? "kern,lnum" : "kern");
+    let lastCl = -1;
+    for (const g of b.json()) {
+      const at = start + g.cl;
+      lastCl = g.cl;
+      // Baked Latin tracking: every Latin glyph with an advance gets it, split half before / half after.
+      const lt = r.k === "la" && g.ax ? (p.ltrack || 0) : 0;
+      glyphs.push({ k: r.k, gid: g.g, x: x + lt / 2 + g.dx * s, y: dy + g.dy * s, s });
+      x += g.ax * s + lt + p.tracking;
+    }
+    b.destroy(); start += r.t.length;
+  }
+  return { glyphs, width: x };
+}
+
+// Shaping results keyed by text + the parameters that affect them; dragging one slider only reshapes what changed.
+const layoutCache = new Map();
+function cachedLayout(text, p) {
+  const key = [text, p.scale, p.shift, p.wght, p.ltrack, p.tracking].join("|");
+  let v = layoutCache.get(key);
+  if (!v) {
+    v = layout(text, p); layoutCache.set(key, v);
+    if (layoutCache.size > 400) layoutCache.delete(layoutCache.keys().next().value);
+  }
+  return v;
+}
+
+// Coalesce redraws to one per animation frame (slider drags fire many input events per frame).
+let frameReq = 0;
+function render() { if (!frameReq) frameReq = requestAnimationFrame(() => { frameReq = 0; draw(); }); }
+
+// The page is laid out at full logical size (#stage), but the canvas only covers the visible viewport and is
+// redrawn on scroll. A full-size canvas at high zoom exceeds the browser's canvas limit and renders blank.
+function draw() {
+  const cv = $("cv"), ctx = cv.getContext("2d"), dpr = window.devicePixelRatio || 1, sc = $("scroller");
+  const names = $("showAll").checked ? Object.keys(presets) : [editing];
+  const lines = view.sample.split("\n");
+  const margin = 32, labelH = 34;
+  const icf = cfg.icf_box || cfg.hanzi_ink, em = cfg.em_box || { top: 880, bottom: -120 };
+  const laid = names.map(n => {
+    const size = sizeOf(n), p = presets[n], K = size * view.zoom / 1000, lm = latinMetrics(p.wght);
+    // Vertical extent of a line in font units, so the label and neighbouring blocks never overlap the glyphs
+    // however small the line height or large the size.
+    const top = Math.max(em.top, icf.top, p.shift + lm.asc * p.scale, p.shift + lm.cap * p.scale) + 20;
+    const bottom = Math.min(em.bottom, icf.bottom, p.shift + lm.desc * p.scale) - 20;
+    const lineH = size * view.zoom * view.lh;
+    return { n, p, size, K, lm, lineH, topExt: top * K, botExt: -bottom * K, ls: lines.map(t => cachedLayout(t, p)) };
+  });
+  const blockH = o => labelH + o.topExt + (lines.length - 1) * o.lineH + o.botExt + 28;
+  const W = Math.max(400, ...laid.flatMap(o => o.ls.map(l => l.width * o.K))) + margin * 2;
+  const H = laid.reduce((h, o) => h + blockH(o), margin);
+  const stage = $("stage"); stage.style.width = W + "px"; stage.style.height = H + "px";
+  const vw = Math.min(W, sc.clientWidth), vh = Math.min(H, sc.clientHeight), sx = sc.scrollLeft, sy = sc.scrollTop;
+  cv.style.left = sx + "px"; cv.style.top = sy + "px"; cv.style.width = vw + "px"; cv.style.height = vh + "px";
+  if (cv.width !== Math.ceil(vw * dpr)) cv.width = Math.ceil(vw * dpr);
+  if (cv.height !== Math.ceil(vh * dpr)) cv.height = Math.ceil(vh * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = "#F2F0EA"; ctx.fillRect(0, 0, vw, vh);
+  let y = margin;
+  for (const o of laid) {
+    const { K, lineH, p, lm } = o;
+    const bh = blockH(o);
+    if (y + bh < sy || y > sy + vh) { y += bh; continue; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = o.n === editing ? "#2F3BFF" : "#6b6963"; ctx.font = "600 13px system-ui, 'Microsoft YaHei'";
+    const rr = ratios(p);
+    ctx.fillText(`${o.n}${o.n === editing ? "（编辑中）" : ""} · ${o.size}px · 大写/表意字框 ${(rr.cap * 100).toFixed(1)}% · 西文 ×${p.scale} · 基线 ${p.shift} · 字重 ${p.wght ?? "固定"} · 西文字距 ${p.ltrack || 0}（写入）+ 整体字距 ${p.tracking} = 西文实际 ${(p.ltrack || 0) + p.tracking}`, margin - sx, y + 14 - sy);
+    let base = y + labelH + o.topExt;
+    setWght(p);
+    for (const l of o.ls) {
+      if (base + o.botExt < sy || base - o.topExt > sy + vh) { base += lineH; continue; }
+      const guide = (v, color, dash) => {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.setLineDash(dash || []);
+        const yy = Math.round(base - v * K - sy) + 0.5; ctx.beginPath(); ctx.moveTo(Math.max(0, margin - 12 - sx), yy); ctx.lineTo(Math.min(vw, W - margin + 12 - sx), yy); ctx.stroke(); ctx.setLineDash([]);
+      };
+      const ys = { em: [em.top, em.bottom], icf: [icf.top, icf.bottom], mid: [(icf.top + icf.bottom) / 2], base: [p.shift],
+        cap: [p.shift + lm.cap * p.scale], asc: [p.shift + lm.asc * p.scale], desc: [p.shift + lm.desc * p.scale], x: [p.shift + lm.x * p.scale] };
+      if (guidesMaster) for (const [key, , , color] of GUIDES) if (guideOn[key]) for (const v of ys[key]) guide(v, color, ["base", "cap", "asc", "desc", "x"].includes(key) ? [5, 3] : []);
+      ctx.fillStyle = "#111";
+      const slack = 1500 * K;
+      for (const g of l.glyphs) {
+        const gx = margin + g.x * K - sx;
+        if (gx < -slack || gx > vw + slack) continue;
+        ctx.setTransform(dpr * K * g.s, 0, 0, -dpr * K * g.s, dpr * gx, dpr * (base - g.y * K - sy));
+        ctx.fill(glyphPath(g.k, g.gid, p.wght));
+      }
+      base += lineH;
+    }
+    y += bh;
+  }
+  updateReadout();
+}
+
+function ratios(p) {
+  const lm = latinMetrics(p.wght), icf = cfg.icf_box || cfg.hanzi_ink, h = icf.top - icf.bottom;
+  return { lm, icf, h, mid: (icf.top + icf.bottom) / 2, cap: lm.cap * p.scale / h, x: lm.x * p.scale / h };
+}
+function updateReadout() {
+  const p = presets[editing], r = ratios(p), lm = r.lm;
+  const capTop = p.shift + lm.cap * p.scale, capMid = p.shift + lm.cap * p.scale / 2;
+  $("readout").textContent =
+`表意字框   ${r.icf.bottom} ～ ${r.icf.top}  中线 ${r.mid}
+  来源     ${(cfg.icf_box && cfg.icf_box.source) || "BASE"}
+西文大写   ${p.shift.toFixed(1)} ～ ${capTop.toFixed(1)}
+大写中线   ${capMid.toFixed(1)}  （与表意字框中线差 ${(capMid - r.mid).toFixed(1)}）
+大写高 / 表意字框高 ${(r.cap * 100).toFixed(1)}%
+x 高 / 表意字框高 ${(r.x * 100).toFixed(1)}%
+西文字距（写入）  ${p.ltrack || 0}  = ${((p.ltrack || 0) / 10).toFixed(1)}%
+整体字距（推荐） ${p.tracking}  = Figma ${(p.tracking / 10).toFixed(1)}%`;
+}
+
+function bindPair(id, get, set) {
+  const r = $(id), n = $(id + "N");
+  const sync = v => { r.value = v; n.value = v; };
+  sync(get());
+  const on = e => { const v = parseFloat(e.target.value); if (!Number.isNaN(v)) { set(v); sync(v); render(); } };
+  r.addEventListener("input", on); n.addEventListener("change", on);
+  const done = () => { save(); commit(); };
+  r.addEventListener("change", done); n.addEventListener("change", done);
+  return sync;
+}
+let syncers = {};
+
+// Undo / redo over parameters, sizes, zoom, line height and guide visibility (sample text keeps the textarea's own undo).
+let committed = null;
+const undoStack = [], redoStack = [];
+function snapshot() { return JSON.stringify({ presets, sizes: view.sizes, zoom: view.zoom, lh: view.lh, guideOn, guidesMaster }); }
+function commit() {
+  const s = snapshot();
+  if (s === committed) return;
+  if (committed !== null) { undoStack.push(committed); if (undoStack.length > 300) undoStack.shift(); }
+  redoStack.length = 0; committed = s; updateHistoryButtons();
+}
+function restore(s) {
+  const o = JSON.parse(s);
+  presets = o.presets; view.sizes = o.sizes; view.zoom = o.zoom; view.lh = o.lh;
+  Object.assign(guideOn, o.guideOn); guidesMaster = o.guidesMaster;
+  committed = s; save(); saveGuides(); buildUI(); syncers.zoom(view.zoom); syncers.lh(view.lh); syncGuideBoxes(); render(); updateHistoryButtons();
+}
+function undo() { if (!undoStack.length) return; redoStack.push(committed); restore(undoStack.pop()); }
+function redo() { if (!redoStack.length) return; undoStack.push(committed); restore(redoStack.pop()); }
+function updateHistoryButtons() { $("undo").disabled = !undoStack.length; $("redo").disabled = !redoStack.length; }
+
+let guidesMaster = true;
+const guideBoxes = {};
+function saveGuides() { store.set("tuner:guides", JSON.stringify(guideOn)); store.set("tuner:guidesMaster", JSON.stringify(guidesMaster)); }
+function syncGuideBoxes() {
+  for (const k in guideBoxes) guideBoxes[k].checked = !!guideOn[k];
+  $("guidesMaster").checked = guidesMaster; $("guides").classList.toggle("off", !guidesMaster);
+}
+function buildUI() {
+  const tabs = $("tabs"); tabs.innerHTML = "";
+  for (const name of Object.keys(presets)) {
+    const b = document.createElement("button"); b.textContent = name; b.className = name === editing ? "on" : "";
+    b.onclick = () => { editing = name; buildUI(); render(); }; tabs.appendChild(b);
+  }
+  syncers.size && syncers.size(sizeOf(editing));
+  $("sizeFor").textContent = `字号：${editing}（每个样式单独设置）`;
+  const rows = $("paramRows"); rows.innerHTML = ""; $("trackRow").innerHTML = "";
+  for (let [key, label, min, max, step] of PARAMS) {
+    if (key === "wght") {
+      if (!hasWght()) {
+        const d = document.createElement("div"); d.className = "note";
+        d.textContent = `西文字重：${cfg.latin.label} 不是可变字体，字重固定。`; rows.appendChild(d); continue;
+      }
+      [min, , max] = cfg.latin.axes.wght;
+    }
+    const d = document.createElement("div"); d.className = "row";
+    d.innerHTML = `<label title="${UNITS[key]}">${label}</label><input type="range" id="p_${key}" min="${min}" max="${max}" step="${step}"><input type="number" id="p_${key}N" min="${min}" max="${max}" step="${step}">`;
+    (key === "tracking" ? $("trackRow") : rows).appendChild(d);
+    syncers[key] = bindPair("p_" + key, () => presets[editing][key], v => { presets[editing][key] = v; });
+  }
+}
+function save() { store.set("tuner:" + GROUP, JSON.stringify(presets)); store.set("tuner:view", JSON.stringify(view)); }
+function exportObj() {
+  return { group: GROUP, name: cfg.name, units: "1/1000 em", hanzi_ink: cfg.hanzi_ink, sources: { chinese: cfg.chinese.file, latin: cfg.latin.file },
+    presets: Object.fromEntries(Object.entries(presets).filter(([k]) => k === "Text" || k === "Display")), exported_at: new Date().toISOString() };
+}
+
+(function initView() {
+  try { const v = JSON.parse(store.get("tuner:view") || "{}"); delete v.size; Object.assign(view, v); view.sizes = Object.assign({ "Text": 24, "Display": 140, "Codex 原版": 140 }, v.sizes || {}); } catch (e) {}
+  $("sample").value = view.sample;
+  $("sample").addEventListener("input", e => { view.sample = e.target.value; save(); render(); });
+  syncers.size = bindPair("size", () => sizeOf(editing), v => view.sizes[editing] = v);
+  syncers.zoom = bindPair("zoom", () => view.zoom, v => view.zoom = v);
+  syncers.lh = bindPair("lh", () => view.lh, v => view.lh = v);
+  for (const s of [12, 16, 24, 48, 96, 140, 200]) {
+    const b = document.createElement("button"); b.textContent = s + "px";
+    b.onclick = () => { view.sizes[editing] = s; syncers.size(s); save(); render(); commit(); };
+    $("sizeChips").appendChild(b);
+  }
+  try { const v = JSON.parse(store.get("tuner:showAll")); if (typeof v === "boolean") $("showAll").checked = v; } catch (e) {}
+  $("showAll").addEventListener("change", e => { store.set("tuner:showAll", JSON.stringify(e.target.checked)); render(); });
+  $("scroller").addEventListener("scroll", render, { passive: true });
+  window.addEventListener("resize", render);
+  try { Object.assign(guideOn, JSON.parse(store.get("tuner:guides") || "{}")); } catch (e) {}
+  try { const m = JSON.parse(store.get("tuner:guidesMaster")); if (typeof m === "boolean") guidesMaster = m; } catch (e) {}
+  for (const [key, glyph, label, color] of GUIDES) {
+    const d = document.createElement("label"); d.className = "check";
+    d.innerHTML = `<input type="checkbox"><span style="display:inline-block;width:22px;text-align:center;color:${color};border-bottom:2px solid ${color};font-weight:600">${glyph}</span>${label}`;
+    guideBoxes[key] = d.querySelector("input");
+    guideBoxes[key].onchange = e => { guideOn[key] = e.target.checked; saveGuides(); render(); commit(); };
+    $("guides").appendChild(d);
+  }
+  $("guidesMaster").onchange = e => { guidesMaster = e.target.checked; syncGuideBoxes(); saveGuides(); render(); commit(); };
+  syncGuideBoxes();
+  $("undo").onclick = undo; $("redo").onclick = redo; updateHistoryButtons();
+  document.addEventListener("keydown", e => {
+    if (!(e.ctrlKey || e.metaKey) || e.target.tagName === "TEXTAREA") return;
+    const k = e.key.toLowerCase();
+    if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
+    else if ((k === "z" && e.shiftKey) || k === "y") { e.preventDefault(); redo(); }
+  });
+  $("export").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(exportObj(), null, 2)], { type: "application/json" }));
+    a.download = `${GROUP}-params.json`; a.click();
+  };
+  $("exportAll").onclick = () => {
+    const all = {};
+    for (const id of GROUP_ORDER.filter(g => allGroups[g])) {
+      let ps = null; try { ps = JSON.parse(store.get("tuner:" + id) || "null"); } catch (e) {}
+      const src = structuredClone(ps || allGroups[id].presets);
+      for (const k of ["Text", "Display"]) if (src[k] && src[k].ltrack === undefined) src[k].ltrack = false ? 0 : (allGroups[id].presets[k].ltrack ?? 0);
+      all[id] = { name: allGroups[id].name, tuned: !!ps, icf_box: allGroups[id].icf_box, em_box: allGroups[id].em_box,
+        presets: { Text: src.Text, Display: src.Display } };
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ units: "1/1000 em", exported_at: new Date().toISOString(), groups: all }, null, 2)], { type: "application/json" }));
+    a.download = "HanBlend-all-params.json"; a.click();
+    $("status").textContent = `已导出 ${Object.keys(all).length} 组（● 为调过的组，○ 为初始参数）。`;
+  };
+  $("copy").onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(exportObj(), null, 2)); $("status").textContent = "参数已复制到剪贴板。"; } catch (e) { $("status").textContent = "复制失败，请用导出。"; } };
+  $("reset").onclick = () => { presets = structuredClone(cfg.presets); save(); buildUI(); render(); commit(); };
+  $("import").onchange = async e => {
+    try { const o = JSON.parse(await e.target.files[0].text()); Object.assign(presets, o.presets || {}); save(); buildUI(); render(); commit(); $("status").textContent = "已导入参数。"; }
+    catch (err) { $("status").textContent = "导入失败：" + err.message; }
+  };
+})();
+boot();
+</script>
+</body>
+</html>

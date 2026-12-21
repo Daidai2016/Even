@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="_图层_1" xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1024 1024">
+  <!-- Generator: Adobe Illustrator 30.8.0, SVG Export Plug-In . SVG Version: 2.1.4 Build 80)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: #2b258f;
+      }
+
+      .st1 {
+        fill: url(#_未命名的渐变);
+      }
+
+      .st2 {
+        fill: none;
+        stroke: url(#_未命名的渐变_3);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 48.94px;
+      }
+
+      .st3 {
+        fill: url(#_未命名的渐变_2);
+      }
+    </style>
+    <radialGradient id="_未命名的渐变" data-name="未命名的渐变" cx="869.85" cy="297.35" fx="869.85" fy="297.35" r="1027.03" gradientTransform="translate(0 1021.8898) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset=".04" stop-color="#aa9bff"/>
+      <stop offset=".26" stop-color="#7686ff"/>
+      <stop offset=".47" stop-color="#738eff"/>
+      <stop offset=".82" stop-color="#3124ff"/>
+    </radialGradient>
+    <radialGradient id="_未命名的渐变_2" data-name="未命名的渐变 2" cx="252.07" cy="651.04" fx="252.07" fy="651.04" r="1023.86" gradientTransform="translate(0 1021.8898) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset=".04" stop-color="#aa9bff"/>
+      <stop offset=".26" stop-color="#7686ff"/>
+      <stop offset=".47" stop-color="#738eff"/>
+      <stop offset=".82" stop-color="#3124ff"/>
+    </radialGradient>
+    <linearGradient id="_未命名的渐变_3" data-name="未命名的渐变 3" x1="379.49" y1="234.04" x2="706.92" y2="571.39" gradientTransform="translate(0 225)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".58" stop-color="#f4f7ff"/>
+      <stop offset="1" stop-color="#d5e0ff"/>
+    </linearGradient>
+  </defs>
+  <g>
+    <path id="folderShape" class="st1" d="M107.6,272.5c0-57,46-103,103-103h202c31,0,61,14,80,39l55,70h265c57,0,103,46,103,103v370c0,57-46,103-103,103H210.6c-57,0-103-46-103-103v-479Z"/>
+    <g>
+      <path id="folderFace" class="st0" d="M108.4,407.5c0-55,45-100,100-100h608c55,0,100,45,100,100v344c0,57-46,103-103,103H211.4c-57,0-103-46-103-103v-344Z"/>
+      <path id="folderFace1" class="st3" d="M108.4,407.5c0-55,45-100,100-100h608c55,0,100,45,100,100v344c0,57-46,103-103,103H211.4c-57,0-103-46-103-103v-344Z"/>
+    </g>
+  </g>
+  <path class="st2" d="M382.05,493.61l-105.23,97.88,105.23,97.88M634.06,493.61l105.23,97.88-105.23,97.88M548.46,462.61l-89.73,257.76"/>
+</svg>
