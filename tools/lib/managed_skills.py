@@ -55,9 +55,13 @@ def managed():
         yield name, source, dest
 
 
-def packages(write):
+def packages(mode):
+    write = mode in ("apply", "package")
+    state = Path(subprocess.check_output(["git", "rev-parse", "--absolute-git-dir"], cwd=ROOT).decode().strip()) / "design-packages.json"
+    last = json.loads(state.read_text("utf-8")) if state.exists() else {}
+    current = {}
     paths = set(subprocess.check_output(
-        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=ROOT
+        ["git", "ls-files", "-z", "--cached"], cwd=ROOT
     ).decode().split("\0"))
     plans = []
     for source, package in [
@@ -65,25 +69,35 @@ def packages(write):
         ("AI_Skills/Graphic_Design/references/", "plugins/codex-design-visuals/references/"),
         ("AI_Skills/promote-creative-workflow/", "plugins/codex-design-workflows/skills/promote-creative-workflow/"),
     ]:
-        for rel in sorted({p[len(prefix):] for prefix in (source, package) for p in paths if p.startswith(prefix)}):
+        expected = {p[len(source):] for p in paths if p.startswith(source)}
+        if not expected:
+            raise ValueError("缺少插件来源：" + source)
+        folder = safe_child(ROOT, package)
+        for file in folder.rglob("*"):
+            if file.is_symlink() or (file.is_file() and file.relative_to(folder).as_posix() not in expected):
+                raise ValueError("分发目录含额外文件，请检查：" + file.relative_to(ROOT).as_posix())
+        for rel in sorted(expected):
             src = safe_child(ROOT, source + rel)
             dst = safe_child(ROOT, package + rel)
             if not src.is_file() or source + rel not in paths:
                 raise ValueError("分发副本缺少来源：" + rel)
             data = src.read_bytes()
+            current[package + rel] = digest(data)
             if dst.is_file():
                 old = dst.read_bytes()
                 if digest(old) == digest(data):
                     continue
-                if not write:
+                if mode == "check":
                     raise ValueError("分发内容不同：" + rel)
-                for ref in ("HEAD:", ":"):
-                    original = subprocess.check_output(["git", "show", ref + package + rel], cwd=ROOT)
-                    if digest(original) != digest(old):
-                        raise ValueError("保留已修改的分发文件：" + rel)
+                if last.get(package + rel) != digest(old):
+                    raise ValueError("保留已修改的分发文件：" + rel)
             else:
                 old = None
             plans.append((dst, data, old))
+    if not write and (not plans or mode == "report"):
+        if plans:
+            print("部署时将生成插件文件 %d 个" % len(plans))
+        return
     if plans and not write:
         raise ValueError("缺少分发文件：" + plans[0][0].name)
     for dst, data, old in plans:
@@ -96,10 +110,14 @@ def packages(write):
             temp.replace(dst)
         finally:
             temp.unlink(missing_ok=True)
+    if current != last:
+        pending = state.with_name(uuid.uuid4().hex + ".tmp")
+        pending.write_bytes(json.dumps(current, sort_keys=True).encode())
+        pending.replace(state)
 
 
 def sync(mode):
-    packages(mode in ("apply", "package"))
+    packages(mode)
     if mode == "package":
         return False
     local = storage()

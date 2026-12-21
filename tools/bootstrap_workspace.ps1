@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design 工作区恢复工具 V1.2.5
+# Codex Design 工作区恢复工具 V1.2.6
 # Windows PowerShell 5.1 / UTF-8 with BOM
 #
 # 功能：
@@ -563,9 +563,7 @@ try {
     # 日志目录
     # --------------------------------------
 
-    $LogsPath = Join-Path `
-        $script:ProjectPath `
-        "logs"
+    $LogsPath = & (Join-Path $PSScriptRoot 'cleanup_runtime_logs.ps1') -PathOnly
 
     if (
         -not (
@@ -595,13 +593,13 @@ try {
 
     Write-Host ""
     Write-Host "==============================================" -ForegroundColor Cyan
-    Write-Host " Codex Design 工作区恢复工具 V1.2.5" -ForegroundColor Cyan
+    Write-Host " Codex Design 工作区恢复工具 V1.2.6" -ForegroundColor Cyan
     Write-Host "==============================================" -ForegroundColor Cyan
     Write-Host ""
     Write-Host "项目目录：$script:ProjectPath"
     Write-Host "开始时间：$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
 
-    Add-Report "Codex Design 工作区恢复工具 V1.2.5"
+    Add-Report "Codex Design 工作区恢复工具 V1.2.6"
     Add-Report "=============================================="
     Add-Report "项目目录：$script:ProjectPath"
     Add-Report "开始时间：$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
@@ -695,9 +693,9 @@ try {
         "tools\create_desktop_shortcuts.ps1",
         "tools\bootstrap_workspace.ps1",
         "plugins\codex-design-workflows\.codex-plugin\plugin.json",
-        "plugins\codex-design-workflows\skills\promote-creative-workflow\SKILL.md",
+        "AI_Skills\promote-creative-workflow\SKILL.md",
         "plugins\codex-design-visuals\.codex-plugin\plugin.json",
-        "plugins\codex-design-visuals\skills\floral-texture-poster\SKILL.md",
+        "AI_Skills\Graphic_Design\skills\floral-texture-poster\SKILL.md",
         "prompts\creative_experiment_review.md",
         "workflows\creative_capability_promotion.md",
         "experiments\creative_experiment_record_template.md"
@@ -729,7 +727,7 @@ try {
         "tools\bootstrap_workspace.ps1",
         ".codex\hooks\pre_tool_use_policy.ps1",
         ".codex\hooks\post_tool_use_validate_v1.1.0.ps1",
-        "plugins\codex-design-workflows\skills\promote-creative-workflow\scripts\validate-promotion.ps1"
+        "AI_Skills\promote-creative-workflow\scripts\validate-promotion.ps1"
     )
 
     $SyntaxFailureCount = 0
@@ -1849,6 +1847,7 @@ try {
             -LiteralPath $script:LogFile `
             -Encoding UTF8
 
+    & (Join-Path $PSScriptRoot 'cleanup_runtime_logs.ps1') -Quiet
     Write-Host ""
     Write-Host "==============================================" -ForegroundColor Cyan
     Write-Host " 工作区恢复检查完成" -ForegroundColor Cyan

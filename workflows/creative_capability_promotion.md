@@ -27,7 +27,7 @@
 
 ## 验证分流
 
-- 晋级 Prompt 或 Workflow：调用 `plugins/codex-design-workflows/skills/promote-creative-workflow/scripts/validate-promotion.ps1`，传入 `-ExperimentPath` 与本次所选的 `-PromptPath` 或 `-WorkflowPath`，检查目录和必需章节。
+- 晋级 Prompt 或 Workflow：调用 `AI_Skills/promote-creative-workflow/scripts/validate-promotion.ps1`，传入 `-ExperimentPath` 与本次所选的 `-PromptPath` 或 `-WorkflowPath`，检查目录和必需章节。
 - 晋级 Skill：运行 `skill-creator` 的 `quick_validate.py` 检查受影响 Skill；视觉 Skill 按分类规则追加视觉结构校验，最后按根规则执行仓库验证。不为通过 Prompt/Workflow 校验器而额外创建无关文件。
 - 结构校验不替代第 7 步正向、反向复测；已完成且内容版本、检查项和范围一致的验证证据可复用。
 

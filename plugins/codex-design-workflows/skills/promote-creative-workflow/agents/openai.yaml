@@ -1,6 +1,0 @@
-interface:
-  display_name: "创意实验评审与能力晋级"
-  short_description: "评审 AIGC 实验证据，并晋级为提示词、工作流或可复用 Skill。"
-  default_prompt: "使用 $promote-creative-workflow 评审这个创意实验，说明可复用的部分、证据缺口及建议层级，仅输出评审意见。"
-policy:
-  allow_implicit_invocation: false

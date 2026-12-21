@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design Local Plugin Installer V1.1.2
+# Codex Design Local Plugin Installer V1.1.3
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==========================================
 
@@ -58,6 +58,10 @@ function Get-CodexJson {
 
 
 try {
+    if (!$CheckOnly) {
+        & python.exe -I -B (Join-Path $PSScriptRoot 'lib\managed_skills.py') package
+        if ($LASTEXITCODE) { throw '生成插件失败，已停止安装。' }
+    }
     $CodexVersion = Get-CodexVersionResult
 
     if (-not $CodexVersion.Success) {

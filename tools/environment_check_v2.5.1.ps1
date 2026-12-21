@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design 环境检查工具 V2.5.1
+# Codex Design 环境检查工具 V2.5.2
 # Windows PowerShell 5.1 / UTF-8 with BOM
 #
 # 主要功能：
@@ -196,112 +196,21 @@ function Get-CommandVersionResult {
 
 
 # ==========================================
-# 专门检查 Python
-#
-# Python 在当前项目中属于可选工具。
-# 未安装或只有 Microsoft Store 占位别名时，
-# 只记录警告，不记录失败。
-# ==========================================
-
+# 与验证器和提交钩子使用相同的解释器。
 function Get-PythonVersionResult {
-    $PythonCommands = @(
-        Get-Command `
-            "python.exe" `
-            -All `
-            -ErrorAction SilentlyContinue |
-            Where-Object {
-                $_.CommandType -eq "Application"
-            } |
-            Sort-Object `
-                -Property Source `
-                -Unique
-    )
-
-    $StoreAliasDetected = $false
-
-    foreach ($PythonCommand in $PythonCommands) {
-        $PythonPath = [string]$PythonCommand.Source
-
-        if ([string]::IsNullOrWhiteSpace($PythonPath)) {
-            continue
-        }
-
-        $PythonResult = Invoke-NativeCommandSafe `
-            -FilePath $PythonPath `
-            -Arguments @("--version")
-
-        $PythonText = (
-            (
-                $PythonResult.Output |
-                    ForEach-Object {
-                        [string]$_
-                    }
-            ) -join " "
-        ).Trim()
-
-        if (
-            $PythonResult.ExitCode -eq 0 -and
-            $PythonText -match "^Python\s+\d"
-        ) {
-            return New-CheckResult `
-                -Value $PythonText `
-                -Status "Success"
-        }
-
-        if (
-            $PythonPath -match "\\WindowsApps\\" -or
-            $PythonText -match "Python was not found" -or
-            $PythonText -match "Microsoft Store" -or
-            $PythonText -match "App execution aliases"
-        ) {
-            $StoreAliasDetected = $true
+    $python = Get-Command python.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($python) {
+        $result = Invoke-NativeCommandSafe -FilePath $python.Source -Arguments @('-I','-B','--version')
+        $versionText = ($result.Output -join ' ').Trim()
+        if ($result.ExitCode -eq 0 -and $versionText -match '^Python\s+(\d+\.\d+)' -and
+            [version]$Matches[1] -ge [version]'3.9') {
+            return New-CheckResult -Value $versionText -Status 'Success'
         }
     }
-
-    # 检查 Windows Python Launcher。
-
-    $PythonLauncher = Get-Command `
-        "py.exe" `
-        -ErrorAction SilentlyContinue |
-        Select-Object -First 1
-
-    if ($null -ne $PythonLauncher) {
-        $LauncherResult = Invoke-NativeCommandSafe `
-            -FilePath $PythonLauncher.Source `
-            -Arguments @("--version")
-
-        $LauncherText = (
-            (
-                $LauncherResult.Output |
-                    ForEach-Object {
-                        [string]$_
-                    }
-            ) -join " "
-        ).Trim()
-
-        if (
-            $LauncherResult.ExitCode -eq 0 -and
-            $LauncherText -match "^Python\s+\d"
-        ) {
-            return New-CheckResult `
-                -Value "$LauncherText（通过 py 启动器）" `
-                -Status "Success"
-        }
-    }
-
-    if ($StoreAliasDetected) {
-        return New-CheckResult `
-            -Value "未安装（仅检测到 Microsoft Store 应用执行别名）" `
-            -Status "Warning"
-    }
-
-    return New-CheckResult `
-        -Value "未安装（当前项目暂不依赖 Python）" `
-        -Status "Warning"
+    return New-CheckResult -Value '需要可用的 python.exe 3.9 或更高版本' -Status 'Failure'
 }
 
 
-# ==========================================
 # 从候选路径中查找第一个有效路径
 # ==========================================
 
@@ -470,175 +379,32 @@ function Test-TcpPort {
 
 
 # ==========================================
-# 清理本地运行日志
-#
-# 每种日志分别保留最近 Keep 份。
-#
-# 当前管理：
-# - environment_check_*.txt
-# - bootstrap_workspace_*.txt
-#
-# 安全限制：
-# - 只操作项目 logs 目录
-# - 只删除符合指定命名规则的文件
-# - 不删除目录
-# - 不操作其他项目文件
-# ==========================================
-
-function Invoke-RuntimeLogCleanup {
-    param(
-        [Parameter(Mandatory = $true)]
-        [string]$LogsPath,
-
-        [ValidateRange(1, 1000)]
-        [int]$Keep = 30
-    )
-
-    $Details = New-Object `
-        "System.Collections.Generic.List[string]"
-
-    $Warnings = New-Object `
-        "System.Collections.Generic.List[string]"
-
-    $TotalFound = 0
-    $TotalRemoved = 0
-    $TotalRemaining = 0
-
-    if (
-        -not (
-            Test-Path `
-                -LiteralPath $LogsPath `
-                -PathType Container
-        )
-    ) {
-        return [PSCustomObject]@{
-            TotalFound     = 0
-            TotalRemoved   = 0
-            TotalRemaining = 0
-            Details        = @(
-                "日志目录不存在，无需清理。"
-            )
-            Warnings       = @()
-        }
-    }
-
-    $CleanupRules = @(
-        [PSCustomObject]@{
-            Name   = "环境检查日志"
-            Filter = "environment_check_*.txt"
-        },
-        [PSCustomObject]@{
-            Name   = "工作区恢复日志"
-            Filter = "bootstrap_workspace_*.txt"
-        }
-    )
-
-    $LogsRoot = [System.IO.Path]::GetFullPath(
-        $LogsPath
-    )
-
-    $LogsRoot = $LogsRoot.TrimEnd(
-        [char[]]@(
-            "\",
-            "/"
-        )
-    ) + [System.IO.Path]::DirectorySeparatorChar
-
-    foreach ($Rule in $CleanupRules) {
-        try {
-            $Files = @(
-                Get-ChildItem `
-                    -LiteralPath $LogsPath `
-                    -Filter $Rule.Filter `
-                    -File `
-                    -ErrorAction SilentlyContinue |
-                    Sort-Object `
-                        -Property LastWriteTimeUtc, Name `
-                        -Descending
-            )
-
-            $FilesToRemove = @(
-                $Files |
-                    Select-Object `
-                        -Skip $Keep
-            )
-
-            $RemovedForRule = 0
-
-            foreach ($File in $FilesToRemove) {
-                try {
-                    $FullFilePath =
-                        [System.IO.Path]::GetFullPath(
-                            $File.FullName
-                        )
-
-                    if (
-                        -not $FullFilePath.StartsWith(
-                            $LogsRoot,
-                            [System.StringComparison]::OrdinalIgnoreCase
-                        )
-                    ) {
-                        [void]$Warnings.Add(
-                            "拒绝删除 logs 目录之外的文件：$FullFilePath"
-                        )
-
-                        continue
-                    }
-
-                    if ($File.Name -notlike $Rule.Filter) {
-                        [void]$Warnings.Add(
-                            "拒绝删除不符合日志规则的文件：$($File.Name)"
-                        )
-
-                        continue
-                    }
-
-                    Remove-Item `
-                        -LiteralPath $FullFilePath `
-                        -Force `
-                        -ErrorAction Stop
-
-                    $RemovedForRule++
-                    $TotalRemoved++
-                }
-                catch {
-                    [void]$Warnings.Add(
-                        "$($Rule.Name)清理失败：$($File.Name)"
-                    )
-                }
-            }
-
-            $RemainingForRule =
-                $Files.Count -
-                $RemovedForRule
-
-            $TotalFound += $Files.Count
-            $TotalRemaining += $RemainingForRule
-
-            [void]$Details.Add(
-                "$($Rule.Name)：找到 $($Files.Count) 份，删除 $RemovedForRule 份，保留 $RemainingForRule 份。"
-            )
-        }
-        catch {
-            [void]$Warnings.Add(
-                "$($Rule.Name)统计或清理失败。"
-            )
-        }
-    }
-
-    return [PSCustomObject]@{
-        TotalFound     = $TotalFound
-        TotalRemoved   = $TotalRemoved
-        TotalRemaining = $TotalRemaining
-        Details        = @($Details)
-        Warnings       = @($Warnings)
-    }
-}
-
-
-# ==========================================
 # 添加普通报告行
 # ==========================================
+
+# 不让单项 CLI 查询阻塞整份报告，输出只在内存中解析。
+function Read-CodexList {
+    param([ValidateSet('mcp','plugin')][string]$Kind)
+    $job = Start-Job -ArgumentList $CodexVersion.Path,$Kind,$ProjectPath -ScriptBlock {
+        param($cli,$section,$folder)
+        Set-Location -LiteralPath $folder -ErrorAction Stop
+        [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
+        $result = @(& $cli $section list --json 2>$null)
+        if ($LASTEXITCODE) { throw 'CLI failure' }
+        $result -join [Environment]::NewLine
+    }
+    try {
+        if (!(Wait-Job -Job $job -Timeout 15)) {
+            Add-Report "  $Kind 查询超过 15 秒，已停止此项。"
+            throw 'CLI timeout'
+        }
+        $text = Receive-Job -Job $job -ErrorAction Stop
+        if (!$text) { throw 'Empty CLI output' }
+        return $text.Trim()
+    } finally {
+        Remove-Job -Job $job -Force -ErrorAction SilentlyContinue
+    }
+}
 
 function Add-Report {
     param(
@@ -708,9 +474,7 @@ try {
     # 日志目录
     # --------------------------------------
 
-    $LogsPath = Join-Path `
-        $ProjectPath `
-        "logs"
+    $LogsPath = & (Join-Path $PSScriptRoot 'cleanup_runtime_logs.ps1') -PathOnly
 
     if (
         -not (
@@ -749,7 +513,7 @@ try {
     # 报告标题
     # --------------------------------------
 
-    Add-Report "Codex Design 环境检查 V2.5.1"
+    Add-Report "Codex Design 环境检查 V2.5.2"
     Add-Report "========================================"
     Add-Report "检查时间：$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
     Add-Report "项目目录：$ProjectPath"
@@ -950,29 +714,9 @@ try {
     $PluginQuerySucceeded = $false
     if ($CodexVersion.Success) {
         try {
-            $PreviousErrorActionPreference = $ErrorActionPreference
-
-            try {
-                # Windows PowerShell 5.1 会把 Codex CLI 的普通 stderr
-                # 警告包装成 ErrorRecord，状态仍以真实退出码为准。
-                $ErrorActionPreference = "Continue"
-                $PluginListOutput = @(
-                    & $CodexVersion.Path plugin list --json 2>$null
-                )
-                $PluginListExitCode = $LASTEXITCODE
-            }
-            finally {
-                $ErrorActionPreference = $PreviousErrorActionPreference
-            }
-
-            if ($PluginListExitCode -eq 0) {
-                $PluginListData = ($PluginListOutput -join `
-                    [Environment]::NewLine) |
-                    ConvertFrom-Json
-
-                $InstalledPlugins = @($PluginListData.installed)
-                $PluginQuerySucceeded = $true
-            }
+            $PluginListData = (Read-CodexList -Kind plugin) | ConvertFrom-Json
+            $InstalledPlugins = @($PluginListData.installed)
+            $PluginQuerySucceeded = $true
         }
         catch {
             $PluginQuerySucceeded = $false
@@ -1262,15 +1006,13 @@ try {
     $listed = $false
     try {
         if (!$CodexVersion.Path) { throw 'Missing CLI' }
-        $rawList = & $CodexVersion.Path mcp list --json 2>$null
-        if ($LASTEXITCODE -ne 0) { throw 'CLI failure' }
-        $json = ($rawList -join [Environment]::NewLine).Trim()
+        $json = Read-CodexList -Kind mcp
         if (!$json.StartsWith('[')) { throw 'Invalid list' }
         $servers = @((ConvertFrom-Json -InputObject $json -ErrorAction Stop) | Where-Object { $_ })
         $listed = $true
     } catch {
         Add-Status -Name 'MCP 列表' -Value '无法读取，请检查 Codex CLI 和工作区配置' -Status Failure
-    } finally { $rawList = $null; $json = $null }
+    } finally { $json = $null }
 
     foreach ($server in $servers) {
         try { Add-McpStatus $server }
@@ -1558,11 +1300,7 @@ try {
         -Force |
         Out-Null
 
-    $LogCleanupResult =
-        Invoke-RuntimeLogCleanup `
-            -LogsPath $LogsPath `
-            -Keep 30
-
+    $LogCleanupResult = & (Join-Path $PSScriptRoot 'cleanup_runtime_logs.ps1') -PassThru
     Add-Report "日志管理"
     Add-Report "----------------------------------------"
 
@@ -1602,7 +1340,7 @@ try {
     Add-Report ""
 
     Add-Report "说明："
-    Add-Report "1. Python 是当前项目的可选工具，未安装仅记录为警告。"
+    Add-Report "1. 仓库验证、发布保护和插件生成需要 Python 3.9 或更高版本。"
     Add-Report "2. Git 存在本地修改或未固定仓库换行配置时仅记录为警告，不会自动修改或丢弃。"
     Add-Report "3. GitHub 网络、DNS 或代理异常只记录为警告，不会中断环境检查。"
     Add-Report "4. MCP 检查不启动服务。启动程序存在或端口可连接不代表协议调用成功。"

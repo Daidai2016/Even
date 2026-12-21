@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design GitHub 安全发布 V2.1.3
+# Codex Design GitHub 安全发布 V2.1.4
 # Windows PowerShell 5.1 / UTF-8 with BOM
 #
 # 功能：
@@ -679,7 +679,7 @@ try {
         -ForegroundColor Cyan
 
     Write-Host `
-        " Codex Design GitHub 安全发布 V2.1.3" `
+        " Codex Design GitHub 安全发布 V2.1.4" `
         -ForegroundColor Cyan
 
     Write-Host `
@@ -1152,8 +1152,7 @@ try {
         # 暂存后再次检查格式
         # ==================================
 
-        & python.exe -I -B (Join-Path $PSScriptRoot 'lib\repository_guard.py') index
-        if ($LASTEXITCODE -ne 0) { Stop-Publish -Message '暂存区包含受保护文件，已停止。' }
+        # 仓库验证已包含暂存区检查，提交钩子独立复核。
         & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'validate_repository.ps1') -ChangedOnly -NoPause
         if ($LASTEXITCODE -ne 0) { Stop-Publish -Message '仓库验证失败，已停止。' }
         $StagedCheckResult = Invoke-Git `

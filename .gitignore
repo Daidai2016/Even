@@ -60,3 +60,8 @@ Codex_Design_Local/
 *.zip
 *.7z
 *.rar
+
+# 部署时生成的插件副本
+/plugins/codex-design-workflows/skills/
+/plugins/codex-design-visuals/skills/
+/plugins/codex-design-visuals/references/

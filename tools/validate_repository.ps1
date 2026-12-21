@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design Repository Validator V1.4.0
+# Codex Design Repository Validator V1.5.0
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==========================================
 
@@ -38,14 +38,13 @@ function Get-RelativeProjectPath {
 
 function Get-CandidateFiles {
     if (-not $ChangedOnly) {
-        return @(
-            Get-ChildItem -LiteralPath $ProjectPath -Recurse -File -Force |
-                Where-Object {
-                    $_.FullName -notmatch "[\\/]\.git[\\/]" -and
-                    $_.FullName -notmatch "[\\/]logs[\\/]" -and
-                    $_.FullName -notmatch "[\\/]work[\\/]"
-                }
-        )
+        $paths = @(& git -C $ProjectPath -c core.quotepath=false ls-files --cached --others --exclude-standard)
+        if ($LASTEXITCODE) { throw '无法读取 Git 文件清单。' }
+        foreach ($rel in $paths) {
+            $path = Join-Path $ProjectPath $rel
+            if (Test-Path -LiteralPath $path -PathType Leaf) { Get-Item -LiteralPath $path -Force }
+        }
+        return
     }
 
     $RelativePaths = New-Object "System.Collections.Generic.HashSet[string]" `
@@ -242,7 +241,10 @@ function Test-PluginManifest {
                 )
             ) -PathType Container)
         ) {
-            Add-ValidationError "插件 skills 路径不存在：$FolderName"
+            if ($FolderName -notin @('codex-design-workflows','codex-design-visuals') -or
+                $Manifest.skills.TrimEnd('/') -notin @('./skills','skills')) {
+                Add-ValidationError "插件 skills 路径不存在：$FolderName"
+            }
         }
 
         if (
@@ -367,67 +369,6 @@ function Test-SkillFolder {
 }
 
 
-function Test-VisualPluginSources {
-    # 安装包是源文件的分发副本；即使 ChangedOnly 也检查完整引用闭包。
-    $SourceRoot = Join-Path $ProjectPath "AI_Skills\Graphic_Design"
-    $PackageRoot = Join-Path $ProjectPath "plugins\codex-design-visuals"
-    $SourcePrefix = $SourceRoot.TrimEnd("\") + "\"
-    $Pending = New-Object "System.Collections.Generic.Queue[string]"
-    $Seen = New-Object "System.Collections.Generic.HashSet[string]" `
-        ([System.StringComparer]::OrdinalIgnoreCase)
-
-    foreach ($Folder in @("skills", "references")) {
-        foreach ($File in @(Get-ChildItem -LiteralPath (Join-Path $SourceRoot $Folder) -Recurse -File)) {
-            $Pending.Enqueue($File.FullName.Substring($SourcePrefix.Length))
-        }
-    }
-    # 也核对包中现存文件，避免遗留副本脱离维护来源。
-    foreach ($Folder in @("skills", "references")) {
-        foreach ($File in @(Get-ChildItem -LiteralPath (
-            Join-Path $PackageRoot $Folder
-        ) -Recurse -File)) {
-            $Pending.Enqueue($File.FullName.Substring($PackageRoot.Length + 1))
-        }
-    }
-
-    while ($Pending.Count -gt 0) {
-        $RelativePath = $Pending.Dequeue()
-        if (-not $Seen.Add($RelativePath)) { continue }
-        $script:Checks++
-        $Source = Join-Path $SourceRoot $RelativePath
-        $Copy = Join-Path $PackageRoot $RelativePath
-        if (-not (Test-Path -LiteralPath $Source -PathType Leaf)) {
-            Add-ValidationError "视觉插件缺少维护源：$RelativePath"
-            continue
-        }
-        if (-not (Test-Path -LiteralPath $Copy -PathType Leaf)) {
-            Add-ValidationError "视觉插件缺少分发文件：$RelativePath"
-        }
-        elseif ((Get-FileHash -LiteralPath $Source -Algorithm SHA256).Hash -ne
-                (Get-FileHash -LiteralPath $Copy -Algorithm SHA256).Hash) {
-            Add-ValidationError "视觉插件与源文件不一致：$RelativePath"
-        }
-        if ([IO.Path]::GetExtension($Source) -ne ".md") { continue }
-        $Text = Get-Content -LiteralPath $Source -Raw -Encoding UTF8
-        foreach ($Link in [regex]::Matches($Text, '\[[^\]]*\]\(([^)]+)\)')) {
-            $Target = $Link.Groups[1].Value.Trim().Trim('<', '>').Split('#')[0]
-            if (-not $Target -or $Target -match '^[a-zA-Z][a-zA-Z0-9+.-]*:') {
-                continue
-            }
-            $Resolved = [IO.Path]::GetFullPath((Join-Path (
-                Split-Path $Source -Parent
-            ) $Target))
-            if (-not $Resolved.StartsWith($SourcePrefix,
-                    [StringComparison]::OrdinalIgnoreCase)) {
-                Add-ValidationError "视觉插件引用超出可分发源目录：$RelativePath -> $Target"
-                continue
-            }
-            $Pending.Enqueue($Resolved.Substring($SourcePrefix.Length))
-        }
-    }
-}
-
-
 function Test-ToolParameters {
     $definitions = @{}
     $calls = @()
@@ -496,7 +437,6 @@ try {
         }
     }
 
-    Test-VisualPluginSources
     Test-ToolParameters
     foreach ($item in @(@('repository_guard.py','audit'), @('managed_skills.py','report'))) {
         $Checks++

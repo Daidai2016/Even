@@ -1,7 +1,8 @@
 """Offline checks for the worktree, Git index and outgoing commits. Python 3.9+."""
 import ast
 import collections
-import json
+import hashlib
+import stat
 import os
 import re
 import subprocess
@@ -13,11 +14,12 @@ ROOT = Path(__file__).resolve().parents[2]
 LIMIT = 10 * 1024 * 1024
 BLOCK = re.compile(
     r"(^|/)(codex_design_local|__pycache__|node_modules|\.pytest_cache|\.cache|"
-    r"字体|模型|备份|归档|缓存|临时文件|技能|素材|实验|\.venv)(/|$)|"
+    r"日志|字体|模型|备份|归档|缓存|临时文件|技能|素材|实验|\.venv)(/|$)|"
     r"^(work|backups|archives|models|fonts|cache|temp|tools/stable|assets/icons/png|"
     r"AI_Skills/(codex-adaptation-30|codex-skills-14|video-depth-pose/assets/models)|experiments/[^/]+/outputs)/|"
     r"(^|/)(\.env(\..*)?|auth\.json|desktop\.ini|thumbs\.db|\.DS_Store)$|"
     r"\.(ttf|otf|ttc|pt|pth|onnx|safetensors|ckpt|gguf|py[co]|tmp|bak|lnk|log|bundle|zip|7z|rar)$|"
+    r"^plugins/codex-design-(visuals|workflows)/(skills|references)/|"
     r"^logs/(?!README\.md$)", re.I
 )
 
@@ -34,13 +36,96 @@ def check_path(path, size, mode):
         raise ValueError("禁止发布链接、子模块或超过 10 MiB 的文件：" + path)
 
 
-def tree(revision):
+def local_root():
+    env = os.getenv("CODEX_DESIGN_LOCAL")
+    if not env and os.name == "nt":
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as key:
+                env = winreg.QueryValueEx(key, "CODEX_DESIGN_LOCAL")[0]
+        except OSError:
+            pass
+    if env:
+        local = Path(env).resolve()
+        if not Path(env).is_absolute() or local.is_relative_to(ROOT) or ROOT.is_relative_to(local):
+            raise ValueError("本地资源目录必须独立于仓库")
+        return local
+    return ROOT.parent / "Codex_Design_Local"
+
+
+def check_content(blobs, base):
+    # Check only new objects. Existing tracked originals may also have local backups.
+    if base:
+        known = {row.split(b"\t", 1)[0].split()[2] for row in git("ls-tree", "-rz", base).split(b"\0") if row}
+        blobs = {oid: path for oid, path in blobs.items() if oid not in known}
+    if not blobs:
+        return
+    wanted = collections.defaultdict(dict)
+    batch = []
+    for oid, path in blobs.items():
+        batch.append((oid, path))
+        if len(batch) == 16:
+            collect_fingerprints(batch, wanted)
+            batch.clear()
+    if batch:
+        collect_fingerprints(batch, wanted)
+    compare_local(wanted)
+
+
+def collect_fingerprints(batch, wanted):
+    stream = git("cat-file", "--batch", data=b"".join(oid + b"\n" for oid, _ in batch))
+    pos = 0
+    for oid, path in batch:
+        end = stream.index(b"\n", pos)
+        size = int(stream[pos:end].split()[-1])
+        data = stream[end + 1:end + 1 + size]
+        pos = end + 2 + size
+        if not data:
+            continue
+        pointer = re.fullmatch(rb"version https://git-lfs.github.com/spec/v1\noid sha256:([0-9a-f]{64})\nsize (\d+)\n?", data)
+        if pointer:
+            wanted[int(pointer[2])][pointer[1].decode()] = path
+        wanted[size][hashlib.sha256(data).hexdigest()] = path
+
+
+def compare_local(wanted):
+    def fail(error):
+        raise error
+
+    for root in {local_root(), Path("D:/Codex_Design_Local")}:
+        if not root.is_dir():
+            continue
+        for directory, dirs, files in os.walk(root, onerror=fail):
+            parent = Path(directory)
+            dirs[:] = [d for d in dirs if not is_link(parent / d)]
+            for name in files:
+                file = parent / name
+                if is_link(file):
+                    continue
+                size = file.stat().st_size
+                if size not in wanted:
+                    continue
+                digest = hashlib.sha256()
+                with file.open("rb") as inp:
+                    for block in iter(lambda: inp.read(1024 * 1024), b""):
+                        digest.update(block)
+                match = wanted[size].get(digest.hexdigest())
+                if match:
+                    raise ValueError("内容与本机专用资源相同，禁止发布：" + match)
+
+
+def is_link(path):
+    return path.is_symlink() or getattr(path.lstat(), "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+
+
+def tree(revision, blobs):
     for item in git("ls-tree", "-rlz", revision).split(b"\0"):
         if not item:
             continue
         meta, name = item.split(b"\t", 1)
         mode, kind, oid, size = meta.split()
         check_path(name.decode(), int(size) if size.isdigit() else 0, mode.decode())
+        blobs[oid] = name.decode()
 
 
 def index():
@@ -50,11 +135,18 @@ def index():
     sizes = git("cat-file", "--batch-check=%(objectsize)", data=ids).splitlines()
     if not items or len(sizes) != len(items):
         raise ValueError("无法核对暂存内容")
+    blobs = {}
     for (meta, name), size in zip(items, sizes):
-        mode, _, stage = meta.split()
+        mode, oid, stage = meta.split()
         if stage != b"0":
             raise ValueError("存在未解决的冲突")
         check_path(name.decode(), int(size), mode.decode())
+        blobs[oid] = name.decode()
+    try:
+        base = git("rev-parse", "--verify", "HEAD").decode().strip()
+    except subprocess.CalledProcessError:
+        base = None
+    check_content(blobs, base)
 
 
 def outgoing(old, new):
@@ -71,10 +163,12 @@ def outgoing(old, new):
             pass
         else:
             refs.append("^" + old)
-    tree(new)
+    blobs = {}
+    tree(new, blobs)
     for commit in git("rev-list", *refs).decode().splitlines():
         if commit != new:
-            tree(commit)
+            tree(commit, blobs)
+    check_content(blobs, old if len(refs) == 2 else None)
 
 
 def install_hooks():
@@ -135,6 +229,11 @@ def audit():
                     if target.startswith(("/", "\\")):
                         raise ValueError("文档应使用相对路径")
                     dest = (f.parent / target).resolve()
+                    for folder in ("Graphic_Design/skills", "Graphic_Design/references", "promote-creative-workflow"):
+                        if f.is_relative_to(ROOT / "AI_Skills" / folder):
+                            roots = [folder] if folder == "promote-creative-workflow" else ["Graphic_Design/skills", "Graphic_Design/references"]
+                            if not any(dest.is_relative_to(ROOT / "AI_Skills" / r) for r in roots):
+                                errors.append(rel + " 引用超出插件目录：" + target)
                     if not dest.is_relative_to(ROOT) or not dest.exists():
                         errors.append(rel + " 引用失效：" + target)
             if f.stat().st_size > 4096 and not rel.startswith("plugins/"):
@@ -154,25 +253,15 @@ def audit():
                 errors.append(file + " 缺少入口：" + rel)
     if errors:
         raise ValueError("\n".join(errors))
-    env = os.getenv("CODEX_DESIGN_LOCAL")
-    if not env and os.name == "nt":
-        import winreg
-        try:
-            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as key:
-                env = winreg.QueryValueEx(key, "CODEX_DESIGN_LOCAL")[0]
-        except OSError:
-            pass
-    if env:
-        local = Path(env).resolve()
-        if not Path(env).is_absolute() or local.is_relative_to(ROOT) or ROOT.is_relative_to(local):
-            raise ValueError("本地资源目录必须独立于仓库")
+    local = local_root()
+    if local.is_dir():
         for rel in ("字体", "技能", "备份", "归档", "素材", "实验", "缓存", "临时文件",
                     "模型/video-depth-pose/yolo11n-pose.pt",
                     "模型/video-depth-pose/depth-anything-v2-small/model.safetensors"):
             if not (local / rel).exists():
                 print("本机可选资源缺失：" + rel)
     else:
-        print("本机未设置 CODEX_DESIGN_LOCAL，未验证外置资源。")
+        print("本机未找到外置资源目录。")
 
 
 if __name__ == "__main__":
