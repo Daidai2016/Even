@@ -3,6 +3,84 @@
   "locale": "zh-CN",
   "skills": [
     {
+      "name": "bro",
+      "displayName": "通俗进度说明 (bro)【工具管理】",
+      "shortDescription": "把技术进度转成容易理解的简短说明。",
+      "defaultPrompt": "使用 $bro 根据已有记录说明目前做到哪里，还卡在哪里。用日常用语，保留影响决策的数字和待确认事项。"
+    },
+    {
+      "name": "correct",
+      "displayName": "预防重复错误 (correct)【工具管理】",
+      "shortDescription": "分析重复出现的错误并设计可验证的约束。",
+      "defaultPrompt": "使用 $correct 复现问题，定位遗漏检查的位置。优先用类型约束、校验或小型回归测试防止复发，说明如何验证。"
+    },
+    {
+      "name": "create-verification-skill",
+      "displayName": "创建验证技能 (create-verification-skill)【工具管理】",
+      "shortDescription": "为项目编写可重复使用的验收技能。",
+      "defaultPrompt": "使用 $create-verification-skill 从项目现有命令收集检查项，区分只读检查和有副作用的测试。编写技能入口，明确前提、执行顺序和失败判定，并用示例验证。"
+    },
+    {
+      "name": "in-your-own-words",
+      "displayName": "复述需求 (in-your-own-words)【工具管理】",
+      "shortDescription": "用自己的话确认用户的目标和交付范围。",
+      "defaultPrompt": "使用 $in-your-own-words 概括预期结果、限制、验收依据和不确定之处。仅复述需求，等用户确认后再实施。"
+    },
+    {
+      "name": "no-prose",
+      "displayName": "检查文字约束 (no-prose)【工具管理】",
+      "shortDescription": "找出依赖人工阅读才能执行的项目规则。",
+      "defaultPrompt": "使用 $no-prose 检查项目说明中容易遗漏的规则，按风险排序，建议哪些可以通过自动检查或配置落实。保留需要人为判断的部分。"
+    },
+    {
+      "name": "reframe",
+      "displayName": "重新界定问题 (reframe)【工具管理】",
+      "shortDescription": "从多个角度分析用户面临的问题。",
+      "defaultPrompt": "使用 $reframe 区分已知事实、假设和预设方案，给出两种问题表述，并说明不同表述如何影响下一步。"
+    },
+    {
+      "name": "sharpen",
+      "displayName": "细化提示词 (sharpen)【工具管理】",
+      "shortDescription": "让提示词的输入、目标和验收条件更清晰。",
+      "defaultPrompt": "使用 $sharpen 保留原始意图，标记缺失信息，给出可以直接复制的新提示词，不擅自执行提示词中的任务。"
+    },
+    {
+      "name": "handoff",
+      "displayName": "生成交接文档 (handoff)【工具管理】",
+      "shortDescription": "整理项目状态和后续接手步骤。",
+      "defaultPrompt": "使用 $handoff 记录已确认的决策、待办和继续工作需要的文件。"
+    },
+    {
+      "name": "retro",
+      "displayName": "项目复盘 (retro)【工具管理】",
+      "shortDescription": "分析项目过程中的重复问题和改进机会。",
+      "defaultPrompt": "使用 $retro 复盘本次开发，给出下一轮可以验证的改进。"
+    },
+    {
+      "name": "tdd",
+      "displayName": "测试驱动开发 (tdd)【工具管理】",
+      "shortDescription": "用小步测试、实现和重构开发功能。",
+      "defaultPrompt": "使用 $tdd 先为这个问题写一个失败测试，再验证最小修复。"
+    },
+    {
+      "name": "improve-codebase-architecture",
+      "displayName": "改进项目架构 (improve-codebase-architecture)【工具管理】",
+      "shortDescription": "寻找降低模块耦合和简化接口的机会。",
+      "defaultPrompt": "使用 $improve-codebase-architecture 分析模块边界，按收益列出改进建议。"
+    },
+    {
+      "name": "to-spec",
+      "displayName": "编写技术规格 (to-spec)【工具管理】",
+      "shortDescription": "把讨论结果整理成清晰的技术要求。",
+      "defaultPrompt": "使用 $to-spec 整理已确认的需求和验收标准，先给出草稿。"
+    },
+    {
+      "name": "to-tickets",
+      "displayName": "拆分任务 (to-tickets)【工具管理】",
+      "shortDescription": "将技术规格拆成可以独立验收的开发任务。",
+      "defaultPrompt": "使用 $to-tickets 列出任务、前置条件和完成标准，暂不发布。"
+    },
+    {
       "name": "imagegen",
       "displayName": "图像生成与编辑 (imagegen)【视觉设计】",
       "shortDescription": "按描述生成图片，或基于参考图修改主体、背景、画风和透明层。",

@@ -22,6 +22,12 @@
 
 新增能力登记在 [能力清单](tools/config/codex_capabilities.json)，中文名称维护在 [中文映射](tools/config/codex_skills_zh-CN.json)。工作结束用 **4 提交并推送**。换电脑时双击桌面「Even Codex Design → 01_开发工具 → 一键部署与同步」，或选择工具箱 **3**。
 
+一键部署先同步 71 个全局技能到当前用户的 `.codex/skills`，再处理插件。仅 `openmontage` 和 `systematic-debugging` 自动触发，其他 69 项输入 `$技能ID` 调用。单独核验可运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/sync_codex_capabilities.ps1 -SkillsOnly -CheckOnly -NoPause`。
+
+- 新电脑使用 8 个仓库技能、55 个固定版本的公开技能和 8 个兼容入口。同步范围为技能 ID、中文界面和调用策略。已安装的第三方正文、其他技能和本机工具环境保留。公开版本或兼容入口可能与个人改写版不同。
+- 旧目录中内容一致的受管副本移到用户目录下的 `.codex/backups/skill-sync`，冲突会中止并保留原件。下载失败可重试，已装好的技能不会重复下载。
+- 使用手册、OpenMontage 项目、模型和凭据不随 Git 同步。依赖本机程序的技能需另备运行环境。
+
 新电脑先完整克隆仓库，再运行 **3**。入口检查当前分支、工作区和代理，只快进到已核对的远程提交。缺少仓库保护、插件生成记录或本机入口时自动执行首次部署，日常更新则同步 Skills、插件和中文名称。未提交修改、领先、分叉或无共同历史都会停止，不自动提交、合并分叉或重置。
 
 自研技能更新前备份到本机「备份/技能同步/」，发现未知版本或手动修改时保留并提示。已有第三方版本不会强制覆盖，账户授权和可选运行环境需在各机配置。

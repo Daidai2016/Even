@@ -1,5 +1,5 @@
 ﻿# ==============================================
-# Codex Skills and Plugins Chinese UI Localizer V1.1.4
+# Codex Skills and Plugins Chinese UI Localizer V1.1.5
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==============================================
 
@@ -7,7 +7,8 @@ param(
     [switch]$CheckOnly,
     [string]$RestoreFrom,
     [switch]$NoPause,
-    [string[]]$SkillId
+    [string[]]$SkillId,
+    [switch]$GlobalSkillsOnly
 )
 
 $ErrorActionPreference = "Stop"
@@ -531,6 +532,16 @@ try {
         -Raw `
         -Encoding UTF8 |
         ConvertFrom-Json
+    if ($GlobalSkillsOnly) {
+        $managed = Get-Content (Join-Path $PSScriptRoot 'config\codex_capabilities.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+        $SkillId = @(
+            foreach ($entry in $managed.skills) {
+                if ($entry.type -eq 'snapshot') { continue }
+                if ($entry.id) { $entry.id } else { $entry.name }
+                if ($entry.nested) { $entry.nested.PSObject.Properties.Value }
+            }
+        )
+    }
     if ($SkillId) {
         $Catalog.skills = @($Catalog.skills | Where-Object { $_.name -in $SkillId })
         $Catalog.plugins = @()
@@ -558,6 +569,7 @@ try {
     $FoundSkillKeys = @{}
 
     foreach ($Target in @(Get-CurrentSkillTargets)) {
+        if ($GlobalSkillsOnly -and $Target.Scope -ne 'user') { continue }
         $ExactKey = [string]::Concat(
             [string]$Target.Owner,
             "::",
@@ -581,6 +593,13 @@ try {
         $MatchedSkillTargets += [pscustomobject]@{
             Target = $Target
             Translation = $SkillTranslations[$MatchedKey]
+        }
+    }
+
+    if ($GlobalSkillsOnly) {
+        $missingIds = @($SkillId | Where-Object { $_ -notin $MatchedSkillTargets.Target.SkillName })
+        if ($missingIds.Count -or $MatchedSkillTargets.Count -ne $SkillId.Count) {
+            throw "全局技能入口重复或缺少中文映射：$($missingIds -join ', ')"
         }
     }
 

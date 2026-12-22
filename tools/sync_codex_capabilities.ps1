@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Skills and Plugins Reconciler V1.2.1
+# Codex Skills and Plugins Reconciler V1.3.0
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -17,7 +17,6 @@ $ManifestPath = Join-Path $ProjectPath "tools\config\codex_capabilities.json"
 $ProxyGuardPath = Join-Path $ProjectPath "tools\lib\github_proxy_guard.ps1"
 $PluginInstallerPath = Join-Path $ProjectPath "tools\install_codex_design_plugin.ps1"
 $LocalizationPath = Join-Path $ProjectPath "tools\localize_codex_skills.ps1"
-$script:TemporaryRoot = $null
 
 
 function Get-WindowsPowerShell {
@@ -66,17 +65,6 @@ function Invoke-ChildScript {
 }
 
 
-function Invoke-Git {
-    param([string[]]$Arguments)
-
-    & $script:GitExe @Arguments
-
-    if ($LASTEXITCODE -ne 0) {
-        throw "Git 命令执行失败。"
-    }
-}
-
-
 function Invoke-Codex {
     param([string[]]$Arguments)
 
@@ -103,242 +91,23 @@ function Invoke-Codex {
 }
 
 
-function Get-SkillBasePath {
-    param([string]$Scope)
-
-    $UserProfile = [Environment]::GetFolderPath("UserProfile")
-
-    switch ($Scope) {
-        "codex" {
-            return (Join-Path $UserProfile ".codex\skills")
-        }
-        "agents" {
-            return (Join-Path $UserProfile ".agents\skills")
-        }
-        default {
-            throw "不支持的 Skill scope：$Scope"
-        }
-    }
-}
-
-
-function Test-SkillInstalled {
-    param([object]$Skill)
-
-    $BasePath = Get-SkillBasePath -Scope ([string]$Skill.scope)
-    $SkillPath = Join-Path $BasePath ([string]$Skill.name)
-    $SkillManifest = Join-Path $SkillPath "SKILL.md"
-
-    return (Test-Path -LiteralPath $SkillManifest -PathType Leaf)
-}
-
-
-function Test-SafeSkillSource {
-    param([string]$SourcePath)
-
-    if (-not (Test-Path -LiteralPath $SourcePath -PathType Container)) {
-        throw "Skill 来源目录不存在：$SourcePath"
-    }
-
-    if (-not (Test-Path -LiteralPath (Join-Path $SourcePath "SKILL.md") -PathType Leaf)) {
-        throw "Skill 来源缺少 SKILL.md：$SourcePath"
-    }
-
-    $UnsafeItems = @(
-        Get-ChildItem -LiteralPath $SourcePath -Force -Recurse |
-            Where-Object {
-                ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0
-            }
-    )
-
-    if ($UnsafeItems.Count -gt 0) {
-        throw "Skill 来源包含链接或重解析点：$SourcePath"
-    }
-}
-
-
-function Resolve-GitHubSkillSource {
-    param(
-        [string]$ClonePath,
-        [object]$Skill
-    )
-
-    $ConfiguredPath = [string]$Skill.sourcePath
-
-    if (-not [string]::IsNullOrWhiteSpace($ConfiguredPath)) {
-        $Candidate = Join-Path $ClonePath ($ConfiguredPath -replace "/", "\")
-
-        if (Test-Path -LiteralPath (Join-Path $Candidate "SKILL.md") -PathType Leaf) {
-            return $Candidate
-        }
-
-        throw "上游路径缺少 SKILL.md：$($Skill.repository)/$ConfiguredPath"
-    }
-
-    $ExpectedName = [regex]::Escape([string]$Skill.name)
-    $Matches = New-Object "System.Collections.Generic.List[string]"
-    $SkillFiles = Get-ChildItem `
-        -LiteralPath $ClonePath `
-        -Filter "SKILL.md" `
-        -File `
-        -Recurse
-
-    foreach ($SkillFile in $SkillFiles) {
-        if ($SkillFile.FullName -like "*\.git\*") {
-            continue
-        }
-
-        $Header = Get-Content `
-            -LiteralPath $SkillFile.FullName `
-            -Encoding UTF8 `
-            -TotalCount 30 |
-            Out-String
-
-        if ($Header -match "(?m)^name:\s*[`"']?$ExpectedName[`"']?\s*$") {
-            [void]$Matches.Add($SkillFile.Directory.FullName)
+function Sync-GlobalSkills {
+    param([string]$Mode)
+    $entry = Join-Path $PSScriptRoot 'lib\global_skills.py'
+    $env:CODEX_SKILL_PROXY_CHECKED = $null
+    & python.exe -I -B $entry $Mode
+    if ($LASTEXITCODE -eq 3 -and $Mode -eq 'apply') {
+        . $ProxyGuardPath
+        $guard = Test-GitHubProxyGuard -ProjectPath $ProjectPath
+        if (!$guard.Success) { throw $guard.Message }
+        try {
+            $env:CODEX_SKILL_PROXY_CHECKED = '1'
+            & python.exe -I -B $entry $Mode
+        } finally {
+            $env:CODEX_SKILL_PROXY_CHECKED = $null
         }
     }
-
-    if ($Matches.Count -ne 1) {
-        throw (
-            "无法在 $($Skill.repository) 中唯一定位 Skill：" +
-            "$($Skill.name)（匹配数：$($Matches.Count)）"
-        )
-    }
-
-    return $Matches[0]
-}
-
-
-function Install-StagedSkill {
-    param(
-        [object]$Skill,
-        [string]$SourcePath
-    )
-
-    Test-SafeSkillSource -SourcePath $SourcePath
-
-    $BasePath = Get-SkillBasePath -Scope ([string]$Skill.scope)
-    $DestinationPath = Join-Path $BasePath ([string]$Skill.name)
-
-    if (Test-SkillInstalled -Skill $Skill) {
-        Write-Host "  已存在，保留：$($Skill.name)" -ForegroundColor DarkGray
-        return
-    }
-
-    if (Test-Path -LiteralPath $DestinationPath) {
-        throw "目标目录已存在但缺少 SKILL.md：$DestinationPath"
-    }
-
-    if (-not (Test-Path -LiteralPath $BasePath -PathType Container)) {
-        [void](New-Item -ItemType Directory -Path $BasePath -Force)
-    }
-
-    $StagePath = Join-Path `
-        $script:TemporaryRoot `
-        ("stage-" + [string]$Skill.name + "-" + [guid]::NewGuid().ToString("N"))
-
-    [void][IO.Directory]::CreateDirectory($StagePath)
-    Get-ChildItem -LiteralPath $SourcePath -Force | Where-Object { $_.Name -ne '.git' } |
-        Copy-Item -Destination $StagePath -Recurse -Force
-    Test-SafeSkillSource -SourcePath $StagePath
-    Move-Item -LiteralPath $StagePath -Destination $DestinationPath
-
-    Write-Host "  已安装：$($Skill.name)" -ForegroundColor Green
-}
-
-
-function Install-MissingSkills {
-    param([object[]]$MissingSkills)
-
-    if ($MissingSkills.Count -eq 0) {
-        return
-    }
-
-    $GitHubSkills = @($MissingSkills | Where-Object { $_.type -eq "github" })
-
-    if ($GitHubSkills.Count -eq 0) {
-        return
-    }
-
-    if (-not (Test-Path -LiteralPath $ProxyGuardPath -PathType Leaf)) {
-        throw "缺少 GitHub 代理保护组件。"
-    }
-
-    . $ProxyGuardPath
-    $Guard = Test-GitHubProxyGuard -ProjectPath $ProjectPath
-
-    if (-not $Guard.Success) {
-        throw $Guard.Message
-    }
-
-    $GitCommand = Get-Command "git.exe" -ErrorAction SilentlyContinue |
-        Select-Object -First 1
-
-    if ($null -eq $GitCommand) {
-        throw "未检测到 git.exe。"
-    }
-
-    $script:GitExe = $GitCommand.Source
-    Write-Host "GitHub 代理检查通过；所有 Skill 下载将使用当前代理。" `
-        -ForegroundColor DarkGray
-
-    $Groups = @($GitHubSkills | Group-Object -Property repository)
-
-    foreach ($Group in $Groups) {
-        $Repository = [string]$Group.Name
-        $ClonePath = Join-Path `
-            $script:TemporaryRoot `
-            ("repo-" + [guid]::NewGuid().ToString("N"))
-        $CloneUrl = "https://github.com/$Repository.git"
-        $ExplicitPaths = @(
-            $Group.Group |
-                Where-Object {
-                    -not [string]::IsNullOrWhiteSpace([string]$_.sourcePath)
-                } |
-                ForEach-Object { [string]$_.sourcePath } |
-                Sort-Object -Unique
-        )
-        $NeedsDiscovery = @(
-            $Group.Group |
-                Where-Object {
-                    [string]::IsNullOrWhiteSpace([string]$_.sourcePath)
-                }
-        ).Count -gt 0
-
-        Write-Host "  获取来源：$Repository"
-        Invoke-Git -Arguments @(
-            "clone",
-            "--depth", "1",
-            "--filter=blob:none",
-            "--no-checkout",
-            $CloneUrl,
-            $ClonePath
-        )
-
-        if (-not $NeedsDiscovery -and $ExplicitPaths.Count -gt 0) {
-            Invoke-Git -Arguments @(
-                "-C", $ClonePath,
-                "sparse-checkout", "init", "--cone"
-            )
-            Invoke-Git -Arguments (@(
-                "-C", $ClonePath,
-                "sparse-checkout", "set"
-            ) + $ExplicitPaths)
-        }
-
-        Invoke-Git -Arguments @(
-            "-C", $ClonePath,
-            "checkout", "--force"
-        )
-
-        foreach ($Skill in $Group.Group) {
-            $SourcePath = Resolve-GitHubSkillSource `
-                -ClonePath $ClonePath `
-                -Skill $Skill
-            Install-StagedSkill -Skill $Skill -SourcePath $SourcePath
-        }
-    }
+    if ($LASTEXITCODE -ne 0) { throw '全局技能或调用策略未通过校验。' }
 }
 
 
@@ -445,31 +214,6 @@ function Show-OptionalCommandStatus {
 }
 
 
-function Remove-TemporaryRoot {
-    if ([string]::IsNullOrWhiteSpace([string]$script:TemporaryRoot)) {
-        return
-    }
-
-    $ResolvedTempBase = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
-    $ResolvedTarget = [IO.Path]::GetFullPath($script:TemporaryRoot)
-    $TargetName = Split-Path -Leaf $ResolvedTarget
-
-    if (
-        -not $ResolvedTarget.StartsWith(
-            $ResolvedTempBase,
-            [StringComparison]::OrdinalIgnoreCase
-        ) -or
-        -not $TargetName.StartsWith("codex-capability-sync-")
-    ) {
-        throw "拒绝清理未经验证的临时目录：$ResolvedTarget"
-    }
-
-    if (Test-Path -LiteralPath $ResolvedTarget) {
-        Remove-Item -LiteralPath $ResolvedTarget -Recurse -Force
-    }
-}
-
-
 try {
     $script:PowerShellExe = Get-WindowsPowerShell
 
@@ -483,14 +227,9 @@ try {
         -Encoding UTF8 |
         ConvertFrom-Json
 
-    if ([int]$Manifest.schemaVersion -ne 1) {
+    if ([int]$Manifest.schemaVersion -ne 2) {
         throw "不支持的能力清单版本。"
     }
-
-    $script:TemporaryRoot = Join-Path `
-        ([IO.Path]::GetTempPath()) `
-        ("codex-capability-sync-" + [guid]::NewGuid().ToString("N"))
-    [void](New-Item -ItemType Directory -Path $script:TemporaryRoot)
 
     Write-Host ""
     Write-Host "==============================================" -ForegroundColor Cyan
@@ -501,22 +240,10 @@ try {
     & python.exe -I -B (Join-Path $PSScriptRoot 'lib\managed_skills.py') $Mode
     if ($LASTEXITCODE -ne 0) { throw '自研 Skill 存在差异或同步失败，未覆盖冲突文件。' }
 
-    $MissingSkills = New-Object "System.Collections.Generic.List[object]"
-
-    foreach ($Skill in @($Manifest.skills)) {
-        if ($Skill.type -eq 'github' -and !(Test-SkillInstalled -Skill $Skill)) {
-            [void]$MissingSkills.Add($Skill)
-        }
-    }
-    if ($MissingSkills.Count) { Write-Host "第三方 Skill 缺少 $($MissingSkills.Count) 项" }
-    if ($CheckOnly -and $MissingSkills.Count -gt 0) {
-        throw "缺少 $($MissingSkills.Count) 个受管 Skill。"
-    }
-
-    if (-not $CheckOnly) {
-        Install-MissingSkills -MissingSkills ($MissingSkills.ToArray())
-    }
-
+    Sync-GlobalSkills -Mode $Mode
+    $uiArgs = @('-GlobalSkillsOnly','-NoPause')
+    if ($CheckOnly) { $uiArgs += '-CheckOnly' }
+    Invoke-ChildScript -ScriptPath $LocalizationPath -Arguments $uiArgs
     if ($SkillsOnly) {
         Write-Host "Skill 同步完成。" -ForegroundColor Green
         exit 0
@@ -551,14 +278,6 @@ catch {
     exit 1
 }
 finally {
-    try {
-        Remove-TemporaryRoot
-    }
-    catch {
-        Write-Host "临时目录清理失败：$($_.Exception.Message)" `
-            -ForegroundColor Yellow
-    }
-
     if (-not $NoPause) {
         Write-Host ""
         [void](Read-Host "按 Enter 键关闭窗口")
