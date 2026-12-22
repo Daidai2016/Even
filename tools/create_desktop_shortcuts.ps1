@@ -1,7 +1,7 @@
 ﻿# =============================================
 # Even Codex Design Desktop Workspace Generator
 #
-# Version: 2.4.0
+# Version: 2.5.0
 #
 # 功能：
 # 1. 自动识别当前项目根目录
@@ -33,7 +33,7 @@ $ErrorActionPreference = "Stop"
 
 . (Join-Path $PSScriptRoot "lib\adobe_installation.ps1")
 
-$ToolVersion = "2.4.0"
+$ToolVersion = "2.5.0"
 
 
 # =============================================
@@ -1649,6 +1649,13 @@ foreach ($ShortcutConfigItem in $ShortcutItems) {
             break
         }
 
+
+        "skill_reference" {
+            & (Join-Path $PSScriptRoot 'lib\skill_reference.ps1') -DesktopRoot $DesktopPath
+            $script:ShortcutSuccessCount++
+            Write-SetupLog "快捷方式已就绪：$ShortcutName" "SUCCESS"
+            break
+        }
 
         "folder" {
 

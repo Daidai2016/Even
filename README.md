@@ -13,8 +13,17 @@
 | 3 | 一键部署与同步，自动区分首次部署和日常更新 |
 | 4 | 提交并推送，执行前核对改动 |
 | 5 | 部署与维护，包括 Git 状态和单独验证仓库 |
+| 6 | 打开 Skill 中文速查表，首次打开时自动生成 |
 
 新电脑安装 Git、Git LFS、Python 3.9+（含 pip）和 Node.js 22+（含 npm）后先选 **3 一键部署与同步**，完成后重开 Codex。部署会验证仓库、配置 Git、生成插件、补装受管能力、应用中文界面并创建桌面入口。GitHub 访问必须先通过代理检查。
+
+### Skill 中文速查表
+
+工具箱 **6** 和桌面 **Even Codex Design → 01_开发工具 → Skill 中文速查表** 打开同一个本机页面。**3 一键部署与同步** 在技能和插件中文化成功后刷新清单。已打开的页面按 F5 查看更新。只读检查不写入。可直接查看[日常技能示例](docs/SKILL_QUICK_REFERENCE_ZH.md)。
+
+- 页面从用户技能、系统技能和插件缓存生成，保存在 `docs/SKILL_QUICK_REFERENCE_ZH.html`，不纳入 Git。更新失败时保留旧页。请在模板和配置中维护页面内容。
+- 收藏与自定义重要程度保存在当前浏览器的本地存储中。请使用同一浏览器配置和仓库路径打开。插件升级沿用原有偏好。清除浏览器数据、切换浏览器或移动仓库可能导致无法读取原偏好。偏好不经 Git 同步。
+- 单独刷新可运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/lib/skill_reference.ps1 -Update`，无需访问网络。
 
 ## 跨电脑使用
 
@@ -22,7 +31,7 @@
 
 新增能力登记在 [能力清单](tools/config/codex_capabilities.json)，中文名称维护在 [中文映射](tools/config/codex_skills_zh-CN.json)。需要发布时用 **4** [选择发布范围](#选择发布范围)，执行前核对文件清单。委托 Codex 时，提交和推送均需明确授权。换电脑时双击桌面「Even Codex Design → 01_开发工具 → 一键部署与同步」，或选择工具箱 **3**。
 
-一键部署先同步 71 个全局技能到当前用户的 `.codex/skills`，再处理插件。仅 `openmontage` 和 `systematic-debugging` 自动触发，其他 69 项输入 `$技能ID` 调用。单独核验可运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/sync_codex_capabilities.ps1 -SkillsOnly -CheckOnly -NoPause`。
+一键部署先同步 71 个全局技能到当前用户的 `.codex/skills`，再处理插件。全部 71 项仅手动触发，输入 `$技能ID` 调用，例如 `$systematic-debugging`。单独核验可运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/sync_codex_capabilities.ps1 -SkillsOnly -CheckOnly -NoPause`。
 
 - 新电脑使用 8 个仓库技能、55 个固定版本的公开技能和 8 个兼容入口。同步范围为技能 ID、中文界面和调用策略。已安装的第三方正文、其他技能和本机工具环境保留。公开版本或兼容入口可能与个人改写版不同。
 - 旧目录中内容一致的受管副本移到用户目录下的 `.codex/backups/skill-sync`，冲突会中止并保留原件。下载失败可重试，已装好的技能不会重复下载。

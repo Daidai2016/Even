@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Design First Workstation Setup V1.1.1
+# Codex Design First Workstation Setup V1.2.0
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -110,7 +110,7 @@ try {
         -RelativeScriptPath "tools\configure_repository_git.ps1" `
         -Arguments @("-NoPause")
 
-    Invoke-SetupStep -Name "同步 Skills、插件和中文界面" -RelativeScriptPath "tools\sync_codex_capabilities.ps1" -Arguments @("-NoPause")
+    Invoke-SetupStep -Name "同步 Skills、插件和中文界面" -RelativeScriptPath "tools\sync_codex_capabilities.ps1" -Arguments @("-SkipDesktopShortcuts", "-NoPause")
 
     if (-not $SkipDesktopShortcuts) {
         Invoke-SetupStep `

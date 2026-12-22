@@ -52,7 +52,7 @@ def validate():
             if (sub and not all(re.fullmatch(ID, x) for x in sub.split("/"))) or name in ids or not re.fullmatch(ID, name):
                 raise ValueError(name)
             ids.add(name)
-    if len(ids) != 71 or not AUTO <= ids or len(AUTO) != 2:
+    if len(ids) != 71 or CONFIG["automaticSkills"] != []:
         raise ValueError("全局技能清单与调用策略不完整")
     return ids
 
@@ -265,7 +265,7 @@ def install(missing):
 
 
 def sync(mode):
-    validate()
+    ids = validate()
     safe(DEST)
     migrate(mode)
     missing = []
@@ -285,7 +285,7 @@ def sync(mode):
         install(missing)
     for item in ITEMS:
         configure(DEST / item["name"], item, "check")
-    print("受管技能 71 项，自动 2 项，手动 69 项。")
+    print(f"受管技能 {len(ids)} 项，自动 {len(AUTO)} 项，手动 {len(ids - AUTO)} 项。")
     if BACKUP.exists():
         print("备份目录", BACKUP)
     return 0

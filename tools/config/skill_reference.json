@@ -1,0 +1,191 @@
+{
+  "match-settings-to-the-task": {
+    "title": "任务与设置匹配",
+    "description": "根据任务的深度、时间与成本要求建议 Codex 设置。",
+    "prompt": "比较快速改稿和完整审查所需设置，先给建议，不更改配置。"
+  },
+  "codex-ppt": {
+    "title": "Codex 图片式演示稿",
+    "prompt": "将品牌介绍分成 5 页，每页一张完整画面，先给每页文案和构图。"
+  },
+  "dashi-ppt": {
+    "title": "大师演示稿",
+    "prompt": "根据提纲设计一份能离线演示的 HTML 课件，保留可导出 PPTX 的结构。"
+  },
+  "hyperframes-animation": {
+    "title": "动画编排",
+    "description": "控制 HyperFrames 动画的节奏、缓动和衔接。",
+    "prompt": "为片头设计 3 秒的标题、图像和字幕入场顺序，写出时间线。"
+  },
+  "hyperframes-audio": {
+    "title": "音频与节奏",
+    "description": "安排音轨、音量、淡入淡出与画面同步。",
+    "prompt": "给片头配乐做淡入，旁白出现时降低背景音量并标记时间点。"
+  },
+  "hyperframes-core": {
+    "title": "合成与时间线",
+    "description": "组织 HyperFrames 合成、轨道与素材时间关系。",
+    "prompt": "将产品图、标题与字幕拆成三条轨道，检查 10 秒内的起止时间。"
+  },
+  "hyperframes-creative": {
+    "title": "视频创意构思",
+    "description": "规划视频的视觉语言、镜头与节奏。",
+    "prompt": "为新品发布构思两版 15 秒开场，列出镜头、色彩和节奏。"
+  },
+  "hyperframes-keyframes": {
+    "title": "动画关键帧",
+    "description": "编排可随时间定位的二维或三维关键帧。",
+    "prompt": "设计从全景到产品特写的推镜关键帧，检查任意跳转时画面是否正确。"
+  },
+  "hyperframes-cli": {
+    "title": "视频命令行工具",
+    "prompt": "列出在本机预览、检查和渲染当前 HyperFrames 项目的命令，先不执行。"
+  },
+  "media-use": {
+    "title": "媒体素材使用",
+    "description": "在视频合成中选择、引用和安排图像、音视频素材。",
+    "prompt": "检查当前合成的素材路径、裁切比例和音画时长，列出修正建议。"
+  },
+  "canva-apply-brand": {
+    "title": "Canva 品牌应用",
+    "description": "将品牌配色、字体和标识应用到 Canva 设计中。",
+    "prompt": "按我的品牌规范检查这张活动海报，先列出要调整的字体与色彩。"
+  },
+  "figma-add-prototyping": {
+    "title": "Figma 交互原型",
+    "description": "为设计画面添加原型连接和交互行为。",
+    "prompt": "规划首页到结算页的点击跳转，标明返回路径和弹窗关闭方式。"
+  },
+  "page-comments": {
+    "title": "页面评论",
+    "description": "阅读页面评论，整理反馈和待办事项。",
+    "prompt": "归纳当前页面的未解决评论，按负责人整理待办，不发送回复。"
+  },
+  "video-understanding": {
+    "title": "视频内容分析",
+    "description": "理解画面与声音，提取分段摘要和关键时间点。",
+    "prompt": "按时间轴分析上传的视频，找出产品首次出现的位置和三个可剪辑片段。"
+  },
+  "imagegen": {
+    "title": "图片生成与编辑",
+    "prompt": "根据附图制作一张横版产品海报，保留产品轮廓与标签，右侧留三分之一空白。"
+  },
+  "openai-platform-api-key": {
+    "title": "OpenAI 密钥配置",
+    "prompt": "仅确认当前项目是否已配置所需环境变量，不显示密钥内容。"
+  },
+  "yeet": {
+    "prompt": "检查当前改动是否适合提交，拟一份提交说明，不提交、不推送、不创建 PR。"
+  },
+  "adobe-stock-search-and-license": {
+    "prompt": "为春季茶饮海报筛选三种素材方向，列出授权条件，先不购买或授权。"
+  },
+  "vercel-deploy": {
+    "prompt": "检查当前项目的预览部署条件，列出缺失配置，不执行部署。"
+  },
+  "promote-creative-workflow": {
+    "prompt": "评审这次海报实验的可复用步骤，列出验证证据与缺口，只做评审。"
+  },
+  "video-depth-pose": {
+    "prompt": "先检查本机模型与视频输入是否齐全，列出提取相对深度和关节轨迹的步骤。"
+  },
+  "frontend-slides": {
+    "prompt": "把上面的演讲提纲做成 5 页 HTML 幻灯片，支持键盘翻页，保留演讲备注。"
+  },
+  "html-ppt": {
+    "prompt": "将上面的活动提案排成 6 页静态 HTML，按 16:9 设计，并说明如何导出 PNG。"
+  },
+  "huashu-design": {
+    "prompt": "将附件中的调研结论做成三页可编辑演示稿，每页突出一项核心发现。"
+  },
+  "hanblend-mixed-font": {
+    "prompt": "为中文年报正文搭配拉丁字母和数字字体，列出字重、字号与基线微调建议。"
+  },
+  "photo-story": {
+    "prompt": "将上传的旅行照转成水彩故事插图，保持人物位置和建筑轮廓。"
+  },
+  "transcribe": {
+    "prompt": "转写上传的访谈音频，区分说话人，听不清的位置标时间码。"
+  },
+  "screenshot": {
+    "prompt": "截取当前设计预览窗口，排除其他窗口和私人信息。"
+  },
+  "gh-fix-ci": {
+    "prompt": "根据我提供的 CI 日志找到第一个失败步骤，列出最小修复和复验命令。"
+  },
+  "gh-address-comments": {
+    "prompt": "根据提供的评审意见整理逐项修改建议，先不提交或回复。"
+  },
+  "xianxia-visual-director": {
+    "prompt": "为云海之上的山门设计远景镜头，说明尺度、前中后景和晨光方向，只交付提示词。\"\"\""
+  },
+  "browser-use": {
+    "prompt": "在当前浏览器里检查这张报名表，列出必填项和校验提示，停在提交前。"
+  },
+  "dws": {
+    "prompt": "在钉钉中查找本周更新的项目文档，按时间列出标题和链接，不发送消息。"
+  },
+  "firecrawl": {
+    "prompt": "从我指定的三个公开页面提取产品规格，合并成表格，每行保留来源。"
+  },
+  "frontend-design": {
+    "prompt": "为独立设计工作室制作响应式作品集首页，首屏突出一个主项目，兼顾手机浏览。"
+  },
+  "hyperframes": {
+    "prompt": "用提供的产品图制作 8 秒竖版开场，分成特写、卖点和品牌收尾三段，先给时间线。"
+  },
+  "hyperframes-registry": {
+    "prompt": "为当前合成挑选适合的字幕与转场组件，先检查依赖并给出接入步骤，暂不安装。"
+  },
+  "multicam-sync": {
+    "prompt": "用现场掌声对齐两路机位和独立录音，标出时间偏移与可能漂移的片段。"
+  },
+  "playwright": {
+    "prompt": "测试本地页面的搜索、清空和空结果状态，分别检查桌面和手机布局，附复现步骤。"
+  },
+  "talking-head-guide": {
+    "prompt": "把这段访谈剪成 60 秒口播，保留原意，标出冗长停顿和适合插入补充镜头的位置。"
+  },
+  "visualize": {
+    "prompt": "把三个方案的成本与工期做成交互图，允许调整预算上限并标出超出预算的方案。"
+  },
+  "adobe-cleanup-audio": {
+    "prompt": "降低这段访谈的空调噪声和室内回声，保留呼吸和自然停顿，先试听前 15 秒。"
+  },
+  "adobe-create-mockups": {
+    "prompt": "将上传的茶叶标签贴合到圆柱罐样机上，保留文字比例和罐体的反光。"
+  },
+  "adobe-design-from-template": {
+    "prompt": "用所选模板做一张春季市集海报，保留标题层级，替换日期、地址与主图。"
+  },
+  "adobe-edit-quick-cut": {
+    "prompt": "把这段活动录像剪成 20 秒竖屏短片，先展示现场全景，再切到三处人物互动。"
+  },
+  "adobe-retouch-portraits": {
+    "prompt": "给这组人像统一白平衡和明暗，保留皮肤纹理与五官，先出一张样片。"
+  },
+  "produce": {
+    "prompt": "按已确认的品牌简报制作两版主视觉，沿用指定色板和产品图，分别展示构图差异。"
+  },
+  "convert-to-doc": {
+    "prompt": "把这份分析转换为可编辑文档，开头写三条关键发现，保留图表和来源说明。"
+  },
+  "report-to-pdf": {
+    "prompt": "把上面的分析报告排成 A4 PDF，保留页码和数据来源，检查跨页表格。"
+  },
+  "share": {
+    "prompt": "整理产品原型的预览与分享步骤，检查访问范围和依赖，先不发布。"
+  },
+  "publish-artifact-to-sites": {
+    "prompt": "检查这份 HTML 看板能否发布到 Sites，列出敏感字段与可见范围，先不发布。"
+  },
+  "url-to-code": {
+    "prompt": "把我提供的网页实现为本地响应式页面，保留布局层级，用占位内容替代缺失的素材。"
+  },
+  "index": {
+    "prompt": "检查从注册到首次使用的流程，列出需要补充的材料和最值得先验证的三个问题。"
+  },
+  "pdf": {
+    "prompt": "检查附件 PDF 的页面尺寸、文字截断和图片清晰度，按页码列出修正建议。"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "automaticSkills": ["openmontage", "systematic-debugging"],
+  "automaticSkills": [],
   "revisions": {
     "ChatCut-Inc/agent-plugin": "7354dc0ad0d2122efbb1d69ed6094ed723e5dbd9",
     "Graphify-Labs/graphify": "2229fd5871a460d383406b889fe3ba1f7108a418",

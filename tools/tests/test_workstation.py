@@ -81,14 +81,17 @@ class Deployment(Lab):
                     f"---\nname: {skill}\ndescription: offline\n---\npersonal edits\n")
         self.script("global_skills", "apply")
         self.script("global_skills", "check")
+        before = files(self.install)
+        self.script("global_skills", "apply")
+        self.assertEqual(before, files(self.install))
         self.script("managed_skills", "check")
         skills = list(self.install.rglob("SKILL.md"))
         self.assertEqual(len(skills), 71)
-        self.assertEqual(set(self.cfg["automaticSkills"]), {"openmontage", "systematic-debugging"})
+        self.assertEqual(self.cfg["automaticSkills"], [])
         for path in skills:
             ui = path.parent / "agents/openai.yaml"
             manual = ui.exists() and b"allow_implicit_invocation: false" in ui.read_bytes()
-            self.assertEqual(manual, path.parent.name not in self.cfg["automaticSkills"], path)
+            self.assertTrue(manual, path)
         public = next(x for x in self.cfg["skills"] if x["type"] == "github")
         folder = self.install / public["name"]
         self.assertIn(b"personal edits", (folder / "SKILL.md").read_bytes())

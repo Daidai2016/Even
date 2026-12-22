@@ -11,6 +11,8 @@ Thumbs.db
 
 # 临时文件与运行报告
 /work/
+# 本机 Skill 清单由工具箱生成，模板和生成器由 Git 管理
+/docs/SKILL_QUICK_REFERENCE_ZH.html
 *.tmp
 *.bak
 *.log

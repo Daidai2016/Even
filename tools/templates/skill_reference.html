@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data:">
+<title>Skill 中文速查表 · Codex Design</title>
+<style>
+*{box-sizing:border-box}html{--ink:#192d30;--muted:#5b6c70;--line:#dde5e4;--green:#09685a;--mint:#e2f3ee;color:var(--ink);background:#f5f7f6;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}body,h1,h2,p{margin:0}button,input,select,textarea{font:inherit;color:inherit}button,select{cursor:pointer}button{border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0}button:hover{color:var(--green)}:focus-visible{outline:3px solid #3fafa6;outline-offset:2px}svg{width:18px;height:18px;flex:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75;fill:none}small,.muted{font-size:12px;color:var(--muted)}[hidden]{display:none!important}
+header{height:74px;background:white;display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--line);padding:0 2.4vw}#brand{display:flex;align-items:center;gap:12px;min-width:208px}#brand svg{width:37px;height:37px}h1{font-size:20px;font-weight:700;letter-spacing:-.5px}#brand small{display:block;font:600 10px/1.4 "Segoe UI",sans-serif;letter-spacing:2px}#search{display:flex;align-items:center;gap:11px;background:#f3f6f5;border:1px solid var(--line);height:42px;border-radius:11px;padding:0 13px;flex:1;max-width:660px;color:var(--muted)}#search:focus-within{border-color:var(--green);background:white}#query{border:0;background:transparent;outline:0;width:100%;min-width:0;color:var(--ink)}kbd{border:1px solid #d5dfde;background:white;border-radius:5px;padding:0 7px}#help{margin-left:auto;font-size:13px}main{height:calc(100dvh - 74px);max-width:1900px;margin:auto;display:grid;grid-template-columns:210px minmax(380px,1fr) minmax(355px,32%);gap:clamp(15px,1.8vw,32px);padding:24px 2.4vw}
+nav,article,#results{overflow:auto;scrollbar-width:thin;scrollbar-color:#cedbd8 transparent}nav{padding-right:6px}nav button{width:100%;justify-content:flex-start;gap:11px;padding:10px 13px;border-radius:9px;white-space:nowrap;margin-bottom:2px;color:#475c60;font-size:14px}nav button:hover,.row:hover{background:#eef4f2}nav button.on{background:#d8eee7;color:#075c50;font-weight:650}nav b{font:500 12px "Segoe UI",sans-serif;margin-left:auto;font-variant-numeric:tabular-nums}nav h2{margin:20px 12px 9px;font-size:12px;color:var(--muted);letter-spacing:1px}nav hr{border:0;border-top:1px solid var(--line);margin:17px 10px}#stats{line-height:2;margin:14px 12px;font-size:12px;color:var(--muted)}
+section{min-height:0;display:flex;flex-direction:column;min-width:0}.line{display:flex;align-items:center;gap:9px}.spread{justify-content:space-between}h2{font-size:23px;letter-spacing:-.4px}#count{background:#e5ecea;padding:1px 8px;border-radius:15px;font-size:13px;color:#44605b}select,.outline{background:white;border:1px solid #d5dfdc;border-radius:8px;padding:7px 9px;font-size:13px;max-width:100%}.outline:hover{background:var(--mint)}#tools{margin:16px 0 13px;display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}#levels{display:flex;gap:3px}#levels button{padding:6px 10px;font-size:13px;color:var(--muted);border-radius:7px}#levels button.on{background:#223f40;color:white}#levels button:not(.on):hover{background:#e3ebe9}
+#results{background:white;border:1px solid var(--line);border-radius:14px;flex:1;position:relative}.row{display:flex;align-items:center;gap:13px;padding:15px 16px;border-bottom:1px solid #e9eeec;position:relative;cursor:pointer;min-height:87px}.row:last-child{border-bottom:0}.row.active{background:#eaf7f2;box-shadow:inset 3px 0 var(--green)}.tile{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;color:var(--color);background:var(--bg);flex:none}.tile svg{width:21px;height:21px}.info{min-width:0;flex:1}.info button{font-size:15px;font-weight:650;text-align:left;display:block;max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.info button:after{content:"";position:absolute;inset:0}.info p,.info code{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.info p{font-size:12px;color:var(--muted);margin-top:3px}.info code{font:12px/1.6 Consolas,monospace;color:#486862}.row .star,.row .copy{position:relative;width:30px;height:34px;flex:none;color:#81918f;border-radius:7px}.row .star:hover,.row .copy:hover{background:#deebe7;color:var(--green)}.star.yes svg{fill:#ffcf55;color:#9e6504}.badge{font-size:11px;font-weight:600;color:var(--color);background:var(--bg);border-radius:6px;padding:3px 8px;white-space:nowrap}.p1{--color:#93520a;--bg:#fff0d3}.p2{--color:#2e5b9b;--bg:#eaf0fc}.p3{--color:#586a71;--bg:#edf0f2}
+article{border:1px solid var(--line);border-radius:16px;background:white;align-self:start;max-height:100%;min-width:0}.hero{position:relative;padding:23px 22px 24px;background:#113f3d;color:white;isolation:isolate;overflow:hidden}.hero:after{content:"";position:absolute;z-index:-1;width:310px;height:310px;right:-152px;top:-171px;border-radius:120px;transform:rotate(35deg);background:repeating-radial-gradient(ellipse at center,transparent 0 8px,#75d0b435 9px 10px)}.hero .line{font-size:13px;color:#b9e5d8}.hero h2{margin-top:20px;line-height:1.38;font-size:24px}.hero p{margin-top:9px;color:#d9efea;font-size:13px}.hero button{width:32px;height:32px;background:#ffffff1a;border-radius:9px;color:white}.hero .star{margin-left:auto}.body{padding:18px 21px}.meta{font-size:12px;color:var(--muted);overflow-wrap:anywhere;flex:1}.body select{max-width:108px;padding:5px 6px}h3{font-size:13px;margin:19px 0 8px}.command{border:1px solid #dfe7e5;background:#f5f8f7;border-radius:9px;padding:11px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}.command code{font:600 14px/1.6 Consolas,monospace;overflow-wrap:anywhere;color:#0c5c52}.command button,#restore{font-size:12px;white-space:nowrap;color:var(--green)}#restore{margin-top:12px}textarea{display:block;width:100%;resize:vertical;min-height:116px;border:1px solid #d6dfdd;border-radius:10px;padding:12px;line-height:1.75;background:#fcfdfd;font-size:14px}.primary{border-radius:9px;width:100%;padding:12px;background:var(--green);color:white;font-weight:600;margin-top:12px}.primary:hover{background:#074c43;color:white}.note{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.65}.empty{padding:50px 16px;text-align:center}.empty b{display:block;margin:12px}.empty button{color:var(--green);text-decoration:underline}
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:20;background:#173d3d;color:white;padding:11px 21px;border-radius:12px;box-shadow:0 4px 25px #102e2926;max-width:92vw;white-space:nowrap}dialog{border:none;border-radius:18px;padding:25px;color:var(--ink);width:min(465px,94vw);line-height:1.85}dialog::backdrop,#shade{background:#0f242766}dialog p{margin-top:12px}#shade,#close{display:none}
+@media(min-width:1450px){main{grid-template-columns:230px minmax(460px,1fr) minmax(420px,34%)}.row{padding:18px 22px}.body,.hero{padding:25px}textarea{min-height:144px}}
+@media(max-width:1160px){main{grid-template-columns:176px minmax(330px,1fr) 324px;padding:18px;gap:14px}.row{gap:8px;padding:13px 10px}.body,.hero{padding:16px}.tile{width:34px;height:34px}.row .star,.row .copy{width:24px}nav button{padding:9px 8px}#levels button{padding:6px 8px}}
+@media(max-width:930px){main{grid-template-columns:174px minmax(0,1fr)}article{position:fixed;z-index:6;right:0;top:0;bottom:0;width:min(450px,100%);height:100dvh;display:none;border-radius:0}.show article,.show #shade{display:block}#shade{position:fixed;inset:0;z-index:5}#close{display:flex}.hero,.body{padding:22px}.row{padding:13px 15px}#brand{min-width:auto}header{gap:12px}}
+@media(max-width:650px){header{height:113px;flex-wrap:wrap;padding:10px 14px;gap:7px}#search{order:3;flex-basis:100%;height:39px}kbd{display:none}main{height:calc(100dvh - 113px);display:flex;flex-direction:column;gap:11px;padding:10px 12px 12px}nav{display:flex;flex:none;gap:5px;padding:0 0 4px;scrollbar-width:none}nav button{width:auto;padding:7px 11px;gap:6px;background:white;border:1px solid var(--line);font-size:13px}nav h2,nav hr,#stats,nav b{display:none}section{flex:1}h2{font-size:19px}.row{padding:12px 9px;gap:7px}.row .tile{display:none}.row .badge{padding:2px 5px}.info button{font-size:14px}#tools{margin:9px 0}#levels button{padding:5px 7px;font-size:12px}select{padding:6px 4px;font-size:12px}#query,textarea{font-size:16px}.hero,.body{padding:18px}.row.active{box-shadow:none;background:white}#brand svg{width:31px;height:31px}h1{font-size:18px}}
+@media(max-width:650px){#query{font-size:14px}}@media(min-width:651px) and (max-height:865px){nav button{padding-block:8px}nav h2{margin-top:13px}nav hr{margin-block:10px}#stats{margin-block:7px}}
+</style>
+<header><div id="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#09685a" stroke="none"/><path d="M8 23l12 7 12-7M8 18l12 7 12-7" stroke="#94ddc9" stroke-width="2"/><path d="M8 13l12-6 12 6-12 7Z" fill="white" stroke="none"/></svg><div><h1>Skill 中文速查表</h1><small>CODEX DESIGN</small></div></div>
+<label id="search"><span data-i="search"></span><input type="search" id="query" aria-label="搜索技能" placeholder="搜索技能、命令或用途，如「抠图」" autocomplete="off"><kbd>/</kbd></label><button id="help"><span data-i="help"></span>使用说明</button></header>
+<main><nav aria-label="使用场景" id="nav"></nav>
+<section><div class="line spread"><div class="line"><h2 id="heading">全部技能</h2><span id="count" aria-live="polite"></span></div><select aria-label="排序" id="sort"><option value="rank">重要程度优先</option><option value="cn">中文名称排序</option><option value="az">命令 A – Z</option></select></div>
+<div id="tools"><div id="levels"></div><select id="source" aria-label="来源"><option value="">全部来源</option><option>全局</option><option>系统</option><option>插件</option></select></div>
+<div id="results"></div></section>
+<div id="shade"></div><article id="detail" aria-label="调用详情"></article></main>
+<dialog id="guide"><div class="line spread"><h2>使用说明</h2><button class="outline" onclick="this.closest('dialog').close()">关闭</button></div>
+<p><b>查找</b>　按 / 聚焦搜索框。用空格组合关键词，可同时筛选场景、重要程度和来源。点星标可收藏。</p>
+<p><b>调用</b>　复制命令、提示词正文或含命令的完整提示词，粘贴到 Codex。输入 $ 后从菜单确认技能。同名入口请核对来源和版本，纯文本命令不能锁定插件版本。附图、文件和上下文需自行提供。</p>
+<p><b>重要程度</b>　核心、常用、专项是按日常设计与办公场景给出的建议，非使用频次统计。可在详情中修改，和收藏一起保存在当前浏览器。同步后刷新本页即可，同一浏览器配置和页面路径下，插件升级会保留偏好。提示词编辑仅在本次打开期间保留。</p>
+<p><b>范围</b>　由一键部署与同步更新的本机安装目录快照，含系统技能和插件缓存。缓存可能包含不同版本，是否可调用以当前会话菜单、插件启用状态和授权为准。页面只复制文字，不执行命令。</p><button class="outline" id="resetprefs" style="margin-top:18px">恢复默认重要程度</button></dialog>
+<dialog id="manual"><h2>请手动复制</h2><p>浏览器限制了剪贴板访问。按 Ctrl+C 或长按选中文字复制。</p><textarea readonly id="fallback"></textarea><button class="primary" onclick="this.closest('dialog').close()">完成</button></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+const items=__DATA__, cats=__CATS__;
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icons={all:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',star:'M12 2l3 6.5 7 .9-5.2 5 1.3 7L12 18l-6.1 3.4 1.3-7L2 9.4l7-.9Z',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6',help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9a3 3 0 1 1 5 2.3Q12 12 12 14M12 17h.01',copy:'M9 9h12v12H9zM15 6V3H3v12h3',close:'M5 5l14 14M19 5L5 19',0:'M4 4h16v13H9l-5 4zM8 9h8M8 13h5',1:'M3 4h18v16H3zM3 17l6-6 5 5 3-3 4 4M16 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0Z',2:'M3 4h18v16H3zM3 9h18M10 9v11',3:'M3 5h13v14H3zM16 10l5-3v10l-5-3z',4:'M3 3h18v13H3zM12 16v5M7 21h10M7 12l3-3 3 2 4-4',5:'M5 2h10l4 4v16H5zM14 2v6h5M9 12h6M9 16h5',6:'M4 20V10h3v10zM11 20V4h3v16zM18 20v-7h3v7z',7:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2q-8 10 0 20 8-10 0-20Z',8:'M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18',9:'M4 5h16v16H4zM8 3v4M16 3v4M8 14l3 3 5-6',10:'M3 7h7m4 0h7M3 17h11m4 0h3M10 5h4v4h-4zM14 15h4v4h-4z',11:'M3 4h8v16H3zM15 4h6v6h-6zM15 14h6v6h-6z'};
+const icon=n=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[n]+'"/></svg>';
+document.querySelectorAll('[data-i]').forEach(a=>{a.innerHTML=icon(a.dataset.i);a.style.display='flex'});
+const colors=['09685a d9f1ea','a4532a ffead9','7052ab eee8ff','a84269 ffe6f0','285ca7 e4edff','446083 e8eff6','00716d ddf4f3','7348a2 f2e8ff','345aa7 e7edfe','9b6409 fff1cc','5b6c70 eaf0f2','a34257 fce7eb'];
+const labels=['全部','核心','常用','专项'],alias=['聊天 翻译 中文 英文 问答 写作 文案 提示词','修图 海报 平面 视觉 生图 图片 图像 字体','UI UX 原型 交互 网页 前端','视频 配音 剪辑 音频 动效 动画','PPT 幻灯片 演示 图表','办公 文档 协作','数据 分析 表格','检索 搜索 自动化','代码 开发 排错 调试','任务 计划 效率 复盘','工具 设置 模型','模板 排版'];
+const key='cd-skill-desk-v1',drafts={},mobile=matchMedia('(max-width:930px)');
+let pref={stars:{},ranks:{}},scene=-1,level=0,selected=-1,shown=[],timer,returnTo;
+try{const a=JSON.parse(localStorage.getItem(key));if(a?.stars&&a?.ranks)pref=a}catch{}
+const source=x=>['全局','系统'].includes(x.s)?x.s:'插件';
+const origin=x=>x.s==='app-69312da8e4dc81919370cb86fd172b6c'?'Adobe':x.s;
+const text=x=>origin(x)+(x.v?' · '+x.v:'');
+// Old plugin keys included a version. Keep the existing browser store and
+// migrate by marketplace and plugin so upgrades don't reset personal choices.
+const id=x=>x.v ? [x.m,x.s,x.n].join('/') : [x.s,x.n,''].join('/');
+function migratePreferences(){
+ let changed=false;
+ for(const x of items){
+  if(!x.v) continue;
+  const prefix=x.s+'/'+x.n+'/',stable=id(x);
+  for(const map of [pref.stars,pref.ranks]){
+   if(Object.hasOwn(map,stable)) continue;
+   const exact=prefix+x.v;
+   // Visualize shipped twice in the original page, under two marketplaces.
+   const legacyVersion=x.s==='visualize'&&x.n==='visualize'
+    ? {'openai-bundled':'1.1.0','openai-curated-remote':'1.1.1'}[x.m] : null;
+   const old=legacyVersion ? prefix+legacyVersion : Object.hasOwn(map,exact) ? exact :
+    Object.keys(map).find(k=>k.startsWith(prefix)&&!items.some(other=>
+     other.s===x.s&&other.n===x.n&&other.m!==x.m));
+   if(old&&Object.hasOwn(map,old)){map[stable]=map[old];changed=true}
+  }
+ }
+ if(changed)save();
+}
+migratePreferences();
+window.addEventListener('storage',event=>{
+ if(event.key!==key||!event.newValue)return;
+ try{const next=JSON.parse(event.newValue);if(next?.stars&&next?.ranks){pref=next;render(false)}}catch{}
+});
+const rank=x=>pref.ranks[id(x)]||x.l,star=x=>!!pref.stars[id(x)];
+const cmd=x=>'$'+x.n;
+const dup=new Set(items.filter((x,i)=>items.findIndex(y=>y.n===x.n)!==i).map(x=>x.n));
+const norm=s=>s.toLowerCase().replace(/[\s\-_·]/g,'');
+items.forEach((x,i)=>{x.i=i;x.q=norm([x.n,cmd(x),x.t,x.d,x.p,x.s,text(x),cats[x.c],source(x),alias[x.c],x.s+':'+x.n].join(' '))});
+function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,1900)}
+function save(){try{localStorage.setItem(key,JSON.stringify(pref));return true}catch{toast('浏览器限制存储，偏好仅本次有效');return false}}
+function match(x,q){return (!level||rank(x)===level)&&(!$('source').value||source(x)===$('source').value)&&q.every(s=>x.q.includes(s))}
+function fav(x){return '<button class="star '+(star(x)?'yes':'')+'" data-fav="'+x.i+'" aria-pressed="'+star(x)+'" title="'+(star(x)?'取消收藏':'收藏')+'" aria-label="收藏 '+esc(x.t)+'">'+icon('star')+'</button>'}
+function render(reset=true){
+const words=$('query').value.trim().split(/\s+/).map(norm),a=items.filter(x=>match(x,words)),sc=$('nav').scrollLeft,top=$('nav').scrollTop;
+const inScene=(x,k)=>k===-1||k===-2&&star(x)||x.c===k;
+const btn=(k,t,ico)=>'<button data-cat="'+k+'" aria-pressed="'+(scene===k)+'" class="'+(scene===k?'on':'')+'">'+icon(ico)+t+'<b>'+a.filter(x=>inScene(x,k)).length+'</b></button>';
+$('nav').innerHTML=btn(-1,'全部技能','all')+btn(-2,'我的收藏','star')+'<h2>使用场景</h2>'+cats.map((t,i)=>btn(i,t,i)).join('')+'<hr><div id="stats">本机快照 · '+items.length+' 个入口<br>全局 '+items.filter(x=>x.s==='全局').length+'　系统 '+items.filter(x=>x.s==='系统').length+'　插件 '+items.filter(x=>x.v).length+'</div>';
+$('nav').scrollLeft=sc;$('nav').scrollTop=top;
+$('levels').innerHTML=labels.map((t,i)=>'<button data-l="'+i+'" aria-pressed="'+(i===level)+'" class="'+(i===level?'on':'')+'">'+t+'</button>').join('');
+shown=a.filter(x=>inScene(x,scene));const sort=$('sort').value;
+const exact=x=>words[0]&&[x.n,cmd(x),x.t].some(v=>norm(v)===words.join(''))?0:1;
+shown.sort((a,b)=>exact(a)-exact(b)||(sort==='cn'?a.t.localeCompare(b.t,'zh-CN'):sort==='az'?a.n.localeCompare(b.n):rank(a)-rank(b)||a.r-b.r||a.c-b.c||a.i-b.i));
+$('heading').textContent=scene===-1?'全部技能':scene===-2?'我的收藏':cats[scene];$('count').textContent=shown.length;
+if(reset||!shown.some(x=>x.i===selected))selected=shown[0]?.i??-1;
+const list=$('results'),y=list.scrollTop;
+list.innerHTML=shown.map(x=>{let [ink,bg]=colors[x.c].split(' ');return '<div class="row '+(selected===x.i?'active':'')+'" data-row="'+x.i+'"><span class="tile" style="--color:#'+ink+';--bg:#'+bg+'">'+icon(x.c)+'</span><div class="info"><button data-open="'+x.i+'" title="'+esc(x.t)+'">'+esc(x.t)+'</button><code>'+esc(cmd(x))+'</code><p>'+esc(dup.has(x.n)?text(x)+' · '+x.d:x.d)+'</p></div><span class="badge p'+rank(x)+'">'+labels[rank(x)]+'</span><button class="copy" data-copy="'+x.i+'" title="复制命令" aria-label="复制命令 '+esc(x.n)+'">'+icon('copy')+'</button>'+fav(x)+'</div>'}).join('')||'<div class="empty">'+icon('search')+'<b>'+(scene===-2&&!items.some(star)?'点击星标，收藏常用技能':'没有匹配的技能')+'</b><button data-clear>查看全部技能</button></div>';
+list.scrollTop=reset?0:y;detail()
+}
+function detail(){
+const x=items[selected],el=$('detail');
+if(!x){el.innerHTML='<div class="empty">选择技能后，在这里编辑和复制提示词。</div>';hide();return}
+const same=dup.has(x.n);
+el.innerHTML='<div class="hero"><div class="line">'+icon(x.c)+cats[x.c]+fav(x)+'<button id="close" aria-label="关闭详情">'+icon('close')+'</button></div><h2>'+esc(x.t)+'</h2><p>'+esc(x.d)+'</p></div><div class="body"><div class="line spread"><div class="meta">'+esc((x.v?'插件 · ':'')+text(x))+'</div><select id="priority" aria-label="设置重要程度">'+labels.map((l,i)=>i?'<option value="'+i+'" '+(i===rank(x)?'selected':'')+'>'+l+'</option>':'').join('')+'</select></div><h3>调用命令</h3><div class="command"><code>'+esc(cmd(x))+'</code><button data-copy="'+x.i+'">'+icon('copy')+'复制命令</button></div>'+(same?'<p class="note">有同名入口，请在 $ 菜单确认来源。'+esc(x.v?x.s+':'+x.n:'选择全局版本。')+'</p>':'')+'<div class="line spread"><h3>提示词示例 · 可编辑</h3><button id="restore">还原示例</button></div><textarea id="prompt" aria-label="编辑提示词" rows="5"></textarea><button class="primary" id="copyAll">'+icon('copy')+'复制完整提示词</button><button class="outline" id="only" style="width:100%;margin-top:8px">仅复制提示词正文</button><p class="note">完整提示词包含调用命令。粘贴到 Codex 后，按需附上文件或补充上下文。</p></div>';
+$('prompt').value=drafts[x.i]??x.p;$('prompt').oninput=e=>drafts[x.i]=e.target.value;
+$('restore').onclick=()=>{delete drafts[x.i];$('prompt').value=x.p};
+$('only').onclick=()=>{const t=$('prompt').value.trim();t?copy(t,'提示词正文已复制'):toast('请先填写提示词')};
+$('copyAll').onclick=()=>{let p=$('prompt').value.trim();if(!p){toast('请先填写提示词');return}
+let hint=same?'请使用'+(x.v?origin(x)+' 插件':'全局')+'中的「'+x.t+'」。':'';copy(cmd(x)+' '+hint+(p.startsWith(cmd(x)+' ')?p.slice(cmd(x).length+1):p),'完整提示词已复制')};
+$('priority').onchange=e=>{pref.ranks[id(x)]=+e.target.value;save();render(false);if(selected!==x.i)hide();else $('results').querySelector('.active')?.scrollIntoView({block:'nearest'})};
+el.scrollTop=0
+}
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg);return}catch{}
+const area=document.createElement('textarea');area.style.cssText='position:fixed;top:0;left:0;opacity:0';area.value=t;document.body.append(area);area.select();let ok=false;try{ok=document.execCommand('copy')}catch{}area.remove();if(ok)toast(msg);else{$('fallback').value=t;$('manual').showModal();$('fallback').select()}}
+function hide(){document.body.classList.remove('show');$('nav').inert=false;document.querySelector('section').inert=false;document.querySelector('header').inert=false}
+function openRow(i){selected=i;document.querySelector('.row.active')?.classList.remove('active');document.querySelector('[data-row="'+i+'"]').classList.add('active');detail();if(mobile.matches){document.body.classList.add('show');$('nav').inert=true;document.querySelector('section').inert=true;document.querySelector('header').inert=true;$('close').focus()}}
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(e.target.id==='shade'||b?.id==='close'){hide();return}if(!b)return;
+let d=b.dataset;if('cat'in d){scene=+d.cat;render();if(innerWidth<=650)$('nav').querySelector('.on').scrollIntoView({inline:'nearest',block:'nearest'})}
+if('l'in d){level=+d.l;render()}
+if('open'in d)openRow(+d.open);
+if('copy'in d)copy(cmd(items[+d.copy]),'命令已复制');
+if('fav'in d){let x=items[+d.fav];pref.stars[id(x)]=!star(x);save();render(false);if(selected!==x.i&&scene===-2)hide()}
+if('clear'in d){scene=-1;level=0;$('source').value=$('query').value='';render();$('nav').scrollLeft=0}
+});
+$('query').oninput=()=>render();$('sort').onchange=$('source').onchange=()=>render();
+$('help').onclick=()=>$('guide').showModal();
+$('resetprefs').onclick=()=>{if(confirm('恢复全部技能的默认重要程度？收藏和已编辑的提示词会保留。')){pref.ranks={};save();render();$('guide').close()}};
+document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;if(e.key==='Escape'&&document.body.classList.contains('show'))hide();if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){e.preventDefault();hide();$('query').focus();$('query').select()}if(e.key==='Enter'&&e.target===$('query')&&shown.length&&!e.isComposing)openRow(shown[0].i)});
+mobile.addEventListener('change',hide);render()
+</script>
+</html>

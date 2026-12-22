@@ -1,11 +1,12 @@
 ﻿# ==================================================
-# Codex Skills and Plugins Reconciler V1.4.0
+# Codex Skills and Plugins Reconciler V1.5.0
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
 param(
     [switch]$CheckOnly,
     [switch]$SkillsOnly,
+    [switch]$SkipDesktopShortcuts,
     [switch]$NoPause
 )
 
@@ -264,6 +265,11 @@ try {
         Invoke-ChildScript `
             -ScriptPath $LocalizationPath `
             -Arguments @("-NoPause")
+        $referenceArgs = @{ Update = $true }
+        if (-not $SkipDesktopShortcuts) {
+            $referenceArgs.DesktopRoot = [Environment]::GetFolderPath('DesktopDirectory')
+        }
+        & (Join-Path $PSScriptRoot 'lib\skill_reference.ps1') @referenceArgs
     }
 
     Write-Host ""
