@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Skills and Plugins Reconciler V1.3.0
+# Codex Skills and Plugins Reconciler V1.3.1
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -153,6 +153,14 @@ function Sync-Plugins {
     # Register upstream marketplaces only when a dependent plugin is missing.
     # Existing local marketplace registrations remain untouched.
     $InstalledIds = @(Get-InstalledPluginIds)
+    # A transient partial list must not trigger unnecessary account plugin installs.
+    $Unconfirmed = @($Manifest.managedPlugins | Where-Object {
+        $_ -like '*@openai-curated-remote' -and $_ -notin $InstalledIds
+    })
+    if ($Unconfirmed.Count) {
+        Write-Host '首次查询未找到部分远程插件，正在复查账户插件列表。'
+        $InstalledIds = @(Get-InstalledPluginIds)
+    }
     foreach ($Marketplace in @($Manifest.pluginMarketplaces)) {
         if ($null -eq $Marketplace) { continue }
         $MissingForMarketplace = @($Manifest.managedPlugins | Where-Object {

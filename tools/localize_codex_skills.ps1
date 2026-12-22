@@ -1,5 +1,5 @@
 ﻿# ==============================================
-# Codex Skills and Plugins Chinese UI Localizer V1.1.5
+# Codex Skills and Plugins Chinese UI Localizer V1.1.6
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==============================================
 
@@ -532,8 +532,10 @@ try {
         -Raw `
         -Encoding UTF8 |
         ConvertFrom-Json
+    $managed = Get-Content (Join-Path $PSScriptRoot 'config\codex_capabilities.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    # Snapshot UI files belong to managed_skills.py and must match the tracked sources.
+    $snapshotNames = @($managed.skills | Where-Object type -eq 'snapshot' | ForEach-Object { $_.name })
     if ($GlobalSkillsOnly) {
-        $managed = Get-Content (Join-Path $PSScriptRoot 'config\codex_capabilities.json') -Raw -Encoding UTF8 | ConvertFrom-Json
         $SkillId = @(
             foreach ($entry in $managed.skills) {
                 if ($entry.type -eq 'snapshot') { continue }
@@ -569,6 +571,7 @@ try {
     $FoundSkillKeys = @{}
 
     foreach ($Target in @(Get-CurrentSkillTargets)) {
+        if ($Target.Scope -eq 'user' -and $Target.SkillName -in $snapshotNames) { continue }
         if ($GlobalSkillsOnly -and $Target.Scope -ne 'user') { continue }
         $ExactKey = [string]::Concat(
             [string]$Target.Owner,
