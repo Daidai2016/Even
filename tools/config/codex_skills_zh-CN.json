@@ -1263,6 +1263,126 @@
       "defaultPrompt": "使用 $create-statusline 给 Codex CLI 配置一个显示当前模型和工作目录的状态栏。"
     },
     {
+      "name": "cli-anything",
+      "displayName": "软件命令行封装 (cli-anything)【开发工具】",
+      "shortDescription": "为图形软件创建命令行接口，检查参数、输出和自动化测试。",
+      "defaultPrompt": "使用 $cli-anything 分析目标软件的操作流程，设计可测试的命令行接口。"
+    },
+    {
+      "name": "openmontage",
+      "displayName": "视频策划与剪辑 (openmontage)【视频制作】",
+      "shortDescription": "用本机 OpenMontage 规划分镜、编排素材、制作视频并检查成片。",
+      "defaultPrompt": "使用 $openmontage 根据我的素材规划一段 30 秒视频，先给出分镜和本地制作方案。"
+    },
+    {
+      "name": "agent-reach",
+      "displayName": "跨平台内容读取 (agent-reach)【信息检索】",
+      "shortDescription": "只读获取公开帖子、评论和视频字幕，检查各平台的可用状态。",
+      "defaultPrompt": "使用 $agent-reach 读取我提供的公开链接，概括主要观点并附上来源。"
+    },
+    {
+      "name": "caveman",
+      "displayName": "精简回答 (caveman)【文档写作】",
+      "shortDescription": "先给结论，省去套话，保留关键事实、命令、限制和风险。",
+      "defaultPrompt": "使用 $caveman 用简短中文回答我的问题，保留必要的技术细节。"
+    },
+    {
+      "name": "graphify",
+      "displayName": "项目知识图谱 (graphify)【代码开发】",
+      "shortDescription": "把代码和文档整理为知识图谱，查询模块依赖和函数调用路径。",
+      "defaultPrompt": "使用 $graphify 分析当前项目的模块关系，优先使用已有图谱并标出关键文件。"
+    },
+    {
+      "name": "brainstorming",
+      "displayName": "需求梳理与方案设计 (brainstorming)【代码开发】",
+      "shortDescription": "在动手前厘清目标、约束和验收标准，比较可行方案。",
+      "defaultPrompt": "使用 $brainstorming 帮我梳理这个需求，逐项确认关键取舍并整理设计方案。"
+    },
+    {
+      "name": "diagnosing-superpowers",
+      "displayName": "工作流程诊断 (diagnosing-superpowers)【工具管理】",
+      "shortDescription": "复盘 Superpowers 会话，找出重复劳动、遗漏步骤或偏离计划的原因。",
+      "defaultPrompt": "使用 $diagnosing-superpowers 根据这段会话找出执行偏差，并给出下一次可用的改进建议。"
+    },
+    {
+      "name": "dispatching-parallel-agents",
+      "displayName": "并行任务分派 (dispatching-parallel-agents)【代码开发】",
+      "shortDescription": "识别可以独立处理的问题，分派给多个智能体并汇总结果。",
+      "defaultPrompt": "使用 $dispatching-parallel-agents 将这些独立问题分给多个智能体并行调查，汇总结论和证据。"
+    },
+    {
+      "name": "executing-plans",
+      "displayName": "按计划执行 (executing-plans)【代码开发】",
+      "shortDescription": "在当前会话逐项落实已确认的计划，验证结果并报告阻碍。",
+      "defaultPrompt": "使用 $executing-plans 在当前会话执行已确认的计划，逐项验证并说明剩余问题。"
+    },
+    {
+      "name": "finishing-a-development-branch",
+      "displayName": "开发分支收尾 (finishing-a-development-branch)【代码开发】",
+      "shortDescription": "检查测试结果和分支状态，列出合并、提审、保留等收尾选项。",
+      "defaultPrompt": "使用 $finishing-a-development-branch 检查当前分支是否可以交付，列出收尾选项供我选择。"
+    },
+    {
+      "name": "receiving-code-review",
+      "displayName": "评估审查意见 (receiving-code-review)【代码开发】",
+      "shortDescription": "对照代码和测试核实审查反馈，区分必要修复和待澄清问题。",
+      "defaultPrompt": "使用 $receiving-code-review 逐条核实这些审查意见，说明采纳依据和需要澄清的地方。"
+    },
+    {
+      "name": "requesting-code-review",
+      "displayName": "发起代码审查 (requesting-code-review)【代码开发】",
+      "shortDescription": "组织对实现结果的审查，检查需求遗漏、回归风险和测试缺口。",
+      "defaultPrompt": "使用 $requesting-code-review 请审查本次改动，按严重程度列出问题、文件位置和验证建议。"
+    },
+    {
+      "name": "subagent-driven-development",
+      "displayName": "子智能体协作开发 (subagent-driven-development)【代码开发】",
+      "shortDescription": "按计划把独立任务交给子智能体，逐项核对需求和代码质量。",
+      "defaultPrompt": "使用 $subagent-driven-development 让子智能体分项执行已确认的计划，每项完成后核对需求和代码质量。"
+    },
+    {
+      "name": "systematic-debugging",
+      "displayName": "系统排错 (systematic-debugging)【代码开发】",
+      "shortDescription": "复现故障、收集证据并定位根因，验证修复是否有效。",
+      "defaultPrompt": "使用 $systematic-debugging 分析这次报错，先定位根因，再给出最小修复和验证结果。"
+    },
+    {
+      "name": "test-driven-development",
+      "displayName": "测试驱动开发 (test-driven-development)【代码开发】",
+      "shortDescription": "先写失败测试，再完成最小实现，最后重构并运行回归测试。",
+      "defaultPrompt": "使用 $test-driven-development 先用失败测试复现这个问题，再做最小修复并验证。"
+    },
+    {
+      "name": "using-git-worktrees",
+      "displayName": "隔离开发工作区 (using-git-worktrees)【代码开发】",
+      "shortDescription": "用 Git 工作树隔离开发任务，检查目录安全性和初始测试状态。",
+      "defaultPrompt": "使用 $using-git-worktrees 为这个功能准备独立的 Git 工作树，检查初始状态并保留当前改动。"
+    },
+    {
+      "name": "using-superpowers",
+      "displayName": "技能选择与使用 (using-superpowers)【工具管理】",
+      "shortDescription": "根据当前任务选择合适的 Superpowers 技能，说明使用顺序。",
+      "defaultPrompt": "使用 $using-superpowers 根据我的任务选择适用的技能，说明先做什么以及如何验收。"
+    },
+    {
+      "name": "verification-before-completion",
+      "displayName": "交付前验证 (verification-before-completion)【代码开发】",
+      "shortDescription": "在宣布完成前运行必要检查，用实际结果说明通过项和未验证项。",
+      "defaultPrompt": "使用 $verification-before-completion 逐项核对验收条件，列出实际运行的检查、结果和未验证部分。"
+    },
+    {
+      "name": "writing-plans",
+      "displayName": "编写实施计划 (writing-plans)【代码开发】",
+      "shortDescription": "把已确认的需求拆成可执行步骤，标明涉及文件、测试和验收条件。",
+      "defaultPrompt": "使用 $writing-plans 根据这份需求编写实施计划，列出每一步的修改范围和验证方法。"
+    },
+    {
+      "name": "writing-skills",
+      "displayName": "编写与验证技能 (writing-skills)【工具管理】",
+      "shortDescription": "编写或改进技能说明，用实际任务验证触发条件和执行效果。",
+      "defaultPrompt": "使用 $writing-skills 为这个工作流程设计一个 Codex 技能，并用代表性任务验证。"
+    },
+    {
       "name": "diagram-design",
       "displayName": "专业图表设计 (diagram-design)【视觉设计】",
       "shortDescription": "制作或转换架构图、流程图、时序图、数据图等可交付的专业图表。",

@@ -1,12 +1,13 @@
 ﻿# ==============================================
-# Codex Skills and Plugins Chinese UI Localizer V1.1.2
+# Codex Skills and Plugins Chinese UI Localizer V1.1.4
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==============================================
 
 param(
     [switch]$CheckOnly,
     [string]$RestoreFrom,
-    [switch]$NoPause
+    [switch]$NoPause,
+    [string[]]$SkillId
 )
 
 $ErrorActionPreference = "Stop"
@@ -69,6 +70,20 @@ function Get-SkillName {
 }
 
 
+function Get-UserSkillFiles {
+    param([string]$Root)
+
+    $Files = @(Get-ChildItem -LiteralPath $Root -Filter "SKILL.md" -File -Recurse)
+    # Windows PowerShell skips junctions during recursion. Only follow the known local checkout.
+    $Bundle = Get-Item -LiteralPath (Join-Path $Root "superpowers") -ErrorAction SilentlyContinue
+    $Expected = Join-Path $UserProfilePath ".codex\superpowers\skills"
+    if ($Bundle.LinkType -eq "Junction" -and @($Bundle.Target)[0] -eq $Expected) {
+        $Files += @(Get-ChildItem -Path (Join-Path $Bundle.FullName "*\SKILL.md") -File)
+    }
+    $Files | Sort-Object FullName -Unique
+}
+
+
 function Get-CurrentSkillTargets {
     $Targets = @()
 
@@ -89,7 +104,7 @@ function Get-CurrentSkillTargets {
     }
 
     if (Test-Path -LiteralPath $SkillsRoot -PathType Container) {
-        foreach ($Directory in (Get-ChildItem -LiteralPath $SkillsRoot -Filter "SKILL.md" -File -Recurse | ForEach-Object { $_.Directory })) {
+        foreach ($Directory in (Get-UserSkillFiles -Root $SkillsRoot | ForEach-Object { $_.Directory })) {
             if ($Directory.FullName.StartsWith($SystemSkillsRoot + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
                 continue
             }
@@ -109,7 +124,7 @@ function Get-CurrentSkillTargets {
     }
 
     if (Test-Path -LiteralPath $AgentsSkillsRoot -PathType Container) {
-        foreach ($Directory in (Get-ChildItem -LiteralPath $AgentsSkillsRoot -Filter "SKILL.md" -File -Recurse | ForEach-Object { $_.Directory })) {
+        foreach ($Directory in (Get-UserSkillFiles -Root $AgentsSkillsRoot | ForEach-Object { $_.Directory })) {
             $SkillName = Get-SkillName -SkillPath $Directory.FullName
 
             if ($null -ne $SkillName) {
@@ -516,6 +531,10 @@ try {
         -Raw `
         -Encoding UTF8 |
         ConvertFrom-Json
+    if ($SkillId) {
+        $Catalog.skills = @($Catalog.skills | Where-Object { $_.name -in $SkillId })
+        $Catalog.plugins = @()
+    }
     $SkillTranslations = @{}
 
     foreach ($Translation in $Catalog.skills) {
