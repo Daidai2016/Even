@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Workstation One-click Sync V1.1.1
+# Codex Workstation One-click Sync V1.2.0
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -80,6 +80,10 @@ try {
             Write-Host '新克隆或部署不完整，正在配置本机。' -ForegroundColor Cyan
             Invoke-SyncScript -ScriptPath (Join-Path $PSScriptRoot 'setup_codex_design_workstation.ps1') -Arguments @('-NoPause')
         }
+    }
+    if (!$CheckOnly -and !$SkipRepositoryUpdate) {
+        & python.exe -I -B (Join-Path $PSScriptRoot 'lib\skill_preferences.py')
+        if ($LASTEXITCODE -ne 0) { throw '技能部署已完成，速查表偏好同步未完成。' }
     }
     Write-Host '完成。如有新能力，请重新打开 Codex。' -ForegroundColor Green
 }

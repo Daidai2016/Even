@@ -27,7 +27,7 @@ article{border:1px solid var(--line);border-radius:16px;background:white;align-s
 <dialog id="guide"><div class="line spread"><h2>使用说明</h2><button class="outline" onclick="this.closest('dialog').close()">关闭</button></div>
 <p><b>查找</b>　按 / 聚焦搜索框。用空格组合关键词，可同时筛选场景、重要程度和来源。点星标可收藏。</p>
 <p><b>调用</b>　复制命令、提示词正文或含命令的完整提示词，粘贴到 Codex。输入 $ 后从菜单确认技能。同名入口请核对来源和版本，纯文本命令不能锁定插件版本。附图、文件和上下文需自行提供。</p>
-<p><b>重要程度</b>　核心、常用、专项是按日常设计与办公场景给出的建议，非使用频次统计。可在详情中修改，和收藏一起保存在当前浏览器。同步后刷新本页即可，同一浏览器配置和页面路径下，插件升级会保留偏好。提示词编辑仅在本次打开期间保留。</p>
+<p><b>重要程度</b>　核心、常用、专项是按日常设计与办公场景给出的建议，非使用频次统计。可在详情中修改，和收藏一起保存在当前浏览器。工具箱 3 会通过独立分支同步到其他电脑，仓库读者可见技能 ID、偏好及修改时间。提示词编辑仅在本次打开期间保留。</p>
 <p><b>范围</b>　由一键部署与同步更新的本机安装目录快照，含系统技能和插件缓存。缓存可能包含不同版本，是否可调用以当前会话菜单、插件启用状态和授权为准。页面只复制文字，不执行命令。</p><button class="outline" id="resetprefs" style="margin-top:18px">恢复默认重要程度</button></dialog>
 <dialog id="manual"><h2>请手动复制</h2><p>浏览器限制了剪贴板访问。按 Ctrl+C 或长按选中文字复制。</p><textarea readonly id="fallback"></textarea><button class="primary" onclick="this.closest('dialog').close()">完成</button></dialog>
 <div id="toast" role="status" hidden></div>
@@ -39,9 +39,17 @@ const icon=n=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[n]+'
 document.querySelectorAll('[data-i]').forEach(a=>{a.innerHTML=icon(a.dataset.i);a.style.display='flex'});
 const colors=['09685a d9f1ea','a4532a ffead9','7052ab eee8ff','a84269 ffe6f0','285ca7 e4edff','446083 e8eff6','00716d ddf4f3','7348a2 f2e8ff','345aa7 e7edfe','9b6409 fff1cc','5b6c70 eaf0f2','a34257 fce7eb'];
 const labels=['全部','核心','常用','专项'],alias=['聊天 翻译 中文 英文 问答 写作 文案 提示词','修图 海报 平面 视觉 生图 图片 图像 字体','UI UX 原型 交互 网页 前端','视频 配音 剪辑 音频 动效 动画','PPT 幻灯片 演示 图表','办公 文档 协作','数据 分析 表格','检索 搜索 自动化','代码 开发 排错 调试','任务 计划 效率 复盘','工具 设置 模型','模板 排版'];
+const syncEndpoint='';
 const key='cd-skill-desk-v1',drafts={},mobile=matchMedia('(max-width:930px)');
 let pref={stars:{},ranks:{}},scene=-1,level=0,selected=-1,shown=[],timer,returnTo;
-try{const a=JSON.parse(localStorage.getItem(key));if(a?.stars&&a?.ranks)pref=a}catch{}
+let storageOK=true;
+try{
+ const a=JSON.parse(localStorage.getItem(key));
+ if(a!==null){
+  if(!a?.stars||!a?.ranks)throw Error();
+  pref=a;
+ }
+}catch{storageOK=false}
 const source=x=>['全局','系统'].includes(x.s)?x.s:'插件';
 const origin=x=>x.s==='app-69312da8e4dc81919370cb86fd172b6c'?'Adobe':x.s;
 const text=x=>origin(x)+(x.v?' · '+x.v:'');
@@ -54,7 +62,7 @@ function migratePreferences(){
   if(!x.v) continue;
   const prefix=x.s+'/'+x.n+'/',stable=id(x);
   for(const map of [pref.stars,pref.ranks]){
-   if(Object.hasOwn(map,stable)) continue;
+   if(Object.hasOwn(map,stable)||(map===pref.ranks&&pref.clocks?.ranks?.[stable])) continue;
    const exact=prefix+x.v;
    // Visualize shipped twice in the original page, under two marketplaces.
    const legacyVersion=x.s==='visualize'&&x.n==='visualize'
@@ -78,7 +86,67 @@ const dup=new Set(items.filter((x,i)=>items.findIndex(y=>y.n===x.n)!==i).map(x=>
 const norm=s=>s.toLowerCase().replace(/[\s\-_·]/g,'');
 items.forEach((x,i)=>{x.i=i;x.q=norm([x.n,cmd(x),x.t,x.d,x.p,x.s,text(x),cats[x.c],source(x),alias[x.c],x.s+':'+x.n].join(' '))});
 function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,1900)}
-function save(){try{localStorage.setItem(key,JSON.stringify(pref));return true}catch{toast('浏览器限制存储，偏好仅本次有效');return false}}
+function save(){try{if(!storageOK)throw Error();localStorage.setItem(key,JSON.stringify(pref));return true}catch{toast('浏览器限制存储，偏好仅本次有效');return false}}
+// A zero rank restores the default. Store the change time even after a reset.
+function change(field,k,value){
+ const clocks=pref.clocks??={stars:{},ranks:{}};
+ const map=clocks[field];
+ map[k]=Math.max(Date.now(),(map[k]||0)+1);
+ if(field==='ranks'&&value===0)delete pref.ranks[k];
+ else pref[field][k]=value;
+}
+function snapshot(){
+ const out={stars:{},ranks:{}};
+ for(const x of items){
+  const k=id(x);
+  for(const field of ['stars','ranks']){
+   const stamp=pref.clocks?.[field]?.[k];
+   if(stamp||Object.hasOwn(pref[field],k)){
+    out[field][k]=[stamp||1,pref[field][k]??(field==='stars'?false:0)];
+   }
+  }
+ }
+ return out;
+}
+async function syncPreferences(){
+ const status=document.createElement('div');
+ status.setAttribute('role','status');
+ status.style.cssText='position:fixed;z-index:99;top:8px;left:50%;transform:translateX(-50%);padding:12px 20px;background:#173d3d;color:white;border-radius:12px;min-width:250px;text-align:center';
+ document.body.append(status);
+ status.textContent='正在同步收藏和重要程度…';
+ const send=async(path,body)=>{
+  const response=await fetch(syncEndpoint+path,{method:'POST',headers:{'Content-Type':'application/json'},
+   credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',body:JSON.stringify(body)});
+  if(!response.ok)throw Error();
+  return response.json();
+ };
+ try{
+  if(!storageOK)throw Error();
+  const remote=await send('',snapshot());
+  // Keep edits made while the remote round-trip was in flight.
+  const current=snapshot();
+  const clocks=pref.clocks??={stars:{},ranks:{}};
+  let pending=false;
+  for(const field of ['stars','ranks']){
+   for(const x of items){
+    const k=id(x),pair=remote[field][k];
+    if((current[field][k]?.[0]||0)>(pair?.[0]||0)){pending=true;continue}
+    if(!pair)continue;
+    const [stamp,value]=pair;
+    clocks[field][k]=stamp;
+    if(field==='ranks'&&value===0)delete pref.ranks[k];
+    else pref[field][k]=value;
+   }
+  }
+  if(!save())throw Error();
+  render(false);
+  await send('/saved',{});
+  status.textContent=pending?'已合并。同步期间的新修改将在下次上传。':'收藏和重要程度已同步';
+ }catch{
+  status.textContent='偏好未确认同步，请查看工具箱提示后重试。';
+ }
+ setTimeout(()=>status.remove(),7000);
+}
 function match(x,q){return (!level||rank(x)===level)&&(!$('source').value||source(x)===$('source').value)&&q.every(s=>x.q.includes(s))}
 function fav(x){return '<button class="star '+(star(x)?'yes':'')+'" data-fav="'+x.i+'" aria-pressed="'+star(x)+'" title="'+(star(x)?'取消收藏':'收藏')+'" aria-label="收藏 '+esc(x.t)+'">'+icon('star')+'</button>'}
 function render(reset=true){
@@ -107,7 +175,7 @@ $('restore').onclick=()=>{delete drafts[x.i];$('prompt').value=x.p};
 $('only').onclick=()=>{const t=$('prompt').value.trim();t?copy(t,'提示词正文已复制'):toast('请先填写提示词')};
 $('copyAll').onclick=()=>{let p=$('prompt').value.trim();if(!p){toast('请先填写提示词');return}
 let hint=same?'请使用'+(x.v?origin(x)+' 插件':'全局')+'中的「'+x.t+'」。':'';copy(cmd(x)+' '+hint+(p.startsWith(cmd(x)+' ')?p.slice(cmd(x).length+1):p),'完整提示词已复制')};
-$('priority').onchange=e=>{pref.ranks[id(x)]=+e.target.value;save();render(false);if(selected!==x.i)hide();else $('results').querySelector('.active')?.scrollIntoView({block:'nearest'})};
+$('priority').onchange=e=>{change('ranks',id(x),+e.target.value);save();render(false);if(selected!==x.i)hide();else $('results').querySelector('.active')?.scrollIntoView({block:'nearest'})};
 el.scrollTop=0
 }
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg);return}catch{}
@@ -119,13 +187,14 @@ let d=b.dataset;if('cat'in d){scene=+d.cat;render();if(innerWidth<=650)$('nav').
 if('l'in d){level=+d.l;render()}
 if('open'in d)openRow(+d.open);
 if('copy'in d)copy(cmd(items[+d.copy]),'命令已复制');
-if('fav'in d){let x=items[+d.fav];pref.stars[id(x)]=!star(x);save();render(false);if(selected!==x.i&&scene===-2)hide()}
+if('fav'in d){let x=items[+d.fav];change('stars',id(x),!star(x));save();render(false);if(selected!==x.i&&scene===-2)hide()}
 if('clear'in d){scene=-1;level=0;$('source').value=$('query').value='';render();$('nav').scrollLeft=0}
 });
 $('query').oninput=()=>render();$('sort').onchange=$('source').onchange=()=>render();
 $('help').onclick=()=>$('guide').showModal();
-$('resetprefs').onclick=()=>{if(confirm('恢复全部技能的默认重要程度？收藏和已编辑的提示词会保留。')){pref.ranks={};save();render();$('guide').close()}};
+$('resetprefs').onclick=()=>{if(confirm('恢复全部技能的默认重要程度？收藏和已编辑的提示词会保留。')){for(const x of items)if(Object.hasOwn(pref.ranks,id(x)))change('ranks',id(x),0);save();render();$('guide').close()}};
 document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;if(e.key==='Escape'&&document.body.classList.contains('show'))hide();if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){e.preventDefault();hide();$('query').focus();$('query').select()}if(e.key==='Enter'&&e.target===$('query')&&shown.length&&!e.isComposing)openRow(shown[0].i)});
-mobile.addEventListener('change',hide);render()
+mobile.addEventListener('change',hide);render();
+if(syncEndpoint)syncPreferences();
 </script>
 </html>

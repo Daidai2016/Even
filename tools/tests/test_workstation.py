@@ -173,6 +173,8 @@ class WorkstationEntry(Lab):
         self.copy("tools/configure_repository_git.ps1")
         self.copy("tools/setup_codex_design_workstation.ps1")
         self.copy("tools/config/shortcut_config.json")
+        put(self.repo / "tools/lib/skill_preferences.py",
+            "import os\nfrom pathlib import Path\nPath(os.environ['LAB_LOG']).with_suffix('.sync').touch()\n")
         entry = self.copy("tools/sync_codex_workstation.ps1")
         body = entry.read_text("utf-8-sig")
         desktop = "[Environment]::GetFolderPath('DesktopDirectory')"
@@ -221,9 +223,11 @@ $link.Save()
         self.assertEqual(self.run_entry(ok=False), ["git_sync -NoPause", "validate_repository -NoPause"])
         self.assertFalse((self.repo / ".git/hooks/pre-commit").exists())
         self.assertFalse((self.lab / "Desktop").exists())
+        self.assertFalse(self.log.with_suffix(".sync").exists())
 
     def test_first_setup_repeat_and_damaged_hook(self):
         self.assertTrue(any(x.startswith("create_desktop_shortcuts") for x in self.run_entry()))
+        self.assertTrue(self.log.with_suffix(".sync").exists())
         self.assertEqual(self.git("config", "--local", "core.safecrlf").strip(), b"true")
         self.assertEqual(self.run_entry(), ["git_sync -NoPause", "sync_codex_capabilities -NoPause"])
         (self.repo / ".git/hooks/pre-push").unlink()
