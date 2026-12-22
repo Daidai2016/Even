@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Skills and Plugins Reconciler V1.3.1
+# Codex Skills and Plugins Reconciler V1.4.0
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -201,24 +201,17 @@ function Sync-Plugins {
 }
 
 
-function Show-OptionalCommandStatus {
-    param([object]$Manifest)
+function Sync-SkillCommands {
+    param([string]$Mode)
 
-    foreach ($CommandName in @($Manifest.optionalCommands)) {
-        $Command = Get-Command `
-            ([string]$CommandName) `
-            -ErrorAction SilentlyContinue |
-            Select-Object -First 1
-
-        if ($null -eq $Command) {
-            Write-Host (
-                "  可选命令未安装：$CommandName；对应 Skill 需要时再配置。"
-            ) -ForegroundColor Yellow
-        }
-        else {
-            Write-Host "  可选命令可用：$CommandName" -ForegroundColor DarkGray
-        }
+    Write-Host "核验 Skill 命令" -ForegroundColor Cyan
+    if ($Mode -eq 'apply') {
+        . $ProxyGuardPath
+        $guard = Test-GitHubProxyGuard -ProjectPath $ProjectPath
+        if (!$guard.Success) { throw $guard.Message }
     }
+    & python.exe -I -B (Join-Path $PSScriptRoot 'lib\skill_commands.py') $Mode
+    if ($LASTEXITCODE -ne 0) { throw 'Skill 命令未全部就绪，请检查命令版本、网络和 PATH。' }
 }
 
 
@@ -252,6 +245,7 @@ try {
     $uiArgs = @('-GlobalSkillsOnly','-NoPause')
     if ($CheckOnly) { $uiArgs += '-CheckOnly' }
     Invoke-ChildScript -ScriptPath $LocalizationPath -Arguments $uiArgs
+    Sync-SkillCommands -Mode $Mode
     if ($SkillsOnly) {
         Write-Host "Skill 同步完成。" -ForegroundColor Green
         exit 0
@@ -271,10 +265,6 @@ try {
             -ScriptPath $LocalizationPath `
             -Arguments @("-NoPause")
     }
-
-    Write-Host ""
-    Write-Host "检查可选命令" -ForegroundColor Cyan
-    Show-OptionalCommandStatus -Manifest $Manifest
 
     Write-Host ""
     Write-Host "Codex Skills 与插件同步完成。" -ForegroundColor Green

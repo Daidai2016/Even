@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Design First Workstation Setup V1.1.0
+# Codex Design First Workstation Setup V1.1.1
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -89,7 +89,7 @@ try {
     Write-Host "项目目录：$ProjectPath"
     Write-Host "模式：$(if ($CheckOnly) { '只读检查' } else { '首次部署' })"
     Write-Host ""
-    Write-Host "本工具不会安装系统软件、提交或推送；缺失 Skill 仅通过当前有效代理从 GitHub 获取。" `
+    Write-Host "将补装缺失的用户命令和技能，GitHub 访问使用当前代理。不会提交或推送。" `
         -ForegroundColor DarkGray
 
     Invoke-SetupStep `

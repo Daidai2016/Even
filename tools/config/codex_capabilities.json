@@ -125,11 +125,11 @@
     "visualize@openai-bundled",
     "infinite-canvas@infinite-canvas-local"
   ],
-  "optionalCommands": [
-    "browser-use",
-    "dws",
-    "firecrawl"
-  ],
+  "skillCommands": {
+    "browser-use": "1.0.6",
+    "dws": "1.0.73",
+    "firecrawl": "1.32.0"
+  },
   "pluginMarketplaces": [
     { "name": "infinite-canvas-local", "source": "https://github.com/basketikun/infinite-canvas.git", "sparse": [ ".agents/plugins", "plugins/infinite-canvas" ] }
   ]
