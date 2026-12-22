@@ -1,0 +1,231 @@
+"""Cross-profile deployment exercises with local transports and synthetic upstreams."""
+import json
+from pathlib import Path
+from offline_lab import Lab, ROOT, put, copy_guard
+
+
+def files(folder):
+    return {p.relative_to(folder): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
+
+
+class Deployment(Lab):
+    def setUp(self):
+        super().setUp()
+        names = self.git("ls-files", "-z", "--", "AI_Skills", cwd=ROOT).decode().split("\0")
+        for path in filter(None, names):
+            self.copy(path)
+        self.copy("tools/lib/managed_skills.py")
+        self.copy("tools/lib/global_skills.py")
+        catalog = self.copy("tools/config/codex_capabilities.json")
+        self.cfg = json.loads(catalog.read_text("utf8"))
+        self.install = Path(self.env["USERPROFILE"]) / ".codex/skills"
+        self.local = Path(self.env["CODEX_DESIGN_LOCAL"])
+        self.commit("skill sources")
+
+    def test_two_profiles_and_repeat(self):
+        second = self.lab / "other computer"
+        other = self.profile("B")
+        self.git("clone", "--no-local", str(self.repo), str(second))
+        snapshots = [x for x in self.cfg["skills"] if x["type"] == "snapshot"]
+        self.assertEqual(len(snapshots), 8)
+        for repo, env in ((self.repo, self.env), (second, other)):
+            dest = Path(env["USERPROFILE"]) / ".codex/skills"
+            self.script("managed_skills", "check", cwd=repo, env=env, ok=False)
+            self.assertFalse(dest.exists())
+            self.assertFalse((repo / "plugins").exists())
+            self.script("managed_skills", "apply", cwd=repo, env=env)
+            for item in snapshots:
+                self.assertEqual(files(repo / item["sourcePath"]), files(dest / item["name"]))
+            state = repo / ".git/design-packages.json"
+            package = files(repo / "plugins")
+            self.assertEqual(len(json.loads(state.read_bytes())), len(package))
+            self.assertGreater(len(package), 0)
+            before = files(dest.parent.parent)
+            self.script("managed_skills", "check", cwd=repo, env=env)
+            self.script("managed_skills", "apply", cwd=repo, env=env)
+            self.assertEqual(before, files(dest.parent.parent))
+            self.assertEqual(package, files(repo / "plugins"))
+        self.assertEqual(files(self.install), files(Path(other["USERPROFILE"]) / ".codex/skills"))
+        self.assertEqual(files(self.repo / "plugins"), files(second / "plugins"))
+
+    def test_backup_conflict_and_manual_copy(self):
+        self.script("managed_skills", "apply")
+        name = "promote-creative-workflow"
+        src = self.repo / "AI_Skills" / name / "SKILL.md"
+        dst = self.install / name / "SKILL.md"
+        note = put(dst.parent / "private.txt", "personal")
+        old = dst.read_bytes()
+        put(src, old + b"\nrevision 2\n")
+        self.script("managed_skills", "apply")
+        self.assertEqual(dst.read_bytes(), src.read_bytes())
+        saved = list(self.local.glob("备份/技能同步/*/" + name + "/SKILL.md"))
+        self.assertEqual([f.read_bytes() for f in saved], [old])
+        put(dst, b"local edits")
+        put(src, old + b"\nrevision 3\n")
+        self.script("managed_skills", "apply", ok=False)
+        self.assertEqual(dst.read_bytes(), b"local edits")
+        self.assertEqual(note.read_bytes(), b"personal")
+        package = self.repo / "plugins/codex-design-workflows/skills" / name / "SKILL.md"
+        put(package, b"edited package")
+        self.script("managed_skills", "package", ok=False)
+        self.assertEqual(package.read_bytes(), b"edited package")
+
+    def test_global_policy_and_missing_remote(self):
+        self.script("managed_skills", "apply")
+        # Existing public skills are synthetic offline fixtures; never contact an upstream.
+        for item in self.cfg["skills"]:
+            if item["type"] != "github":
+                continue
+            for sub, skill in {"": item.get("id", item["name"]), **item.get("nested", {})}.items():
+                put(self.install / item["name"] / sub / "SKILL.md",
+                    f"---\nname: {skill}\ndescription: offline\n---\npersonal edits\n")
+        self.script("global_skills", "apply")
+        self.script("global_skills", "check")
+        self.script("managed_skills", "check")
+        skills = list(self.install.rglob("SKILL.md"))
+        self.assertEqual(len(skills), 71)
+        self.assertEqual(set(self.cfg["automaticSkills"]), {"openmontage", "systematic-debugging"})
+        for path in skills:
+            ui = path.parent / "agents/openai.yaml"
+            manual = ui.exists() and b"allow_implicit_invocation: false" in ui.read_bytes()
+            self.assertEqual(manual, path.parent.name not in self.cfg["automaticSkills"], path)
+        public = next(x for x in self.cfg["skills"] if x["type"] == "github")
+        folder = self.install / public["name"]
+        self.assertIn(b"personal edits", (folder / "SKILL.md").read_bytes())
+        folder.rename(self.lab / "held")
+        self.cmd_missing_proxy()
+
+    def cmd_missing_proxy(self):
+        import subprocess
+        import sys
+        r = subprocess.run([sys.executable, "-I", "-B", "tools/lib/global_skills.py", "apply"],
+                           cwd=self.repo, env=self.env, capture_output=True, timeout=30)
+        self.assertEqual(r.returncode, 3, r.stderr)
+
+    def test_legacy_conflict(self):
+        legacy = self.install.parents[1] / ".agents/skills/dws"
+        one = put(legacy / "SKILL.md", "personal legacy")
+        two = put(self.install / "dws/SKILL.md", "different version")
+        self.script("global_skills", "apply", ok=False)
+        self.assertEqual(one.read_bytes(), b"personal legacy")
+        self.assertEqual(two.read_bytes(), b"different version")
+
+
+class Sync(Lab):
+    def setUp(self):
+        super().setUp()
+        script = self.copy("tools/git_sync.ps1")
+        body = script.read_text("utf-8-sig")
+        expected = r"^https://github\.com/Daidai2016/Even(?:\.git)?/?$"
+        self.assertEqual(body.count(expected), 1)
+        # Permit only the temporary sibling, retaining the real branch and divergence checks.
+        script.write_text(body.replace(expected, r"^\.\./source$"), encoding="utf-8-sig")
+        put(self.repo / "tools/lib/github_proxy_guard.ps1",
+            "function Assert-GitHubProxy {param($ProjectPath) return @{Success=(!$env:LAB_DENY)}}")
+        self.commit("sync")
+        self.peer = self.lab / "source"
+        self.git("clone", "--no-local", str(self.repo), str(self.peer))
+        self.git("remote", "add", "origin", "../source")
+        self.base = self.head()
+
+    def advance(self, repo):
+        put(repo / "revision.txt", repo.name)
+        self.commit("advance", repo)
+
+    def test_fast_forward_and_noop(self):
+        self.advance(self.peer)
+        self.ps("git_sync", "-CheckOnly")
+        self.assertEqual(self.head(), self.base)
+        self.ps("git_sync")
+        self.assertEqual(self.head(), self.head(self.peer))
+        self.ps("git_sync")
+        self.assertFalse(self.git("status", "--porcelain"))
+
+    def test_dirty_branch_and_denied_proxy(self):
+        self.advance(self.peer)
+        self.ps("git_sync", env=dict(self.env, LAB_DENY="1"), ok=False)
+        self.assertFalse(self.git("branch", "-r"))
+        self.git("switch", "-c", "other")
+        self.ps("git_sync", ok=False)
+        self.git("switch", "main")
+        local = put(self.repo / "personal.txt", "unfinished")
+        self.ps("git_sync", ok=False)
+        self.assertEqual(local.read_bytes(), b"unfinished")
+        self.assertEqual(self.head(), self.base)
+
+    def test_ahead_and_divergence(self):
+        self.advance(self.repo)
+        local = self.head()
+        self.ps("git_sync", ok=False)
+        self.advance(self.peer)
+        self.ps("git_sync", ok=False)
+        self.assertEqual(self.head(), local)
+        self.assertNotEqual(self.head(), self.head(self.peer))
+
+
+class WorkstationEntry(Lab):
+    def setUp(self):
+        super().setUp()
+        copy_guard(self.repo)
+        self.copy("tools/configure_repository_git.ps1")
+        self.copy("tools/setup_codex_design_workstation.ps1")
+        self.copy("tools/config/shortcut_config.json")
+        entry = self.copy("tools/sync_codex_workstation.ps1")
+        body = entry.read_text("utf-8-sig")
+        desktop = "[Environment]::GetFolderPath('DesktopDirectory')"
+        self.assertEqual(body.count(desktop), 1)
+        entry.write_text(body.replace(desktop, "$env:LAB_DESKTOP"), encoding="utf-8-sig")
+        self.log = self.lab / "steps.txt"
+        self.env.update(LAB_LOG=str(self.log), LAB_DESKTOP=str(self.lab / "Desktop"))
+        for name in ("git_sync", "validate_repository", "sync_codex_capabilities",
+                     "install_codex_design_plugin", "localize_codex_skills",
+                     "environment_check_v2.5.1", "create_desktop_shortcuts"):
+            stub = """
+$ErrorActionPreference = 'Stop'
+$name = [IO.Path]::GetFileNameWithoutExtension($PSCommandPath)
+[IO.File]::AppendAllText($env:LAB_LOG, "$name $args" + [Environment]::NewLine)
+if ($env:LAB_FAIL -eq $name) { exit 7 }
+"""
+            if name == "sync_codex_capabilities":
+                stub += """
+if ('-CheckOnly' -notin $args) {
+    [IO.File]::WriteAllText((Join-Path $PSScriptRoot '..\\.git\\design-packages.json'), '{}')
+}
+"""
+            if name == "create_desktop_shortcuts":
+                stub += r"""
+$config = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'config\shortcut_config.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$entry = $config.shortcuts | Where-Object type -eq 'codex_capability_sync'
+$folder = Join-Path (Join-Path $env:LAB_DESKTOP $config.workspace.name) $entry.group
+[void][IO.Directory]::CreateDirectory($folder)
+$shell = New-Object -ComObject WScript.Shell
+$link = $shell.CreateShortcut((Join-Path $folder ($entry.name + '.lnk')))
+$link.TargetPath = Join-Path $PSHOME 'powershell.exe'
+$link.WorkingDirectory = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$link.Arguments = '-File "' + (Join-Path $PSScriptRoot 'sync_codex_workstation.ps1') + '"'
+$link.Save()
+"""
+            (self.repo / "tools" / (name + ".ps1")).write_text(stub, encoding="utf-8-sig")
+
+    def run_entry(self, *args, **kw):
+        put(self.log, "")
+        self.ps("sync_codex_workstation", *args, **kw)
+        return self.log.read_text("utf8").splitlines()
+
+    def test_read_only_and_stop_on_failure(self):
+        self.assertEqual(self.run_entry("-CheckOnly"), ["sync_codex_capabilities -CheckOnly -NoPause"])
+        self.env["LAB_FAIL"] = "validate_repository"
+        self.assertEqual(self.run_entry(ok=False), ["git_sync -NoPause", "validate_repository -NoPause"])
+        self.assertFalse((self.repo / ".git/hooks/pre-commit").exists())
+        self.assertFalse((self.lab / "Desktop").exists())
+
+    def test_first_setup_repeat_and_damaged_hook(self):
+        self.assertTrue(any(x.startswith("create_desktop_shortcuts") for x in self.run_entry()))
+        self.assertEqual(self.git("config", "--local", "core.safecrlf").strip(), b"true")
+        self.assertEqual(self.run_entry(), ["git_sync -NoPause", "sync_codex_capabilities -NoPause"])
+        (self.repo / ".git/hooks/pre-push").unlink()
+        self.assertTrue(any(x.startswith("create_desktop_shortcuts") for x in self.run_entry()))
+        self.script("repository_guard", "check-hooks")
+        hook = put(self.repo / ".git/hooks/pre-commit", "#!/bin/sh\n# repository_guard.py\n")
+        self.run_entry(ok=False)
+        self.assertEqual(hook.read_bytes(), b"#!/bin/sh\n# repository_guard.py\n")

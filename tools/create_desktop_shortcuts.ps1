@@ -89,7 +89,7 @@ $GitStatusScript = Join-Path `
 
 $GitPublishScript = Join-Path `
     $ToolsPath `
-    "git_publish_v2.1.2.ps1"
+    "git_publish_v2.2.0.ps1"
 
 
 $EnvironmentCheckScript = Join-Path `

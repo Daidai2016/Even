@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Workstation One-click Sync V1.1.0
+# Codex Workstation One-click Sync V1.1.1
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -19,12 +19,12 @@ function Test-WorkstationReady {
     param([string]$Root)
     $gitDir = & git.exe -C $Root rev-parse --absolute-git-dir
     if ($LASTEXITCODE -or !$gitDir) { throw '无法读取当前克隆的信息。' }
-    foreach ($hook in @('pre-commit','pre-push')) {
-        $path = Join-Path $gitDir "hooks\$hook"
-        if (!(Test-Path -LiteralPath $path -PathType Leaf) -or
-            !(Select-String -LiteralPath $path -SimpleMatch 'repository_guard.py' -Quiet -Encoding UTF8)) {
-            return $false
-        }
+    $guard = Join-Path $Root 'tools\lib\repository_guard.py'
+    if (!(Test-Path -LiteralPath $guard -PathType Leaf)) { throw '缺少仓库保护脚本。' }
+    $result = @(& python.exe -I -B $guard check-hooks)
+    if ($LASTEXITCODE -eq 2) { return $false }
+    if ($LASTEXITCODE -ne 0) {
+        throw "无法确认 Git 提交和推送保护。请核对当前克隆的钩子配置，已保留原件。$($result -join ' ')"
     }
     $config = Get-Content -LiteralPath (Join-Path $Root 'tools\config\shortcut_config.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     $entry = @($config.shortcuts | Where-Object type -eq 'codex_capability_sync')

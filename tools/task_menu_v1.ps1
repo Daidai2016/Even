@@ -5,7 +5,7 @@ $main = [ordered]@{
     '1' = @('环境、MCP 与仓库检查','validate_repository.ps1','environment_check_v2.5.1.ps1')
     '2' = @('统一代理 7897','dev_proxy_sync\proxy_menu_v1.ps1')
     '3' = @('一键部署与同步','sync_codex_workstation.ps1')
-    '4' = @('提交并推送','git_publish_v2.1.2.ps1')
+    '4' = @('提交并推送','git_publish_v2.2.0.ps1')
     '5' = @('部署与维护')
 }
 $maintenance = [ordered]@{

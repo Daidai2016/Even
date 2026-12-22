@@ -680,7 +680,8 @@ try {
         ".vscode\tasks.json",
         "tools\git_status.ps1",
         "tools\git_sync.ps1",
-        "tools\git_publish_v2.1.2.ps1",
+        "tools\git_publish_v2.2.0.ps1",
+        "tools\lib\publish_scope.py",
         "tools\configure_repository_git.ps1",
         "tools\environment_check_v2.5.1.ps1",
         "tools\validate_repository.ps1",
@@ -714,7 +715,7 @@ try {
     $PowerShellToolFiles = @(
         "tools\git_status.ps1",
         "tools\git_sync.ps1",
-        "tools\git_publish_v2.1.2.ps1",
+        "tools\git_publish_v2.2.0.ps1",
         "tools\configure_repository_git.ps1",
         "tools\environment_check_v2.5.1.ps1",
         "tools\validate_repository.ps1",

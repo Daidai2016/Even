@@ -1,0 +1,190 @@
+"""Offline release checks. Uses only disposable repositories under work/."""
+from pathlib import Path
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools/lib"))
+sys.path.insert(0, str(ROOT / "tools/tests"))
+from offline_lab import copy_guard
+import publish_scope as scope
+
+
+class Publication(unittest.TestCase):
+    def setUp(self):
+        (ROOT / "work").mkdir(exist_ok=True)
+        temp = tempfile.TemporaryDirectory(dir=ROOT / "work")
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name) / "repo"
+        self.root.mkdir()
+        self.use(patch.object(scope.guard, "ROOT", self.root))
+        self.use(patch.dict(os.environ, dict(GIT_CONFIG_COUNT="0", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+                                             GIT_ALLOW_PROTOCOL="file", GIT_TERMINAL_PROMPT="0",
+                                             CODEX_DESIGN_LOCAL=str(self.root.parent / "empty"))))
+        for name in ("GIT_INDEX_FILE", "GIT_WORK_TREE", "GIT_DIR"):
+            os.environ.pop(name, None)
+        def lab_path(arg):
+            return self.root.parent / "fixed-local" if arg == "D:/Codex_Design_Local" else Path(arg)
+        self.use(patch.object(scope.guard, "Path", lab_path))
+        self.git = scope.git
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.name", "Offline Test")
+        self.git("config", "user.email", "offline@example.invalid")
+        self.file = self.root / "a.txt"
+        self.file.write_bytes(b"base\n")
+        self.git("add", ".")
+        self.git("commit", "-qm", "base")
+        self.base = scope.state()[1]
+        self.file.write_bytes(b"edited\n")
+
+    def use(self, ctx):
+        ctx.start()
+        self.addCleanup(ctx.stop)
+
+    def run_plan(self, *answers, validate=None):
+        with patch("builtins.input", side_effect=answers), patch.object(scope, "validate", side_effect=validate):
+            return scope.prepare("main", self.base)
+
+    def test_partial(self):
+        self.git("add", ".")
+        self.file.write_bytes(b"later\n")
+        self.run_plan("1", "test", "y")
+        self.assertEqual(self.git("show", "HEAD:a.txt"), b"edited\n")
+        self.assertEqual(self.file.read_bytes(), b"later\n")
+
+    def test_same_size(self):
+        self.file.write_bytes(b"edit\n")
+        self.run_plan("3", "test", "y")
+        self.assertEqual(self.git("show", "HEAD:a.txt"), b"edit\n")
+
+    def test_only_ahead(self):
+        self.git("add", ".")
+        self.git("commit", "-qm", "ahead")
+        before = scope.state()
+        with self.assertRaises(ValueError):
+            self.run_plan("n")
+        self.assertEqual(self.run_plan("Y"), before[1])
+        self.assertEqual(scope.state(), before)
+
+    def test_literal(self):
+        name = "中文 [1].txt"
+        (self.root / name).write_bytes(b"ok\n")
+        self.run_plan("2", "2", "test", "Y")
+        self.assertEqual(self.git("show", "HEAD:"+name), b"ok\n")
+        self.assertEqual(scope.guard.changes(), ["a.txt"])
+
+    def test_protect_staged(self):
+        self.git("add", ".")
+        (self.root / "z").touch()
+        before = scope.state()
+        with self.assertRaises(ValueError):
+            self.run_plan("2", "2")
+        self.assertEqual(scope.state(), before)
+
+    def test_drift(self):
+        before = scope.state()
+        for change in [lambda *_: self.file.write_bytes(b"new\n"), lambda *_: (self.root / "added").touch()]:
+            with self.assertRaises(ValueError):
+                self.run_plan("3", "test", "y", validate=change)
+            self.assertEqual(scope.state(), before)
+
+    def test_delete_cancel(self):
+        self.file.unlink()
+        before = scope.state()
+        with self.assertRaises(ValueError):
+            self.run_plan("3", "yes")
+        self.assertEqual(scope.state(), before)
+
+    def test_all(self):
+        (self.root / "new").touch()
+        self.run_plan("3", "test", " y ")
+        self.assertEqual(scope.guard.changes(), [])
+
+    def test_hooks(self):
+        hook = ROOT / ".codex/hooks/pre_tool_use_policy.ps1"
+        # Missing guard inside the fixture must deny network commands without running them.
+        for command, deny in [("git status", False), ("git diff --cached", False),
+                              ("git.exe -C . reset --hard", True), ("git clone example", True),
+                              ("git lfs pull", True), ("git submodule update", True),
+                              ("curl https://api.github.com/", True), ("gh repo view", True),
+                              ("Set-Content .env test", True), ("git push -f", True),
+                              ("git -C . commit --no-verify", True), ("git config http.sslVerify false", True)]:
+            with self.subTest(command=command):
+                payload = json.dumps(dict(tool_name="exec_command", tool_input=dict(cmd=command)))
+                out = self.ps(hook, payload)
+                self.assertEqual(b'"deny"' in out, deny)
+
+    def test_origin_uses_verified_git_proxy(self):
+        hook = ROOT / ".codex/hooks/pre_tool_use_policy.ps1"
+        guard = self.root / "tools/lib/github_proxy_guard.ps1"
+        guard.parent.mkdir(parents=True)
+        guard.write_text("function Test-GitHubProxyGuard { param($ProjectPath) "
+                         "return @{Success=$true;Source='Git配置'} }", encoding="utf-8-sig")
+        os.environ.pop("HTTPS_PROXY", None)
+        for cmd, deny in [("git ls-remote --exit-code origin refs/heads/main", False),
+                          ("git ls-remote other", True), ("git clone example", True)]:
+            payload = json.dumps(dict(tool_name="exec_command", tool_input=dict(cmd=cmd)))
+            self.assertEqual(b'"deny"' in self.ps(hook, payload), deny)
+
+    def ps(self, script, payload):
+        result = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                                 "-File", str(script)], cwd=self.root, input=payload.encode(),
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.assertEqual(result.returncode, 0, (result.stdout.decode("utf8", "replace"), result.stderr))
+        return result.stdout
+
+    def test_post_and_incremental(self):
+        tools = self.root / "tools"
+        (tools / "lib").mkdir(parents=True)
+        for name in ("validate_repository.ps1", "lib/repository_guard.py"):
+            shutil.copyfile(ROOT / "tools" / name, tools / name)
+        (tools / "task_menu_v1.ps1").write_text("# test", encoding="utf-8-sig")
+        (tools / "bootstrap_workspace.ps1").write_text("# test", encoding="utf-8-sig")
+        (self.root / "README.md").write_text("[link](a.txt)", encoding="utf-8")
+        self.git("add", ".")
+        self.git("commit", "-qm", "fixture")
+        self.file.unlink()
+        proc = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                               "-File", str(tools / "validate_repository.ps1"), "-ChangedOnly", "-NoPause"],
+                              cwd=self.root, stdout=subprocess.PIPE)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn(b"README.md", proc.stdout)
+        hook = ROOT / ".codex/hooks/post_tool_use_validate_v1.1.0.ps1"
+        payload = json.dumps(dict(tool_name="exec_command", session_id="test"))
+        bad = self.root / "bad.json"
+        bad.write_bytes(b"{")
+        for _ in range(2):
+            self.assertIn("快速验证发现问题", self.ps(hook, payload).decode("utf8"))
+        bad.write_bytes(b"{}\n")
+        self.assertFalse(self.ps(hook, payload))
+        self.assertTrue(list((self.root / "work/hook-validation").glob("*.txt")))
+
+    def test_entry_local_only(self):
+        # Exercise the actual PowerShell wrapper, pinned push and final fetch via file transport.
+        tools = self.root / "tools"
+        (tools / "lib").mkdir(parents=True)
+        copy_guard(self.root)
+        for name in ("git_publish_v2.2.0.ps1", "lib/publish_scope.py"):
+            shutil.copyfile(ROOT / "tools" / name, tools / name)
+        (tools / "validate_repository.ps1").write_text("exit 0", encoding="utf-8-sig")
+        (tools / "lib/github_proxy_guard.ps1").write_text(
+            "function Assert-GitHubProxy { param($ProjectPath) return @{Success=$true} }",
+            encoding="utf-8-sig")
+        remote = str(self.root.parent / "offline.git")
+        self.git("init", "--bare", "-q", remote)
+        self.git("remote", "add", "origin", remote)
+        self.git("push", "-q", "origin", "main")
+        self.ps(tools / "git_publish_v2.2.0.ps1", "2\n1\ntest\ny\n")
+        self.assertNotEqual(scope.state()[1], self.base)
+        self.assertEqual(self.git("rev-parse", "origin/main"), self.git("rev-parse", "HEAD"))
+        self.assertEqual(self.git("show", "HEAD:a.txt"), b"edited\n")
+
+
+if __name__ == "__main__":
+    unittest.main()

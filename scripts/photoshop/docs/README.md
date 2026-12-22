@@ -24,7 +24,7 @@ Photoshop主要作为：
 - 批量图像生产
 - 印刷生产处理
 
-[Adobe 脚本规则](../../../AGENTS.md#adobe-脚本) · [软件协作指南](../../common/docs/ADOBE_AUTOMATION_GUIDE.md)
+[Adobe 脚本规则](../../AGENTS.md) · [软件协作指南](../../common/docs/ADOBE_AUTOMATION_GUIDE.md)
 
 ---
 

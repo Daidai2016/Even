@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design Project Backup V2.0.0
+# Codex Design Project Backup V2.0.1
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==========================================
 
@@ -30,7 +30,7 @@ function Stop-Backup {
 try {
     Write-Host ""
     Write-Host "=================================" -ForegroundColor Cyan
-    Write-Host " Codex Design 安全备份 V2.0.0" -ForegroundColor Cyan
+    Write-Host " Codex Design 安全备份 V2.0.1" -ForegroundColor Cyan
     Write-Host "=================================" -ForegroundColor Cyan
     Write-Host ""
 
@@ -76,6 +76,9 @@ try {
         "/XF",
         ".env",
         ".env.*",
+        "auth.json",
+        ".sandbox-secrets",
+        ".codex-global-state.json",
         "*.log",
         "*.tmp",
         "*.bak",
@@ -93,9 +96,9 @@ try {
 
     $ManifestPath = Join-Path $ResolvedTargetPath "BACKUP_MANIFEST.txt"
     $Manifest = New-Object "System.Collections.Generic.List[string]"
-    [void]$Manifest.Add("Codex Design Backup Manifest V2.0.0")
+    [void]$Manifest.Add("Codex Design Backup Manifest V2.0.1")
     [void]$Manifest.Add("Created: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')")
-    [void]$Manifest.Add("Excluded: .git, logs, work, .env*, *.log, *.tmp, *.bak")
+    [void]$Manifest.Add("Excluded: .git, logs, work, .env*, auth.json, .sandbox-secrets, .codex-global-state.json, *.log, *.tmp, *.bak")
     [void]$Manifest.Add("")
 
     $BackupFiles = @(
@@ -109,11 +112,14 @@ try {
             $ResolvedTargetPath.TrimEnd("\").Length + 1
         )
 
-        $Hash = Get-FileHash `
-            -LiteralPath $File.FullName `
-            -Algorithm SHA256
-
-        [void]$Manifest.Add("$($Hash.Hash)  $RelativePath")
+        $Stream = [IO.File]::OpenRead($File.FullName)
+        try {
+            $Hasher = [Security.Cryptography.SHA256]::Create()
+            try {
+                $Digest = [BitConverter]::ToString($Hasher.ComputeHash($Stream)).Replace("-", "")
+            } finally { $Hasher.Dispose() }
+        } finally { $Stream.Dispose() }
+        [void]$Manifest.Add("$Digest  $RelativePath")
     }
 
     $Manifest |

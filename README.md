@@ -20,7 +20,7 @@
 
 桌面 **Even Codex Design** 包含开发工具、Adobe 脚本和项目管理入口。移动仓库后用 **5 → 3** 刷新快捷方式。[图标规范](assets/icons/README.md) 随源文件维护，本机环境以工具箱 **1** 的检查结果为准。
 
-新增能力登记在 [能力清单](tools/config/codex_capabilities.json)，中文名称维护在 [中文映射](tools/config/codex_skills_zh-CN.json)。工作结束用 **4 提交并推送**。换电脑时双击桌面「Even Codex Design → 01_开发工具 → 一键部署与同步」，或选择工具箱 **3**。
+新增能力登记在 [能力清单](tools/config/codex_capabilities.json)，中文名称维护在 [中文映射](tools/config/codex_skills_zh-CN.json)。需要发布时用 **4** [选择发布范围](#选择发布范围)，执行前核对文件清单。委托 Codex 时，提交和推送均需明确授权。换电脑时双击桌面「Even Codex Design → 01_开发工具 → 一键部署与同步」，或选择工具箱 **3**。
 
 一键部署先同步 71 个全局技能到当前用户的 `.codex/skills`，再处理插件。仅 `openmontage` 和 `systematic-debugging` 自动触发，其他 69 项输入 `$技能ID` 调用。单独核验可运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/sync_codex_capabilities.ps1 -SkillsOnly -CheckOnly -NoPause`。
 
@@ -36,6 +36,8 @@
 
 首次部署、**5 → 1 重新部署本机** 或 **5 → 5** 为当前克隆安装提交和推送检查，拦截受保护路径、缓存、备份、链接和超过 10 MiB 的普通文件。禁止将本机资源复制、改名或打包后发布。新增文件会比对本机资源的大小与内容指纹，可识别逐字节相同的副本。编辑、转换或打包后仍需人工核对。历史重建前的克隆请重新克隆，勿合并旧历史。
 
+一键同步会核对当前克隆实际使用的 Git 钩子目录及两个钩子的完整内容。缺少受管钩子时进入部署流程。发现自定义钩子、内容异常或路径重定向时停止并保留原件。可在仓库根目录只读运行 `python -I -B tools/lib/repository_guard.py check-hooks`。退出码 0 表示匹配，2 表示待安装，1 表示需要核对配置或文件。
+
 ## 本地资源
 
 本机用户环境变量 `CODEX_DESIGN_LOCAL` 指向仓库外的资源库。新电脑先复制所需目录，设置此变量并重启终端。Git 同步和仓库备份不包含这些资源，请单独备份。
@@ -50,13 +52,52 @@
 | `归档/`、`备份/` | 旧脚本、历史文档、迁移清单和修改前备份。按清单中的原路径恢复到副本后再验证。 |
 | `缓存/`、`临时文件/` | 可重新生成的缓存与临时产物。 |
 
+## 选择发布范围
+
+工具箱 **4** 和新生成的桌面发布快捷方式使用 [V2.2.0](tools/git_publish_v2.2.0.ps1)。已有快捷方式可能仍指向旧版，可用 **5 → 3** 刷新。旧版会暂存全部修改。
+
+| 输入 | 提交内容 |
+| --- | --- |
+| 1 | 仅已暂存的内容。保留同一文件尚未暂存的修改。 |
+| 2 | 按编号选取工作区完整文件，多个编号用空格分隔。范围外有已暂存文件时停止。重命名按删除和新增分别列出。 |
+| 3 | 全部改动，包括未忽略的新文件。 |
+
+先在临时索引预览清单，再确认提交和推送。删除需额外确认。当前分支已有的领先提交也会列出并随同推送。确认后复查分支、暂存区和所选内容，发现变化时停止。若正式暂存后检查失败，保留现场供核对，不自动重置。仅需提交时不要使用此入口。
+
 ## 运行与验证
+
+- 自动快速检查用 `-Fast`，检查变更文件的格式、语法和敏感内容，跳过全仓参数、资源和 Skill 同步检查。Hook 提示仅供参考。
+- 任务完成用 `-ChangedOnly`，按变更追加文档引用、工具参数、Skill 关联检查。删除或改名会复查其他文档的链接。
+- 发布前在临时目录对选定的 Git 快照运行全仓验证，另行检查实际暂存和待推送提交。全仓工作区检查用工具箱 **5 → 8 仅验证仓库**。
+
+检查本次改动时，在仓库根目录运行以下命令。去掉 `-ChangedOnly` 可执行全仓检查。`-ExecutionPolicy Bypass` 仅对本次 PowerShell 进程生效。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/validate_repository.ps1 -ChangedOnly -NoPause
+```
 
 `.codex/` 保存项目配置和 Hooks。工具箱、桌面和工作区恢复共用环境检查与发布脚本。环境检查列出 Codex MCP，检查启动程序或本机端口，不发起 MCP 业务调用。仓库验证检查脚本语法、工具函数参数、配置、文档链接、插件副本、本机技能与外置资源。自动验证提示不能替代人工验收。
 
+### 离线回归测试
+
+在仓库根目录运行以下命令。使用 Windows PowerShell 5.1、Git、Python、Robocopy 和 Windows 快捷方式组件。
+
+```powershell
+python -X utf8 -I -B -m unittest discover -s tools/tests -v
+```
+
+| 测试 | 核对范围 |
+| --- | --- |
+| [发布](tools/tests/test_publish_scope.py) | 暂存范围、并发变化、取消、验证提示与本地推送 |
+| [跨电脑部署](tools/tests/test_workstation.py) | 两套用户目录、首次部署与重复同步、版本冲突、备份、快进与分叉、钩子缺失或损坏 |
+| [本机资源保护](tools/tests/test_resource_guard.py) | 改名副本、LFS 指针、历史提交、受保护路径、大小限制、链接、备份排除及清单校验 |
+
+测试在 `work/` 下创建临时仓库，用合成素材替代本机资产。Git 仅使用本地文件传输。第三方 Skill、远程代理结果和外部安装步骤使用测试替身。实际迁机时仍需在目标机核对代理、登录、外部命令、插件加载、桌面入口与本机资源。仓库备份不包含外置资源，请单独备份。
+
 ## 规范与生产
 
-- [仓库规则和 Adobe 脚本约束](AGENTS.md) · [软件协作指南](scripts/common/docs/ADOBE_AUTOMATION_GUIDE.md) · [Illustrator](scripts/illustrator/docs/README.md) · [Photoshop](scripts/photoshop/docs/README.md)
+- [仓库规则](AGENTS.md) · [版本管理](AGENTS.md#版本管理) · [自动化工具](tools/AGENTS.md) · [Skill 来源与维护](AI_Skills/AGENTS.md)
+- [Adobe 脚本](scripts/AGENTS.md) · [软件协作指南](scripts/common/docs/ADOBE_AUTOMATION_GUIDE.md) · [Illustrator](scripts/illustrator/docs/README.md) · [Photoshop](scripts/photoshop/docs/README.md)
 - [创意能力晋级](docs/AIGC_CREATIVE_RULES.md) · [视觉 Skill 架构](AI_Skills/Graphic_Design/standards/VISUAL_SKILL_ARCHITECTURE.md)
 
 `AI_Skills/` 维护源文件和共享规则，`plugins/` 仅跟踪插件清单。部署、同步能力或安装本地插件时自动生成分发副本。直接使用本地市场前需先生成一次，单独刷新可运行 **python -I -B tools/lib/managed_skills.py package**。手动修改过的副本需先核对。测试包安装成功后仍需用真实素材验证并完成人工评审，才能用于正式生产。

@@ -3,7 +3,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "^(Bash|shell_command|ApplyPatch|apply_patch)$",
+        "matcher": "^(Bash|shell_command|exec_command|ApplyPatch|apply_patch)$",
         "hooks": [
           {
             "type": "command",
@@ -17,7 +17,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "^(Bash|shell_command|ApplyPatch|apply_patch)$",
+        "matcher": "^(Bash|shell_command|exec_command|ApplyPatch|apply_patch)$",
         "hooks": [
           {
             "type": "command",

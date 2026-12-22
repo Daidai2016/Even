@@ -1,4 +1,4 @@
-﻿# Codex Design PostToolUse Validator V1.1.0
+﻿# Codex Design PostToolUse Validator V1.2.0
 # Advisory deduplication only; final validation remains required.
 $ErrorActionPreference = "Stop"
 
@@ -10,6 +10,16 @@ function Write-ValidationNotice {
             additionalContext = $Message
         }
     } | ConvertTo-Json -Depth 4 -Compress
+}
+
+function Get-SourceDigest {
+    param([string]$Path)
+    $stream = [IO.File]::OpenRead($Path)
+    try {
+        $hash = [Security.Cryptography.SHA256]::Create()
+        try { return [BitConverter]::ToString($hash.ComputeHash($stream)) }
+        finally { $hash.Dispose() }
+    } finally { $stream.Dispose() }
 }
 
 function Get-TextDigest {
@@ -26,7 +36,7 @@ try {
     $InputText = [Console]::In.ReadToEnd()
     if ([string]::IsNullOrWhiteSpace($InputText)) { exit 0 }
     $HookInput = $InputText | ConvertFrom-Json
-    if ([string]$HookInput.tool_name -notmatch '^(Bash|shell_command|ApplyPatch|apply_patch)$') { exit 0 }
+    if ([string]$HookInput.tool_name -notmatch '^(Bash|shell_command|exec_command|ApplyPatch|apply_patch)$') { exit 0 }
 
     $ProjectPath = [string](@(& git.exe rev-parse --show-toplevel 2>$null) | Select-Object -First 1)
     if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($ProjectPath)) { exit 0 }
@@ -36,18 +46,10 @@ try {
         throw "Missing repository validator"
     }
 
-    $Paths = @(
-        foreach ($GitArgs in @(
-            @("diff", "--name-only", "--diff-filter=ACMRD"),
-            @("diff", "--cached", "--name-only", "--diff-filter=ACMRD"),
-            @("ls-files", "--others", "--exclude-standard")
-        )) {
-            & git.exe -C $ProjectPath -c core.quotepath=false @GitArgs
-            if ($LASTEXITCODE -ne 0) { throw "Unable to enumerate changed files" }
-        }
-    ) | Sort-Object -Unique
-    $Paths = @($Paths | Where-Object {
-        $_ -match '\.(ps1|psm1|psd1|json|jsonc|md|yaml|yml|py)$' -and
+    $GuardPath = Join-Path $ProjectPath 'tools\lib\repository_guard.py'
+    $json = & python.exe -I -B $GuardPath paths
+    if ($LASTEXITCODE -or !$json) { throw "Cannot list changes" }
+    $Paths = @($json | ConvertFrom-Json | ForEach-Object { $_ } | Where-Object {
         $_ -notmatch '^(work|logs)/' -and
         $_ -notmatch '(^|/)(\.env[^/]*|auth\.json|\.codex-global-state\.json|\.sandbox-secrets)$'
     })
@@ -55,13 +57,15 @@ try {
 
     # Hash only candidate source/config files, never tool input or session transcripts.
     $Entries = @(
-        (Get-FileHash -LiteralPath $ValidatorPath -Algorithm SHA256).Hash
+        (Get-SourceDigest $ValidatorPath)
+        (Get-SourceDigest $GuardPath)
         foreach ($RelativePath in $Paths) {
             $FullPath = Join-Path $ProjectPath $RelativePath
             if (Test-Path -LiteralPath $FullPath -PathType Leaf) {
                 $Item = Get-Item -LiteralPath $FullPath
                 if ($Item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Linked candidate requires manual validation" }
-                "$RelativePath|$((Get-FileHash -LiteralPath $FullPath -Algorithm SHA256).Hash)"
+                if ($Item.Length -gt 10MB) { "$RelativePath|oversize|$($Item.Length)"; continue }
+                "$RelativePath|$((Get-SourceDigest $FullPath))"
             }
             else { "$RelativePath|deleted" }
         }
@@ -78,18 +82,18 @@ try {
     $PreviousPreference = $ErrorActionPreference
     try {
         $ErrorActionPreference = "Continue"
-        $ValidationOutput = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $ValidatorPath -ChangedOnly -Quiet -NoPause 2>&1)
+        $ValidationOutput = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $ValidatorPath -Fast -Quiet -NoPause 2>&1)
         $ValidationExitCode = $LASTEXITCODE
     }
     finally { $ErrorActionPreference = $PreviousPreference }
     if ($null -eq $ValidationExitCode) { throw "Validator did not return an exit code" }
-    [void][IO.Directory]::CreateDirectory($CacheDirectory)
-    [IO.File]::WriteAllText($CachePath, $Fingerprint, (New-Object Text.UTF8Encoding($false)))
+    if ($ValidationExitCode -eq 0) {
+        [void][IO.Directory]::CreateDirectory($CacheDirectory)
+        [IO.File]::WriteAllText($CachePath, $Fingerprint, (New-Object Text.UTF8Encoding($false)))
+    }
 
     if ($ValidationExitCode -ne 0) {
-        $Summary = (($ValidationOutput | Select-Object -First 8) -join " ").Trim()
-        if ($Summary.Length -gt 800) { $Summary = $Summary.Substring(0, 800) }
-        Write-ValidationNotice "仓库验证发现问题（可能包含既存问题）：$Summary。请结合本次差异判断，仅修复本次引入或阻断交付的问题；无关问题报告即可。当前结果不代表验收通过。"
+        Write-ValidationNotice "快速验证发现问题。请运行 -ChangedOnly -NoPause 核对详情，仅修复本次引入或阻断交付的问题。"
     }
 }
 catch {

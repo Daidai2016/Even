@@ -201,6 +201,8 @@ def sync(mode):
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
+    if sys.argv[1:] == ["report", "--snapshot"]:
+        ROOT = Path(os.environ["GIT_WORK_TREE"]).resolve()
     try:
         sys.exit(int(bool(sync(sys.argv[1]))))
     except Exception as exc:

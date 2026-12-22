@@ -24,7 +24,7 @@ Illustrator主要作为：
 - 大画面矢量制作
 - SVG/PDF生产流程
 
-[Adobe 脚本规则](../../../AGENTS.md#adobe-脚本) · [软件协作指南](../../common/docs/ADOBE_AUTOMATION_GUIDE.md)
+[Adobe 脚本规则](../../AGENTS.md) · [软件协作指南](../../common/docs/ADOBE_AUTOMATION_GUIDE.md)
 
 ---
 

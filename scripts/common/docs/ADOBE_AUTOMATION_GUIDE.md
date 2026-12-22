@@ -16,7 +16,7 @@ Adobe Creative Cloud 自动化生产体系。
 - Bridge
 - Acrobat
 
-本文说明各 Adobe 软件的分工和协作流程。脚本制作遵循[仓库规则](../../../AGENTS.md#adobe-脚本)。
+本文说明各 Adobe 软件的分工和协作流程。脚本制作遵循[仓库规则](../../AGENTS.md)。
 
 ---
 

@@ -17,11 +17,14 @@ BLOCK = re.compile(
     r"日志|字体|模型|备份|归档|缓存|临时文件|技能|素材|实验|\.venv)(/|$)|"
     r"^(work|backups|archives|models|fonts|cache|temp|tools/stable|assets/icons/png|"
     r"AI_Skills/(codex-adaptation-30|codex-skills-14|video-depth-pose/assets/models)|experiments/[^/]+/outputs)/|"
-    r"(^|/)(\.env(\..*)?|auth\.json|desktop\.ini|thumbs\.db|\.DS_Store)$|"
+    r"(^|/)(\.env(\..*)?|auth\.json|\.sandbox-secrets|\.codex-global-state\.json|desktop\.ini|thumbs\.db|\.DS_Store)$|"
     r"\.(ttf|otf|ttc|pt|pth|onnx|safetensors|ckpt|gguf|py[co]|tmp|bak|lnk|log|bundle|zip|7z|rar)$|"
     r"^plugins/codex-design-(visuals|workflows)/(skills|references)/|"
     r"^logs/(?!README\.md$)", re.I
 )
+
+
+SECRET = re.compile(rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|AKIA[0-9A-Z]{16}")
 
 
 def git(*args, data=None):
@@ -82,6 +85,8 @@ def collect_fingerprints(batch, wanted):
         pos = end + 2 + size
         if not data:
             continue
+        if SECRET.search(data):
+            raise ValueError("疑似私钥或长期访问密钥，禁止发布：" + path)
         pointer = re.fullmatch(rb"version https://git-lfs.github.com/spec/v1\noid sha256:([0-9a-f]{64})\nsize (\d+)\n?", data)
         if pointer:
             wanted[int(pointer[2])][pointer[1].decode()] = path
@@ -171,14 +176,15 @@ def outgoing(old, new):
     check_content(blobs, old if len(refs) == 2 else None)
 
 
-def install_hooks():
+def install_hooks(check_only=False):
     # Preserve the standard LFS pre-push hook and never replace a custom hook.
     hooks = Path(git("rev-parse", "--git-path", "hooks").decode().strip())
     if not hooks.is_absolute():
         hooks = ROOT / hooks
-    if hooks.resolve() != (ROOT / ".git/hooks").resolve():
+    if hooks.resolve() != ROOT / ".git/hooks" or (hooks.exists() and is_link(hooks)):
         raise ValueError("存在自定义 hooksPath，未覆盖")
-    hooks.mkdir(exist_ok=True)
+    if not check_only:
+        hooks.mkdir(exist_ok=True)
     cmd = 'python.exe -I -B tools/lib/repository_guard.py '
     wrappers = {"pre-commit": cmd + "index || exit 1\n",
                 "pre-push": 'updates=$(cat)\nprintf "%s\\n" "$updates" | ' + cmd +
@@ -188,6 +194,8 @@ def install_hooks():
     for name, body in wrappers.items():
         path = hooks / name
         text = "#!/bin/sh\n# Codex Design repository guard v1\n" + body
+        if os.path.lexists(path) and (is_link(path) or not path.is_file()):
+            raise ValueError("Git hook 路径异常，已保留原件：" + name)
         if path.exists():
             old = path.read_text("utf-8")
             if old == text:
@@ -197,6 +205,8 @@ def install_hooks():
                     and lines[1].startswith("command -v git-lfs ") and lines[2] == 'git lfs pre-push "$@"'):
                 raise ValueError("已有自定义 Git hook，未覆盖：" + name)
         pending[path] = text
+    if check_only:
+        return bool(pending)
     for path, text in pending.items():
         if path.exists():
             backup = path.with_suffix(".lfs-original")
@@ -206,22 +216,41 @@ def install_hooks():
         path.chmod(0o755)
 
 
-def audit():
-    index()
-    paths = git("ls-files", "-z", "--cached", "--others", "--exclude-standard").decode().split("\0")
+def changes():
+    paths = set()
+    for args in [("diff",), ("diff", "--cached")]:
+        paths.update(git(*args, "--no-renames", "--name-only", "-z").decode().split("\0"))
+    paths.update(git("ls-files", "--others", "--exclude-standard", "-z").decode().split("\0"))
+    return sorted(paths - {""})
+
+
+def audit(mode="audit"):
+    if mode == "audit":
+        index()
+        paths = git("ls-files", "-z", "--cached", "--others", "--exclude-standard").decode().split("\0")
+    else:
+        paths = changes()
+        # Deleted/renamed targets may break links in otherwise unchanged documents.
+        if mode == "changed" and any(not (ROOT / p).is_file() for p in paths):
+            paths = set(paths) | set(git("ls-files", "-z", "--", "*.md").decode().split("\0"))
     duplicates = collections.defaultdict(list)
     errors = []
     for rel in filter(None, paths):
         f = ROOT / rel
+        if f.is_symlink():
+            errors.append(rel + " 禁止链接")
+            continue
         if not f.is_file():
             continue
         try:
             if not f.resolve().is_relative_to(ROOT) or f.is_symlink():
                 raise ValueError("文件指向仓库外或使用链接")
             check_path(rel, f.stat().st_size, "100644")
+            if SECRET.search(f.read_bytes()):
+                raise ValueError("疑似私钥或长期访问密钥")
             if f.suffix == ".py":
                 ast.parse(f.read_text("utf-8-sig"), filename=rel)
-            if f.suffix == ".md":
+            if f.suffix == ".md" and mode != "fast":
                 for link in re.findall(r"\[[^\]\n]*\]\(([^)\n]+)\)", f.read_text("utf-8-sig")):
                     target = unquote(link.strip("<>").split("#")[0])
                     if not target or re.match(r"^\w+:", target):
@@ -236,10 +265,14 @@ def audit():
                                 errors.append(rel + " 引用超出插件目录：" + target)
                     if not dest.is_relative_to(ROOT) or not dest.exists():
                         errors.append(rel + " 引用失效：" + target)
-            if f.stat().st_size > 4096 and not rel.startswith("plugins/"):
+            if mode == "audit" and f.stat().st_size > 4096 and not rel.startswith("plugins/"):
                 duplicates[f.read_bytes()].append(rel)
         except (SyntaxError, UnicodeError, ValueError) as exc:
             errors.append(rel + " " + (exc.msg if isinstance(exc, SyntaxError) else str(exc)))
+    if mode == "fast":
+        if errors:
+            raise ValueError("\n".join(errors))
+        return
     for group in duplicates.values():
         if len(group) > 1:
             print("重复文件（保留）：" + " / ".join(group))
@@ -253,6 +286,8 @@ def audit():
                 errors.append(file + " 缺少入口：" + rel)
     if errors:
         raise ValueError("\n".join(errors))
+    if mode != "audit":
+        return
     local = local_root()
     if local.is_dir():
         for rel in ("字体", "技能", "备份", "归档", "素材", "实验", "缓存", "临时文件",
@@ -266,9 +301,19 @@ def audit():
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
+    if sys.argv[1:] == ["audit", "--snapshot"]:
+        ROOT = Path(os.environ["GIT_WORK_TREE"]).resolve()
     try:
         mode = sys.argv[1]
-        if mode == "push":
+        if mode == "check-hooks":
+            # Distinguish missing managed hooks from local customizations.
+            sys.exit(2 if install_hooks(check_only=True) else 0)
+        elif mode in ("changed", "fast"):
+            audit(mode)
+        elif mode == "paths":
+            import json
+            print(json.dumps(changes()))
+        elif mode == "push":
             for line in sys.stdin:
                 if line.strip():
                     _, new, _, old = line.split()

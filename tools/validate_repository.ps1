@@ -1,10 +1,12 @@
 ﻿# ==========================================
-# Codex Design Repository Validator V1.5.0
+# Codex Design Repository Validator V1.6.0
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==========================================
 
 param(
     [switch]$ChangedOnly,
+    [switch]$Fast,
+    [switch]$Snapshot,
     [switch]$Quiet,
     [switch]$NoPause
 )
@@ -47,26 +49,21 @@ function Get-CandidateFiles {
         return
     }
 
-    $RelativePaths = New-Object "System.Collections.Generic.HashSet[string]" `
-        ([System.StringComparer]::OrdinalIgnoreCase)
-
-    foreach ($GitArgs in @(
-        @("diff", "--name-only", "--diff-filter=ACMR"),
-        @("diff", "--cached", "--name-only", "--diff-filter=ACMR"),
-        @("ls-files", "--others", "--exclude-standard")
-    )) {
-        foreach ($Path in @(
-            & git -C $ProjectPath `
-                -c core.safecrlf=false `
-                -c core.quotepath=false `
-                @GitArgs 2>$null
-        )) {
-            if (-not [string]::IsNullOrWhiteSpace([string]$Path)) {
-                [void]$RelativePaths.Add(([string]$Path).Trim())
+    $json = & python.exe -I -B (Join-Path $PSScriptRoot 'lib\repository_guard.py') paths
+    if ($LASTEXITCODE -ne 0 -or !$json) { throw '无法读取变更清单。' }
+    $script:Changes = @($json | ConvertFrom-Json | ForEach-Object { $_ })
+    $RelativePaths = @($script:Changes)
+    if (!$Fast) {
+        foreach ($rel in $script:Changes) {
+            if ($rel -match '^(AI_Skills/.+)/agents/openai\.yaml$') {
+                $RelativePaths += "$($Matches[1])/SKILL.md"
+            }
+            if ($rel -match '(^|/)SKILL\.md$' -and !(Test-Path -LiteralPath (Join-Path $ProjectPath $rel))) {
+                $script:ReviewSkills = $true
             }
         }
     }
-
+    $RelativePaths = @($RelativePaths | Sort-Object -Unique)
     $Files = @()
 
     foreach ($RelativePath in $RelativePaths) {
@@ -372,7 +369,7 @@ function Test-SkillFolder {
 function Test-ToolParameters {
     $definitions = @{}
     $calls = @()
-    foreach ($file in @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1' -File -Recurse)) {
+    foreach ($file in @(Get-ChildItem -LiteralPath (Join-Path $ProjectPath 'tools') -Filter '*.ps1' -File -Recurse)) {
         $ast = [Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$null, [ref]$null)
         foreach ($fn in $ast.FindAll({param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst]}, $true)) {
             if ($definitions.ContainsKey($fn.Name)) { $definitions[$fn.Name] = $null }
@@ -396,8 +393,18 @@ function Test-ToolParameters {
 }
 
 try {
+    $snapshotArgs = @()
+    if ($Snapshot) {
+        if (!$env:GIT_WORK_TREE -or !$env:GIT_INDEX_FILE -or $ChangedOnly -or $Fast) { throw '无效的发布快照。' }
+        $ProjectPath = (Resolve-Path -LiteralPath $env:GIT_WORK_TREE).Path
+        $snapshotArgs = @('--snapshot')
+    }
     Set-Location -LiteralPath $ProjectPath
+    if ($Fast) { $ChangedOnly = $true }
+    [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
     $CandidateFiles = @(Get-CandidateFiles)
+    $mode = if ($Fast) { 'fast' } elseif ($ChangedOnly) { 'changed' } else { 'audit' }
+    if (!$Quiet) { Write-Host "验证模式 $mode，候选文件 $($CandidateFiles.Count)" }
 
     foreach ($File in $CandidateFiles) {
         $RelativePath = Get-RelativeProjectPath $File.FullName
@@ -437,40 +444,40 @@ try {
         }
     }
 
-    Test-ToolParameters
-    foreach ($item in @(@('repository_guard.py','audit'), @('managed_skills.py','report'))) {
+    if (!$Fast -and (!$ChangedOnly -or ($Changes -match '^tools/.*\.ps(m|d)?1$'))) {
+        Test-ToolParameters
+    }
+    $tasks = @{}
+    $tasks['repository_guard.py'] = $mode
+    if (!$Fast -and (!$ChangedOnly -or $ReviewSkills -or
+        ($Changes -match '^(AI_Skills/|plugins/|\.agents/|tools/(config/|lib/(managed_skills|global_skills)\.py))'))) {
+        $tasks['managed_skills.py'] = 'report'
+    }
+    foreach ($task in $tasks.GetEnumerator()) {
+        $item = @($task.Key, $task.Value)
         $Checks++
         $before = [Console]::OutputEncoding
         try {
             [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
-            $result = @(& python.exe -I -B (Join-Path $PSScriptRoot ('lib\' + $item[0])) $item[1])
+            $result = @(& python.exe -I -B (Join-Path $PSScriptRoot ('lib\' + $item[0])) $item[1] @snapshotArgs)
             if ($LASTEXITCODE) { Add-ValidationError ($item[0] + ' ' + ($result -join ' ')) }
             elseif (!$Quiet) { $result | ForEach-Object { Write-Host $_ } }
         } finally { [Console]::OutputEncoding = $before }
     }
 
-    $TrackedSensitive = @(
-        & git -C $ProjectPath -c core.safecrlf=false `
-            ls-files -- ".env" ".env.*" "auth.json" 2>$null
-    )
+    if (!$ChangedOnly) {
+        $TrackedSensitive = @(
+            & git -C $ProjectPath -c core.safecrlf=false `
+                ls-files -- ".env" ".env.*" "auth.json" 2>$null
+        )
 
-    $Checks++
+        $Checks++
 
-    if ($TrackedSensitive.Count -gt 0) {
-        Add-ValidationError "Git 中存在敏感配置文件名，请移除后重新检查。"
-    }
+        if ($TrackedSensitive.Count -gt 0) {
+            Add-ValidationError "Git 中存在敏感配置文件名，请移除后重新检查。"
+        }
 
-    $PrivateKeyMatches = @(
-        & git -C $ProjectPath -c core.safecrlf=false `
-            grep -n -I -E -e `
-            "-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|AKIA[0-9A-Z]{16}" `
-            -- . 2>$null
-    )
-
-    $Checks++
-
-    if ($PrivateKeyMatches.Count -gt 0) {
-        Add-ValidationError "检测到疑似私钥或长期访问密钥格式。"
+        if ($LASTEXITCODE) { throw '敏感路径检查失败。' }
     }
 
     if (-not $Quiet) {
