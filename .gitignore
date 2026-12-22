@@ -67,3 +67,8 @@ Codex_Design_Local/
 /plugins/codex-design-workflows/skills/
 /plugins/codex-design-visuals/skills/
 /plugins/codex-design-visuals/references/
+
+# Machine-local Skill desk state and atomic writes
+/.local/skill-preferences.json
+/.local/skill-preferences.lock
+/.local/skill-preferences-*.tmp

@@ -1,6 +1,7 @@
 """Exchange only the Skill desk's two preference fields, without checking out a branch."""
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from contextlib import contextmanager
 import json
+import msvcrt
 import os
 from pathlib import Path
 import re
@@ -8,12 +9,9 @@ import subprocess
 import sys
 import tempfile
 import time
-import uuid
 
 LIB = Path(__file__).resolve().parent
 ROOT = LIB.parents[1]
-sys.path.insert(0, str(LIB))
-import skill_reference as reference
 
 FILE = "preferences.json"
 LIMIT = 1024 * 1024
@@ -129,105 +127,73 @@ def sync(local, transport=remote):
     raise ValueError("多台电脑同时更新，请稍后重试。")
 
 
-class Exchange(BaseHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
-
-    def setup(self):
-        self.request.settimeout(5)
-        super().setup()
-
-    def reply(self, status, body=b'{}'):
-        self.send_response(status)
-        self.send_header("Access-Control-Allow-Origin", "null")
-        self.send_header("Access-Control-Allow-Methods", "POST")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
-        self.send_header("Access-Control-Allow-Private-Network", "true")
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
-    def valid(self):
-        return (self.headers.get("Host") == self.server.host and self.headers.get("Origin") == "null"
-                and self.path in (self.server.route, self.server.route + "/saved"))
-
-    def do_OPTIONS(self):
-        self.reply(200 if self.valid() else 403)
-
-    def do_POST(self):
-        server = self.server
-        if not self.valid() or self.headers.get("Content-Type") != "application/json":
-            self.reply(403)
-            return
-        if self.path.endswith("/saved"):
-            if server.merged:
-                server.finished = True
-            self.reply(200 if server.finished else 409)
-            return
-        if server.merged:
-            self.reply(409)
-            return
+@contextmanager
+def locked():
+    folder = ROOT / ".local"
+    folder.mkdir(exist_ok=True)
+    path = folder / "skill-preferences.json"
+    lock = folder / "skill-preferences.lock"
+    if any(p.resolve() != p for p in (folder, path, lock)):
+        raise ValueError("本地偏好路径不能是链接。")
+    # Windows releases the byte-range lock even if the process exits unexpectedly.
+    with lock.open("a+b") as stream:
+        stream.seek(0)
+        msvcrt.locking(stream.fileno(), msvcrt.LK_LOCK, 1)
         try:
-            size = int(self.headers.get("Content-Length", "-1"))
-            if not 0 < size <= LIMIT:
-                raise ValueError("请求大小异常。")
-            local = validate(json.loads(self.rfile.read(size)), server.allowed)
-            state, changed = server.exchange(local)
-            server.merged = True
-            server.deadline = time.monotonic() + 20
-            server.changed = changed
-            self.reply(200, encode(state))
-        except Exception as exc:
-            server.error = str(exc) if type(exc) is ValueError else "偏好交换失败。"
-            self.reply(500)
+            yield path
+        finally:
+            stream.seek(0)
+            msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
 
 
-def replace_page(page, before, after):
-    with tempfile.NamedTemporaryFile(dir=page.parent, suffix=".tmp", delete=False) as f:
-        pending = Path(f.name)
-        f.write(after)
+def load_file(path):
+    if not path.exists():
+        return read_state(None)
+    if path.stat().st_size > LIMIT:
+        raise ValueError("本地偏好文件过大。")
     try:
-        if page.read_bytes() != before:
-            raise ValueError("速查表已被其他进程更新，停止交换。")
-        pending.replace(page)
+        return validate(json.loads(path.read_bytes()))
+    except (ValueError, TypeError) as exc:
+        raise ValueError("本地偏好文件无效，已保留原件。") from exc
+
+
+def store_file(path, state):
+    content = encode(validate(state))
+    if path.exists() and path.read_bytes() == content:
+        return
+    with tempfile.NamedTemporaryFile(dir=path.parent, prefix="skill-preferences-", suffix=".tmp",
+                                     delete=False) as stream:
+        pending = Path(stream.name)
+        stream.write(content)
+        stream.flush()
+        os.fsync(stream.fileno())
+    try:
+        pending.replace(path)
     finally:
         pending.unlink(missing_ok=True)
 
 
-def exchange(page, launch, operation=sync):
-    # Keep the same file URL as the desktop shortcut to reach its existing localStorage.
-    # Only a fresh build from the trusted template may initiate a loopback exchange.
-    if page.resolve() != page:
-        raise ValueError("速查表路径异常。")
-    original = page.read_bytes()
-    expected, _ = reference.build(Path.home() / ".codex")
-    if original != expected or original.count(b"const syncEndpoint='';") != 1:
-        raise ValueError("请先更新速查表。")
-    entries = json.loads(original.split(b"const items=", 1)[1].split(b", cats=", 1)[0])
-    with HTTPServer(("127.0.0.1", 0), Exchange) as server:
-        server.host = "127.0.0.1:" + str(server.server_port)
-        server.route = "/" + uuid.uuid4().hex
-        server.allowed = {"/".join((x["m"], x["s"], x["n"])) if x["v"] else x["s"] + "/" + x["n"] + "/" for x in entries}
-        server.exchange = operation
-        server.timeout = 1
-        server.deadline = time.monotonic() + 75
-        server.merged = server.finished = False
-        server.error = None
-        origin = "http://" + server.host
-        active = original.replace(b"img-src data:", ("connect-src " + origin + ";img-src data:").encode(), 1)
-        active = active.replace(b"const syncEndpoint='';", ("const syncEndpoint='" + origin + server.route + "';").encode())
-        replace_page(page, original, active)
-        try:
-            launch(str(page))
-            while not server.finished and not server.error and time.monotonic() < server.deadline:
-                server.handle_request()
-        finally:
-            replace_page(page, active, original)
-        if not server.finished:
-            raise ValueError(server.error or "未收到保存确认，请用默认浏览器打开速查表并允许本机连接后重试。")
-        return server.changed
+def edit(delta=None, allowed=None):
+    with locked() as path:
+        current = load_file(path)
+        if delta is not None:
+            validate(delta, allowed)
+            now = time.time_ns() // 1_000_000
+            for field, records in delta.items():
+                for key, (_, value) in records.items():
+                    prior = current[field].get(key, [0])[0]
+                    current[field][key] = [max(now, prior + 1), value]
+        store_file(path, current)
+        return current
+
+
+def sync_file(transport=remote):
+    # Do not hold a file lock during Git operations. Keep any intervening edits.
+    state, changed = sync(edit(), transport)
+    with locked() as path:
+        merged = merge(load_file(path), state)
+        store_file(path, merged)
+    return changed, merged != state
 
 
 if __name__ == "__main__":
@@ -239,9 +205,11 @@ if __name__ == "__main__":
             raise ValueError("请在干净的 main 工作区同步。")
         subprocess.run([sys.executable, "-I", "-B", str(LIB / "repository_guard.py"), "check-hooks"],
                        cwd=ROOT, check=True, capture_output=True)
-        print("正在打开速查表同步收藏和重要程度，请等待浏览器确认。", flush=True)
-        updated = exchange(reference.PAGE, os.startfile)
+        print("正在同步本地文件中的收藏和重要程度。", flush=True)
+        updated, pending = sync_file()
         print("偏好同步完成。" + ("已更新 skill-preferences 分支。" if updated else "远程无需更新。"))
+        if pending:
+            print("同步期间的新修改已保存在本机，下次同步时上传。")
     except Exception as exc:
         print("偏好同步未完成：" + (str(exc) if type(exc) is ValueError else type(exc).__name__))
         sys.exit(1)

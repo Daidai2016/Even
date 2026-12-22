@@ -26,15 +26,15 @@ class SkillReference(Lab):
                       menu.read_text("utf-8-sig"))
         launcher = self.repo / "tools/lib/skill_reference.ps1"
         body = launcher.read_text("utf-8-sig")
-        self.assertIn("Invoke-Item -LiteralPath $page", body)
-        launcher.write_text(body.replace("Invoke-Item -LiteralPath $page",
-                                         "[IO.File]::WriteAllText($env:LAB_OPEN, $page)"),
+        self.assertIn("skill_desk.py", body)
+        start = body.index("    Start-Process")
+        launcher.write_text(body[:start] + "    [IO.File]::WriteAllText($env:LAB_OPEN, $desk)\n}",
                             encoding="utf-8-sig")
         opened = self.lab / "target.txt"
         self.env["LAB_OPEN"] = str(opened)
         self.ps(menu.stem, data=b"6\r\n")
         self.assertTrue(self.page.is_file())
-        self.assertEqual(Path(opened.read_text("utf8")), self.page)
+        self.assertEqual(Path(opened.read_text("utf8")), self.repo / "tools/lib/skill_desk.py")
 
     def test_repeat_new_plugin_and_failure(self):
         self.script("skill_reference")
@@ -52,6 +52,7 @@ class SkillReference(Lab):
         self.assertNotIn("卡片</script>", html)
         self.assertNotIn("private body", html)
         self.assertIn("cd-skill-desk-v1", html)
+        self.assertNotIn("localStorage", html)
         (self.repo / "tools/templates/skill_reference.html").rename(self.lab / "held")
         self.script("skill_reference", ok=False)
         self.assertEqual(self.page.read_text("utf8"), html)

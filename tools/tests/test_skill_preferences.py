@@ -1,9 +1,13 @@
 """Two offline clones, one file-only remote. No profile or network access."""
+from http.client import HTTPConnection
+import json
 import sys
+import threading
 from offline_lab import Lab, ROOT
 
 sys.path.insert(0, str(ROOT / "tools/lib"))
 import skill_preferences as prefs
+import skill_desk
 
 ID = "全局/sharpen/"
 PLUGIN = "openai-primary-runtime/pdf/pdf"
@@ -83,3 +87,66 @@ class Preferences(Lab):
                 prefs.validate(bad, {ID})
         with self.assertRaises(ValueError):
             prefs.read_state(self.base)
+
+    def test_file_sync_and_broken_input(self):
+        path = self.repo / ".local/skill-preferences.json"
+        self.assertEqual(prefs.sync_file(self.transport), (False, False))
+        self.assertTrue(path.exists())
+        saved = prefs.edit(changes({ID: [1, True]}, {ID: [1, 2]}))
+        self.assertEqual(json.loads(path.read_bytes()), saved)
+        self.assertEqual(prefs.sync_file(self.transport), (True, False))
+        prefs.ROOT = self.peer
+        self.assertEqual(prefs.sync_file(self.transport), (False, False))
+        self.assertEqual(prefs.edit(), saved)
+        prefs.edit(changes({ID: [1, False]}, {ID: [1, 0]}))
+        prefs.sync_file(self.transport)
+        prefs.ROOT = self.repo
+        prefs.sync_file(self.transport)
+        self.assertFalse(prefs.edit()["stars"][ID][1])
+        self.assertEqual(prefs.edit()["ranks"][ID][1], 0)
+        path.write_bytes(b"{")
+        with self.assertRaises(ValueError):
+            prefs.sync_file(lambda *_: self.fail("network access"))
+        self.assertEqual(path.read_bytes(), b"{")
+
+    def test_edit_during_sync(self):
+        def concurrent(action, *args):
+            if action == "push":
+                prefs.edit(changes(ranks={ID: [1, 3]}))
+            return self.transport(action, *args)
+        prefs.edit(changes({ID: [1, True]}))
+        self.assertEqual(prefs.sync_file(concurrent), (True, True))
+        self.assertEqual(prefs.edit()["ranks"][ID][1], 3)
+        self.assertEqual(prefs.sync_file(self.transport), (True, False))
+        self.assertEqual(prefs.sync_file(self.transport), (False, False))
+
+    def test_local_service_restart_and_origin(self):
+        page = 'const items=[{"s":"全局","n":"sharpen","v":""}], cats=[]'.encode()
+        def request(server, data=None, origin=None):
+            conn = HTTPConnection(server.host, timeout=5)
+            headers = {"Origin": origin or "http://" + server.host, "Content-Type": "application/json"}
+            conn.request("POST" if data else "GET", server.route + "preferences",
+                         prefs.encode(data) if data else None, headers)
+            response = conn.getresponse()
+            result = response.status, json.loads(response.read())
+            conn.close()
+            return result
+        for first in [True, False]:
+            with skill_desk.Server(page) as server:
+                thread = threading.Thread(target=server.serve_forever, daemon=True)
+                thread.start()
+                try:
+                    if first:
+                        delta = changes({ID: [1, True]}, {ID: [1, 2]})
+                        self.assertEqual(request(server, delta, "null")[0], 403)
+                        self.assertEqual(request(server, changes({PLUGIN: [1, True]}))[0], 400)
+                        self.assertEqual(request(server), (200, changes()))
+                        code, saved = request(server, delta)
+                        self.assertEqual(code, 200)
+                        self.assertTrue(saved["stars"][ID][1])
+                        self.assertEqual(saved["ranks"][ID][1], 2)
+                    else:
+                        self.assertEqual(request(server), (200, saved))
+                finally:
+                    server.shutdown()
+                    thread.join()

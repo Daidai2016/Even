@@ -1,4 +1,4 @@
-﻿# Skill reference entry point V1.0.0. Windows PowerShell 5.1.
+﻿# Skill reference entry point V2.0.0. Windows PowerShell 5.1.
 [CmdletBinding()]
 param(
     [switch]$Update,
@@ -35,20 +35,26 @@ if ($DesktopRoot) {
     $path = Join-Path $folder ($item.name + '.lnk')
     $shell = New-Object -ComObject WScript.Shell
     $link = $shell.CreateShortcut($path)
+    $target = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    $arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $PSCommandPath + '"'
     if (Test-Path -LiteralPath $path) {
-        if ($link.TargetPath -eq $page -and !$link.Arguments) { return }
-        if ($link.Description -ne $item.description -or $link.Arguments -or
-            [IO.Path]::GetFileName($link.TargetPath) -ne [IO.Path]::GetFileName($page)) {
+        if ($link.TargetPath -eq $target -and $link.Arguments -eq $arguments) { return }
+        $legacy = $link.TargetPath -eq $page -and !$link.Arguments
+        $managed = [IO.Path]::GetFileName($link.TargetPath) -eq 'powershell.exe' -and $link.Arguments -eq $arguments
+        if ($link.Description -ne $item.description -or !($legacy -or $managed)) {
             throw '已保留同名的其他快捷方式，请检查桌面工作台。'
         }
     }
-    $link.TargetPath = $page
-    $link.WorkingDirectory = Split-Path -Parent $page
+    $link.TargetPath = $target
+    $link.Arguments = $arguments
+    $link.WorkingDirectory = $root
     $link.Description = $item.description
     $link.IconLocation = (Join-Path $root ('assets\icons\ico\' + $item.icon)) + ',0'
     $link.Save()
-    if ($shell.CreateShortcut($path).TargetPath -ne $page) { throw '速查表快捷方式校验失败。' }
+    $saved = $shell.CreateShortcut($path)
+    if ($saved.TargetPath -ne $target -or $saved.Arguments -ne $arguments) { throw '速查表快捷方式校验失败。' }
     Write-Host "快捷方式已就绪：$path"
 } elseif (!$Update) {
-    Invoke-Item -LiteralPath $page
+    $desk = Join-Path $PSScriptRoot 'skill_desk.py'
+    Start-Process -FilePath 'python.exe' -WindowStyle Hidden -ArgumentList ('-I -B "' + $desk + '"')
 }
