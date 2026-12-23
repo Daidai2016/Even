@@ -180,6 +180,9 @@ class WorkstationEntry(Lab):
         desktop = "[Environment]::GetFolderPath('DesktopDirectory')"
         self.assertEqual(body.count(desktop), 1)
         entry.write_text(body.replace(desktop, "$env:LAB_DESKTOP"), encoding="utf-8-sig")
+        put(self.repo / "tools/lib/workstation_restore.ps1",
+            'function Initialize-WorkstationBase {}\nfunction Start-McpMigration { return $pwd.Path }')
+        put(self.repo / "scripts/migration.ps1", 'if ($args[0] -ne "Finish") { exit 1 }')
         self.log = self.lab / "steps.txt"
         self.env.update(LAB_LOG=str(self.log), LAB_DESKTOP=str(self.lab / "Desktop"))
         for name in ("git_sync", "validate_repository", "sync_codex_capabilities",

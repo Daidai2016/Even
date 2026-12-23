@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Workstation One-click Sync V1.2.0
+# Codex Workstation One-click Sync V1.3.0
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -72,7 +72,10 @@ try {
     } elseif ($SkipRepositoryUpdate) {
         Invoke-SyncScript -ScriptPath $CapabilitySyncPath -Arguments @('-NoPause')
     } else {
+        . (Join-Path $PSScriptRoot 'lib\workstation_restore.ps1')
+        Initialize-WorkstationBase $ProjectPath
         Invoke-SyncScript -ScriptPath $GitSyncPath -Arguments @('-NoPause')
+        $migrationRepo = Start-McpMigration $ProjectPath
         if (Test-WorkstationReady -Root $ProjectPath) {
             Write-Host '已部署，正在同步 Skills 和插件。' -ForegroundColor Cyan
             Invoke-SyncScript -ScriptPath $CapabilitySyncPath -Arguments @('-NoPause')
@@ -84,6 +87,7 @@ try {
     if (!$CheckOnly -and !$SkipRepositoryUpdate) {
         & python.exe -I -B (Join-Path $PSScriptRoot 'lib\skill_preferences.py')
         if ($LASTEXITCODE -ne 0) { throw '技能部署已完成，速查表偏好同步未完成。' }
+        Invoke-SyncScript -ScriptPath (Join-Path $migrationRepo 'scripts\migration.ps1') -Arguments @('Finish')
     }
     Write-Host '完成。如有新能力，请重新打开 Codex。' -ForegroundColor Green
 }
