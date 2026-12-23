@@ -137,3 +137,65 @@ function Read-RemoteInstalledPlugins {
     def test_skip_account(self):
         self.ps("report", "-SkipRemoteCheck")
         self.assertFalse((self.repo / "calls.txt").exists())
+
+
+class ProjectPluginActivation(Lab):
+    """Run the installer against a local CLI double, including post-install verification."""
+
+    def setUp(self):
+        super().setUp()
+        self.copy("tools/install_codex_design_plugin.ps1")
+        put(self.repo / "tools/lib/managed_skills.py", "")
+        self.name = "codex-design-visuals"
+        put(self.repo / f"plugins/{self.name}/.codex-plugin/plugin.json", '{"version":"1.0"}')
+        self.state = put(self.repo / "state.txt", "disabled")
+        self.calls = put(self.repo / "calls.txt", "")
+        put(self.repo / "tools/lib/codex_cli.ps1", r"""
+function Get-CodexVersionResult { @{Success=$true;Path="$PSScriptRoot/fake.ps1"} }
+function Read-CodexListJson {
+    param($CliPath, $Folder, $Query)
+    switch ($Query -join ' ') {
+        'plugin marketplace list --json' { return '{"marketplaces":[{"name":"codex-design"}]}' }
+        'plugin list --marketplace codex-design --json' {
+            $state = Get-Content state.txt
+            if ($state -eq 'absent') { return '{"installed":[]}' }
+            $item = @{pluginId='codex-design-visuals@codex-design'; enabled=($state -eq 'enabled')
+                      version=$(if ($state -eq 'old') {'0.9'} else {'1.0'})}
+            return (@{installed=@($item)} | ConvertTo-Json -Compress)
+        }
+        default { throw 'unexpected operation' }
+    }
+}
+""")
+        put(self.repo / "tools/lib/fake.ps1", r"""
+Add-Content calls.txt ($args -join ' ')
+if (!$env:LAB_NO_CHANGE) { Set-Content state.txt 'enabled' }
+exit 0
+""")
+
+    def run_installer(self, *args, **kw):
+        self.ps("install_codex_design_plugin", "-PluginName", self.name, *args, **kw)
+
+    def test_disabled_check_only(self):
+        self.run_installer("-CheckOnly", ok=False)
+        self.assertEqual(self.calls.read_bytes(), b"")
+        self.assertEqual(self.state.read_text(), "disabled")
+
+    def test_reenable_and_repeat(self):
+        self.run_installer()
+        self.run_installer()
+        self.run_installer("-CheckOnly")
+        self.assertEqual(self.calls.read_text().splitlines(),
+                         ["plugin add codex-design-visuals@codex-design --json"])
+
+    def test_missing_and_upgrade(self):
+        for state in ("absent", "old"):
+            put(self.state, state)
+            put(self.calls, "")
+            self.run_installer()
+            actions = [line.split()[1] for line in self.calls.read_text().splitlines()]
+            self.assertEqual(actions, ["remove", "add"] if state == "old" else ["add"])
+
+    def test_success_exit_without_activation_fails(self):
+        self.env["LAB_NO_CHANGE"] = "1"
+        self.run_installer(ok=False)

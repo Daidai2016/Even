@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design Local Plugin Installer V1.1.5
+# Codex Design Local Plugin Installer V1.1.6
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==========================================
 
@@ -49,6 +49,15 @@ function Get-CodexJson {
 
     $text = Read-CodexListJson -CliPath $script:CodexExe -Folder $ProjectPath -Query $Arguments
     return ($text | ConvertFrom-Json)
+}
+
+
+function Get-ProjectPlugin {
+    $data = Get-CodexJson -Arguments @(
+        "plugin", "list", "--marketplace", $MarketplaceName, "--json"
+    )
+    if ($data.installed -isnot [array]) { throw '本地插件列表格式异常。' }
+    $data.installed | Where-Object { $_.pluginId -eq $PluginId } | Select-Object -First 1
 }
 
 
@@ -106,19 +115,8 @@ try {
         $MarketplaceInstalled = $true
     }
 
-    $InstalledPlugin = $null
-
-    if ($MarketplaceInstalled) {
-        $PluginData = Get-CodexJson -Arguments @(
-            "plugin", "list", "--marketplace", $MarketplaceName, "--json"
-        )
-
-        $InstalledPlugin = @(
-            $PluginData.installed |
-                Where-Object { $_.pluginId -eq $PluginId }
-        ) | Select-Object -First 1
-    }
-
+    $InstalledPlugin = if ($MarketplaceInstalled) { Get-ProjectPlugin }
+    $PluginEnabled = $InstalledPlugin.enabled -eq $true
     $PluginInstalled = $null -ne $InstalledPlugin
     $PluginCurrent = (
         $PluginInstalled -and
@@ -127,9 +125,9 @@ try {
 
     if ($CheckOnly) {
         Write-Host "本地插件市场：$(if ($MarketplaceInstalled) { '已配置' } else { '未配置' })"
-        Write-Host "$PluginDisplayName：$(if ($PluginCurrent) { "已安装 V$ExpectedVersion" } elseif ($PluginInstalled) { '需要更新' } else { '未安装' })"
+        Write-Host "$PluginDisplayName：$(if ($PluginCurrent -and $PluginEnabled) { "已安装并启用 V$ExpectedVersion" } elseif ($PluginCurrent) { "已安装 V$ExpectedVersion，未启用" } elseif ($PluginInstalled) { '需要更新' } else { '未安装' })"
 
-        if (-not $MarketplaceInstalled -or -not $PluginCurrent) {
+        if (-not $PluginCurrent -or -not $PluginEnabled) {
             exit 1
         }
 
@@ -152,21 +150,27 @@ try {
         $PluginInstalled = $false
     }
 
-    if (-not $PluginInstalled) {
+    # Codex also enables an existing local plugin on add. Do not remove a current version.
+    if (-not $PluginInstalled -or -not $PluginEnabled) {
         $AddPluginResult = Invoke-CodexCommand -Arguments @(
             "plugin", "add", $PluginId, "--json"
         )
 
         if ($AddPluginResult.ExitCode -ne 0) {
-            throw "无法安装插件：$PluginDisplayName"
+            throw "无法安装或启用插件：$PluginDisplayName"
         }
 
         if ($AddPluginResult.Output.Count -gt 0) {
             Write-Host ($AddPluginResult.Output -join [Environment]::NewLine)
         }
+
+        $verified = Get-ProjectPlugin
+        if ($null -eq $verified -or $verified.version -ne $ExpectedVersion -or $verified.enabled -ne $true) {
+            throw "$PluginDisplayName 安装后复查失败，请确认版本为 V$ExpectedVersion 且已启用。"
+        }
     }
 
-    Write-Host "$PluginDisplayName 已安装。" -ForegroundColor Green
+    Write-Host "$PluginDisplayName 已安装并启用 V$ExpectedVersion。" -ForegroundColor Green
     Write-Host "重新打开 Codex 会话后即可使用插件内的 Skills。"
 }
 catch {
