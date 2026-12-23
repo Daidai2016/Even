@@ -1,4 +1,4 @@
-﻿# New-computer initialization v2.1. Windows PowerShell 5.1 / UTF-8 BOM.
+﻿# New-computer initialization v2.1.1. Windows PowerShell 5.1 / UTF-8 BOM.
 # Never starts/stops an application, changes system proxy, or sends network requests.
 param(
     [string]$V2rayHome,
@@ -32,7 +32,7 @@ function Write-AtomicFile {
     $script:temporaryFiles.Add($temporary)
     $stream = [IO.File]::Open($temporary,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
     try { $stream.Write($Data,0,$Data.Length); $stream.Flush() } finally { $stream.Dispose() }
-    if (Test-Path -LiteralPath $Path) { [IO.File]::Replace($temporary,$Path,$null) }
+    if (Test-Path -LiteralPath $Path) { [IO.File]::Replace($temporary,$Path,[NullString]::Value) }
     else { [IO.File]::Move($temporary,$Path) }
 }
 function Get-SystemProxySnapshot {
