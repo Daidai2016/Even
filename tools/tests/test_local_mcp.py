@@ -25,7 +25,9 @@ class LocalMcp(Lab):
         self.ports = {"eagle": {31001, 31003}, "qitu": {31002}}
         self.stack = contextlib.ExitStack()
         self.addCleanup(self.stack.close)
-        self.stack.enter_context(patch.dict(os.environ, CODEX_HOME=str(self.home), APPDATA=str(self.lab)))
+        # Avoid clearing and restoring unrelated empty Git variables on Windows.
+        env = dict(os.environ, CODEX_HOME=str(self.home), APPDATA=str(self.lab))
+        self.stack.enter_context(patch.object(os, "environ", env))
         self.stack.enter_context(patch.object(mcp, "processes", return_value=self.ports))
         self.stack.enter_context(patch.object(mcp, "configured_token", return_value="fixture-only"))
         self.probe = self.stack.enter_context(patch.object(mcp, "handshake", side_effect=self.check))

@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design 工作区恢复工具 V1.2.6
+# Codex Design 工作区恢复工具 V1.2.7
 # Windows PowerShell 5.1 / UTF-8 with BOM
 #
 # 功能：
@@ -593,13 +593,13 @@ try {
 
     Write-Host ""
     Write-Host "==============================================" -ForegroundColor Cyan
-    Write-Host " Codex Design 工作区恢复工具 V1.2.6" -ForegroundColor Cyan
+    Write-Host " Codex Design 工作区恢复工具 V1.2.7" -ForegroundColor Cyan
     Write-Host "==============================================" -ForegroundColor Cyan
     Write-Host ""
     Write-Host "项目目录：$script:ProjectPath"
     Write-Host "开始时间：$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
 
-    Add-Report "Codex Design 工作区恢复工具 V1.2.6"
+    Add-Report "Codex Design 工作区恢复工具 V1.2.7"
     Add-Report "=============================================="
     Add-Report "项目目录：$script:ProjectPath"
     Add-Report "开始时间：$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
@@ -1414,11 +1414,8 @@ try {
 
     Write-Section "[7/9] 检查 Illustrator MCP"
 
-    if (
-        [string]::IsNullOrWhiteSpace(
-            $script:CodexExe
-        )
-    ) {
+    $illustratorMcp = $null
+    if (!$script:CodexExe) {
         Add-Status `
             -Name "MCP配置" `
             -Value "无法检查：Codex CLI 不可用" `
@@ -1427,41 +1424,16 @@ try {
     }
     else {
         try {
-            $McpOutput = @(
-                & $script:CodexExe `
-                    mcp `
-                    list `
-                    2>&1
-            )
-
-            $McpExitCode = $LASTEXITCODE
-
-            $McpText = (
-                (
-                    $McpOutput |
-                    ForEach-Object {
-                        [string]$_
-                    }
-                ) -join "`n"
-            )
-
-            if ($McpExitCode -ne 0) {
-                Add-Status `
-                    -Name "MCP配置" `
-                    -Value "codex mcp list 执行失败" `
-                    -Status "Warning" `
-                    -Action "检查 Codex 登录和 MCP 配置"
-            }
-            elseif (
-                $McpText -match "adobe_illustrator" -and
-                $McpText -match "enabled"
-            ) {
+            $mcpJson = Read-CodexListJson -CliPath $script:CodexExe -Folder $ProjectPath -Query @('mcp','list','--json') -TimeoutSeconds 15
+            $illustratorMcp = ConvertFrom-Json -InputObject $mcpJson | Where-Object name -eq 'adobe_illustrator' | Select-Object -First 1
+            $mcpJson = $null
+            if ($illustratorMcp.enabled) {
                 Add-Status `
                     -Name "MCP配置" `
                     -Value "adobe_illustrator 已配置并启用" `
                     -Status "Success"
             }
-            elseif ($McpText -match "adobe_illustrator") {
+            elseif ($illustratorMcp) {
                 Add-Status `
                     -Name "MCP配置" `
                     -Value "adobe_illustrator 已配置，但未确认启用" `
@@ -1473,7 +1445,7 @@ try {
                     -Name "MCP配置" `
                     -Value "未找到 adobe_illustrator" `
                     -Status "Warning" `
-                    -Action "检查 .codex/config.toml 中的 adobe_illustrator MCP 配置"
+                    -Action "启动 Illustrator MCP 后运行菜单 3"
             }
         }
         catch {
@@ -1491,7 +1463,8 @@ try {
     # 不记录真实值
     # --------------------------------------
 
-    $TokenName = "ADOBE_ILLUSTRATOR_MCP_BEARER_TOKEN"
+    $TokenName = $illustratorMcp.transport.bearer_token_env_var
+    if (!$TokenName -or $TokenName -notmatch '^[A-Za-z_][A-Za-z0-9_]*$') { $TokenName = "ADOBE_ILLUSTRATOR_MCP_BEARER_TOKEN" }
 
     $ProcessToken = [Environment]::GetEnvironmentVariable(
         $TokenName,
@@ -1554,25 +1527,17 @@ try {
     $MachineToken = $null
 
 
-    $McpPortOpen = Test-TcpPort `
-        -ComputerName "127.0.0.1" `
-        -Port 18412 `
-        -TimeoutMilliseconds 800
-
-    if ($McpPortOpen) {
-        Add-Status `
-            -Name "MCP本地端口" `
-            -Value "127.0.0.1:18412 正在监听" `
-            -Status "Success"
+    $endpoint = $null
+    if ([Uri]::TryCreate([string]$illustratorMcp.transport.url, [UriKind]::Absolute, [ref]$endpoint) -and
+        $endpoint.DnsSafeHost -in @('127.0.0.1','localhost','::1') -and $illustratorMcp.enabled) {
+        $port = $endpoint.Port
+        if (Test-TcpPort -ComputerName $endpoint.DnsSafeHost -Port $port -TimeoutMilliseconds 800) {
+            Add-Status -Name 'MCP本地端口' -Value "Illustrator 端口 $port 正在监听" -Status Success
+        } else {
+            Add-Status -Name 'MCP本地端口' -Value "Illustrator 端口 $port 未连通" -Status Warning -Action '启动 Illustrator MCP 后运行菜单 3'
+        }
     }
-    else {
-        Add-Status `
-            -Name "MCP本地端口" `
-            -Value "18412 当前未监听，Illustrator 可能尚未启动" `
-            -Status "Warning" `
-            -Action "需要使用 MCP 时，启动 Illustrator 并确认 MCP 功能已开启"
-    }
-
+    $illustratorMcp = $null
 
     # ======================================
     # 8. 生成桌面工作台

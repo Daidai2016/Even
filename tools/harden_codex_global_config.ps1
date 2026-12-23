@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Global Configuration Hardening V1.0.0
+# Codex Global Configuration Hardening V1.0.1
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==========================================
 
@@ -167,10 +167,6 @@ try {
         -Lines $Lines `
         -SectionName $HomeProjectSection
 
-    $Lines = Remove-TomlSection `
-        -Lines $Lines `
-        -SectionName "mcp_servers.adobe_illustrator"
-
     Set-TopLevelTomlValue `
         -Lines $Lines `
         -Key "approval_policy" `
@@ -264,7 +260,7 @@ try {
     else {
         Write-Host "Codex 全局配置加固完成。" -ForegroundColor Green
         Write-Host "已收紧：全用户目录信任、默认审批、默认沙箱、Windows 沙箱。"
-        Write-Host "Adobe Illustrator MCP 已迁移到项目配置。"
+        Write-Host "已保留本机 Illustrator MCP 配置。"
         Write-Host "配置备份已保留在 Codex 本地目录中（路径不输出）。"
     }
 }

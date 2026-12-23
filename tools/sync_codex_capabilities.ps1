@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Skills and Plugins Reconciler V1.6.0
+# Codex Skills and Plugins Reconciler V1.7.0
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -151,7 +151,11 @@ function Get-InstalledPluginIds {
         $data = $json | ConvertFrom-Json
         if ($data.installed -isnot [array]) { throw '插件列表格式异常。' }
     }
-    $data.installed | ForEach-Object { $_.pluginId } | Where-Object { $_ -in $Required }
+    # Disabled provider plugins need the same add operation as missing providers.
+    $providers = @('unified-computer-use@openai-bundled','infinite-canvas@infinite-canvas-local')
+    $data.installed | Where-Object {
+        $_.pluginId -in $Required -and ($_.pluginId -notin $providers -or $_.enabled -eq $true)
+    } | ForEach-Object { $_.pluginId }
 }
 
 
@@ -211,7 +215,7 @@ function Sync-Plugins {
         }
 
         if ($CheckOnly) {
-            throw "缺少插件：$PluginId"
+            throw "插件缺失或未启用：$PluginId"
         }
 
         . $ProxyGuardPath
@@ -220,6 +224,12 @@ function Sync-Plugins {
         [void](Invoke-Codex -Arguments @(
             "plugin", "add", [string]$PluginId, "--json"
         ))
+        if ($PluginId -in @('unified-computer-use@openai-bundled','infinite-canvas@infinite-canvas-local')) {
+            $market = ($PluginId -split '@')[1]
+            if ($PluginId -notin @(Get-InstalledPluginIds -Market $market -Required @($PluginId))) {
+                throw "MCP 插件安装或启用后复查失败：$PluginId"
+            }
+        }
         Write-Host "  已安装插件：$PluginId" -ForegroundColor Green
     }
 }
@@ -282,6 +292,9 @@ try {
     Write-Host '检查本机 Eagle 和 Qitu MCP'
     & python.exe -I -B (Join-Path $PSScriptRoot 'lib\local_mcp.py') $Mode
     if ($LASTEXITCODE) { throw '本机 MCP 配置未通过检查。' }
+    Write-Host '检查 Illustrator、Snow Shot、Node REPL、CUA 和 Infinite Canvas'
+    & python.exe -I -B (Join-Path $PSScriptRoot 'lib\desktop_mcp.py') $Mode
+    if ($LASTEXITCODE) { throw '桌面 MCP 配置未通过检查。' }
 
     if ($CheckOnly) {
         Invoke-ChildScript `

@@ -16,12 +16,13 @@ ENDPOINT = re.compile(r"http://(?:127\.0\.0\.1|localhost):(\d{1,5})/mcp/?")
 PS = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
 
 
-def processes():
-    # Only loopback listeners of the two desktop apps, never arbitrary LAN hosts.
+def processes(app="assets"):
+    # Only inspect loopback listeners belonging to the selected applications.
+    names = ("illustrator",) if app == "illustrator" else SERVERS
     script = """
     $ErrorActionPreference = 'Stop'
     $apps = @{}
-    foreach ($p in Get-Process -Name Eagle,Qitu -ErrorAction SilentlyContinue) {
+    foreach ($p in Get-Process -Name $argsNames -ErrorAction SilentlyContinue) {
         if ($p.Path -and (Split-Path $p.Path -Leaf) -eq ($p.ProcessName + '.exe')) {
             $apps[$p.Id] = $p.ProcessName.ToLowerInvariant()
         }
@@ -32,8 +33,9 @@ def processes():
         }
     }
     """
+    script = script.replace("$argsNames", ",".join(names))
     raw = subprocess.check_output([PS, "-NoProfile", "-Command", script], stderr=subprocess.DEVNULL, timeout=15)
-    ports = {name: set() for name in SERVERS}
+    ports = {name: set() for name in names}
     for line in raw.decode("ascii").splitlines():
         name, port = line.split()
         ports[name].add(int(port))
@@ -48,7 +50,8 @@ def handshake(name, port, token=None):
             headers["Authorization"] = "Bearer " + token
         params = {"protocolVersion": "2025-03-26", "capabilities": {},
                   "clientInfo": {"name": "codex-design-check", "version": "1.0"}}
-        client.request("POST", "/mcp", json.dumps({"jsonrpc": "2.0", "id": 1,
+        path = "/v1/mcp" if name == "adobe_illustrator" else "/mcp"
+        client.request("POST", path, json.dumps({"jsonrpc": "2.0", "id": 1,
                        "method": "initialize", "params": params}), headers)
         response = client.getresponse()
         if response.status != 200:
@@ -65,24 +68,27 @@ def handshake(name, port, token=None):
             body = response.read(65536)
         message = json.loads(body)
         server = message["result"]["serverInfo"]["name"].lower()
-        return (message["id"] == 1 and bool(message["result"]["protocolVersion"])
-                and (server == "qitu" if name == "qitu" else server == "mcp server" or "eagle" in server))
+        if message["id"] != 1 or not message["result"]["protocolVersion"]:
+            return False
+        if name == "adobe_illustrator":
+            return server == "adobe illustrator"
+        return server == "qitu" if name == "qitu" else server == "mcp server" or "eagle" in server
     except (OSError, ValueError, KeyError, TypeError, AttributeError, http.client.HTTPException):
         return False
     finally:
         client.close()
 
 
-def configured_token():
+def configured_token(variable=TOKEN_VAR):
     # An existing terminal may not yet have inherited a newly set user variable.
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as key:
-            value, _ = winreg.QueryValueEx(key, TOKEN_VAR)
+            value, _ = winreg.QueryValueEx(key, variable)
             if value:
                 return value
     except FileNotFoundError:
         pass
-    return os.environ.get(TOKEN_VAR)
+    return os.environ.get(variable)
 
 
 def discover(name, current, ports, settings):
@@ -134,9 +140,9 @@ def edit(text, name, url, exists):
     return text[:match.end()] + updated + rest[len(block):]
 
 
-def read_servers(cli):
+def read_servers(cli, names=SERVERS):
     raw = subprocess.check_output([cli, "mcp", "list", "--json"], stderr=subprocess.DEVNULL, timeout=20)
-    return {item["name"]: item for item in json.loads(raw) if item["name"] in SERVERS}
+    return {item["name"]: item for item in json.loads(raw) if item["name"] in names}
 
 
 def save(path, before, after, verify):

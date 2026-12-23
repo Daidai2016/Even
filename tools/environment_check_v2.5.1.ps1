@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design 环境检查工具 V2.5.5
+# Codex Design 环境检查工具 V2.6.0
 # Windows PowerShell 5.1 / UTF-8 with BOM
 #
 # 主要功能：
@@ -20,7 +20,7 @@
 # - 不显示或记录代理地址和代理凭据
 # - 不向 MCP 发送业务请求
 # - 不读取或修改 Illustrator 文档
-# - 只检查本机 TCP 端口是否正在监听
+# - 仅向本机 Illustrator 进程持有的 MCP 端口发送初始化握手
 # - 不执行 force push、reset、clean 等 Git 操作
 # ==========================================
 
@@ -499,7 +499,7 @@ try {
     # 报告标题
     # --------------------------------------
 
-    Add-Report "Codex Design 环境检查 V2.5.5"
+    Add-Report "Codex Design 环境检查 V2.6.0"
     Add-Report "========================================"
     Add-Report "检查时间：$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
     Add-Report "项目目录：$ProjectPath"
@@ -963,12 +963,26 @@ try {
         $name = [string]$Server.name
         if ($name -notmatch '^[\w.:-]+$') { $name = '未识别名称' }
         if ($Server.enabled -eq $false) {
-            Add-Report "  $name（已禁用，跳过）"
+            if ($name -eq 'codex_app') {
+                Add-Report '  codex_app：系统默认禁用，保留桌面版默认设置'
+            } else {
+                Add-Report "  $name：已停用，保留现有设置"
+            }
+            return
+        }
+        $audit = $desktopAudit.$name
+        if ($audit -and $audit.state -in 'missing','fault','ok') {
+            switch ($audit.state) {
+                'missing' { Add-Status -Name $name -Value "缺少配置：$($audit.detail)" -Status Warning }
+                'fault' { Add-Status -Name $name -Value "运行故障：$($audit.detail)" -Status Failure }
+                'ok' { Add-Status -Name $name -Value "已启用，$($audit.detail)" -Status Success }
+            }
             return
         }
         $transport = $Server.transport
         $status = 'Success'
         $details = @('已启用')
+        if ($audit.state -eq 'custom') { $details += '自定义配置' }
         switch ($transport.type) {
             'streamable_http' {
                 $uri = [Uri]$transport.url
@@ -1020,6 +1034,13 @@ try {
             }
             default { $details += '未识别传输方式'; $status = 'Warning' }
         }
+        if ($status -eq 'Warning') {
+            if ($details -contains '认证变量未配置') { $details = @('缺少配置') + $details }
+            elseif ($details -notcontains '非本机路径，未检查') {
+                $details = @('运行故障') + $details
+                $status = 'Failure'
+            }
+        }
         Add-Status -Name $name -Value (($details | Select-Object -Unique) -join '，') -Status $status
     }
 
@@ -1035,6 +1056,16 @@ try {
         Add-Status -Name 'MCP 列表' -Value '无法读取，请检查 Codex CLI 和工作区配置' -Status Failure
     } finally { $json = $null }
 
+    $desktopAudit = $null
+    if ($listed) {
+        try {
+            $result = & python.exe -I -B (Join-Path $PSScriptRoot 'lib\desktop_mcp.py') audit
+            if ($LASTEXITCODE) { throw 'audit failed' }
+            $desktopAudit = $result | ConvertFrom-Json
+        } catch {
+            Add-Status -Name '桌面 MCP' -Value '运行故障：无法完成应用和认证检查' -Status Failure
+        }
+    }
     foreach ($server in $servers) {
         try { Add-McpStatus $server }
         catch { Add-Status -Name 'MCP' -Value '单项配置无法解析，已继续检查其他服务' -Status Warning }
@@ -1048,20 +1079,16 @@ try {
                 }
             }
         }
-        foreach ($app in 'eagle','qitu') {
+        foreach ($app in 'eagle','qitu','adobe_illustrator','snow-shot','node_repl','cua_repl','infinite-canvas') {
             if ($app -notin @($servers.name)) {
-                Add-Status -Name $app -Value '未配置，请启动应用及其 MCP 服务后运行菜单 3' -Status Warning
+                $reason = if ($desktopAudit.$app.detail) { $desktopAudit.$app.detail } else { '请启动应用及其 MCP 服务后运行菜单 3' }
+                Add-Status -Name $app -Value "缺少配置：$reason" -Status Warning
             }
         }
         $disabled = @($servers | Where-Object { $_.enabled -eq $false }).Count
-        Add-Report "共 $($servers.Count) 项，启用 $($servers.Count - $disabled) 项，禁用 $disabled 项。未执行 MCP 调用。"
+        Add-Report "共 $($servers.Count) 项，启用 $($servers.Count - $disabled) 项，禁用 $disabled 项。未执行 MCP 业务调用。"
     }
-    if ('adobe_illustrator' -notin @($servers.name)) {
-        $listening = Test-TcpPort -ComputerName '127.0.0.1' -Port 18412
-        Add-Status -Name 'Illustrator 默认端口 18412' -Value $(if ($listening) {'可连接'} else {'未连通'}) -Status $(if ($listening) {'Success'} else {'Warning'})
-        $configured = Test-EnvironmentVariableExists 'ADOBE_ILLUSTRATOR_MCP_BEARER_TOKEN'
-        Add-Status -Name 'Illustrator 认证变量' -Value $(if ($configured) {'已配置'} else {'未配置'}) -Status $(if ($configured) {'Success'} else {'Warning'})
-    }
+    $desktopAudit = $null
     $servers = $null
     $server = $null
     Add-Report ""
@@ -1369,9 +1396,9 @@ try {
     Add-Report "1. 仓库验证、发布保护和插件生成需要 Python 3.9 或更高版本。"
     Add-Report "2. Git 存在本地修改或未固定仓库换行配置时仅记录为警告，不会自动修改或丢弃。"
     Add-Report "3. GitHub 网络、DNS 或代理异常只记录为警告，不会中断环境检查。"
-    Add-Report "4. MCP 检查不启动服务。启动程序存在或端口可连接不代表协议调用成功。"
-    Add-Report "5. Illustrator 未启动或端口未监听时只记录为警告。"
-    Add-Report "6. 端口检查只建立本机 TCP 测试，不发送 MCP 请求。"
+    Add-Report "4. stdio 检查启动依赖，不执行工具。系统默认禁用不计入警告。"
+    Add-Report "5. 缺少配置计为警告，已配置但运行异常计为失败。"
+    Add-Report "6. Illustrator 仅做本机初始化握手，其余本机 HTTP 服务检查端口和认证变量。"
     Add-Report "7. 本脚本不会读取或修改 Illustrator 文档。"
     Add-Report "8. 每种运行日志分别保留最近 30 份。"
     Add-Report "9. 本报告不记录密码、Token、API Key、代理地址或代理凭据。"

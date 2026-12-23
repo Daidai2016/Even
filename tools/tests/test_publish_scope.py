@@ -24,11 +24,20 @@ class Publication(unittest.TestCase):
         self.root = Path(temp.name) / "repo"
         self.root.mkdir()
         self.use(patch.object(scope.guard, "ROOT", self.root))
-        self.use(patch.dict(os.environ, dict(GIT_CONFIG_COUNT="0", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
-                                             GIT_ALLOW_PROTOCOL="file", GIT_TERMINAL_PROMPT="0",
-                                             CODEX_DESIGN_LOCAL=str(self.root.parent / "empty"))))
-        for name in ("GIT_INDEX_FILE", "GIT_WORK_TREE", "GIT_DIR"):
-            os.environ.pop(name, None)
+        # On Windows, clearing os.environ loses unrelated empty values inherited from Git.
+        values = dict(GIT_CONFIG_COUNT="0", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+                      GIT_ALLOW_PROTOCOL="file", GIT_TERMINAL_PROMPT="0",
+                      CODEX_DESIGN_LOCAL=str(self.root.parent / "empty"),
+                      GIT_INDEX_FILE=None, GIT_WORK_TREE=None, GIT_DIR=None)
+        for name, value in values.items():
+            if name in os.environ:
+                self.addCleanup(os.environ.__setitem__, name, os.environ[name])
+            else:
+                self.addCleanup(os.environ.pop, name, None)
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
         def lab_path(arg):
             return self.root.parent / "fixed-local" if arg == "D:/Codex_Design_Local" else Path(arg)
         self.use(patch.object(scope.guard, "Path", lab_path))
@@ -126,7 +135,8 @@ class Publication(unittest.TestCase):
         guard.parent.mkdir(parents=True)
         guard.write_text("function Test-GitHubProxyGuard { param($ProjectPath) "
                          "return @{Success=$true;Source='Git配置'} }", encoding="utf-8-sig")
-        os.environ.pop("HTTPS_PROXY", None)
+        if "HTTPS_PROXY" in os.environ:
+            self.addCleanup(os.environ.__setitem__, "HTTPS_PROXY", os.environ.pop("HTTPS_PROXY"))
         for cmd, deny in [("git ls-remote --exit-code origin refs/heads/main", False),
                           ("git ls-remote other", True), ("git clone example", True)]:
             payload = json.dumps(dict(tool_name="exec_command", tool_input=dict(cmd=cmd)))
