@@ -1,5 +1,27 @@
 """Exercise the real marketplace routing without network or plugin installation."""
-from offline_lab import Lab, put
+import runpy
+import unittest
+from offline_lab import Lab, ROOT, put
+
+
+class RemoteList(unittest.TestCase):
+    def setUp(self):
+        self.read = runpy.run_path(str(ROOT / "tools/lib/remote_plugins.py"))["installed"]
+        self.market = {"name": "openai-curated-remote", "path": None, "plugins": []}
+
+    def test_no_remote_response_is_not_an_empty_account(self):
+        with self.assertRaises(ValueError):
+            self.read({"marketplaces": [{"name": "local"}], "marketplaceLoadErrors": []})
+        self.assertEqual(self.read({"marketplaces": [self.market]}), {"installed": []})
+
+    def test_only_confirmed_remote_entries(self):
+        item = {"name": "sample", "id": "sample@openai-curated-remote", "installed": True}
+        self.market["plugins"] = [item, {"installed": False}]
+        with self.assertRaises(ValueError):
+            self.read({"marketplaces": [self.market]})
+        item["remotePluginId"] = "example"
+        self.assertEqual(self.read({"marketplaces": [self.market]}),
+                         {"installed": [{"pluginId": item["id"]}]})
 
 
 class PluginSync(Lab):
@@ -17,6 +39,14 @@ class PluginSync(Lab):
         ps.write_text(source + r"""
 function Get-CodexVersionResult { @{Success=$true; Path='fake'} }
 function Invoke-ChildScript {}
+function Read-RemoteInstalledPlugins {
+    Add-Content calls.txt 'openai-curated-remote'
+    if ($env:ONLINE -and (!$env:PARTIAL -or $script:retried)) {
+        return '{"installed":[{"pluginId":"sample@openai-curated-remote"}]}'
+    }
+    if ($env:PARTIAL) { $script:retried = $true; return '{"installed":[]}' }
+    throw [TimeoutException]::new('timeout')
+}
 function Invoke-Codex {
     param($Arguments)
     $query = $Arguments -join ' '
@@ -25,13 +55,6 @@ function Invoke-Codex {
         'plugin list --marketplace local --json' {
             if ($env:FAIL_LOCAL) { throw 'local failure' }
             return '{"installed":[{"pluginId":"one@local"}]}'
-        }
-        'plugin list --marketplace openai-curated-remote --json' {
-            if ($env:ONLINE -and (!$env:PARTIAL -or $script:retried)) {
-                return '{"installed":[{"pluginId":"sample@openai-curated-remote"}]}'
-            }
-            if ($env:PARTIAL) { $script:retried = $true; return '{"installed":[]}' }
-            throw [TimeoutException]::new('timeout')
         }
         default { throw 'unexpected query' }
     }

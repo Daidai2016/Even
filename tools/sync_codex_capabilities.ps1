@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Skills and Plugins Reconciler V1.5.1
+# Codex Skills and Plugins Reconciler V1.5.2
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -133,13 +133,33 @@ function Test-RemotePluginCache {
 }
 
 
+function Read-RemoteInstalledPlugins {
+    # app-server refreshes .system skills on startup. Match the desktop build if installed.
+    $cli = $script:CodexExe
+    if (Get-Command Get-AppxPackage -ErrorAction SilentlyContinue) {
+        $app = Get-AppxPackage -Name OpenAI.Codex -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($app.InstallLocation) {
+            $binary = Join-Path $app.InstallLocation 'app\resources\codex.exe'
+            if (Test-Path -LiteralPath $binary -PathType Leaf) { $cli = $binary }
+        }
+    }
+    $result = & python.exe -I -B (Join-Path $PSScriptRoot 'lib\remote_plugins.py') $cli
+    if ($LASTEXITCODE) { throw '无法读取远程账户的已安装插件列表。' }
+    return $result
+}
+
+
 function Get-InstalledPluginIds {
     param([string]$Market, [string[]]$Required)
     $remote = $Market -eq 'openai-curated-remote'
-    if ($remote) { Write-Host '正在查询远程插件市场，单次最多等待 30 秒。' }
+    if ($remote) { Write-Host '正在查询账户已安装的插件，单次最多等待 30 秒。' }
     for ($attempt = 0; $attempt -lt 2; $attempt++) {
         try {
-            $json = Invoke-Codex -Arguments @('plugin','list','--marketplace',$Market,'--json')
+            $json = if ($remote) {
+                Read-RemoteInstalledPlugins
+            } else {
+                Invoke-Codex -Arguments @('plugin','list','--marketplace',$Market,'--json')
+            }
             $data = $json | ConvertFrom-Json
             if ($data.installed -isnot [array]) { throw '插件列表格式异常。' }
         } catch {
@@ -153,7 +173,7 @@ function Get-InstalledPluginIds {
         if (!$remote) { return $ids }
         $unconfirmed = @($Required | Where-Object { $_ -notin $ids })
         if (!$unconfirmed.Count) {
-            Write-Host "远程市场列表已确认 $($Required.Count) 个受管插件。"
+            Write-Host "已在线核验账户中的 $($Required.Count) 个受管插件。"
             return $ids
         }
         if ($attempt) { return $ids }
