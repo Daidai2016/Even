@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design 环境检查工具 V2.6.0
+# Codex Design 环境检查工具 V2.7.0
 # Windows PowerShell 5.1 / UTF-8 with BOM
 #
 # 主要功能：
@@ -20,7 +20,7 @@
 # - 不显示或记录代理地址和代理凭据
 # - 不向 MCP 发送业务请求
 # - 不读取或修改 Illustrator 文档
-# - 仅向本机 Illustrator 进程持有的 MCP 端口发送初始化握手
+# - 集成 codex-mcp 时另检查七项服务的初始化和工具列表
 # - 不执行 force push、reset、clean 等 Git 操作
 # ==========================================
 
@@ -499,7 +499,7 @@ try {
     # 报告标题
     # --------------------------------------
 
-    Add-Report "Codex Design 环境检查 V2.6.0"
+    Add-Report "Codex Design 环境检查 V2.7.0"
     Add-Report "========================================"
     Add-Report "检查时间：$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
     Add-Report "项目目录：$ProjectPath"
@@ -1057,9 +1057,21 @@ try {
     } finally { $json = $null }
 
     $desktopAudit = $null
+    $mcpRepo = $null
+    $locator = Join-Path $PSScriptRoot 'lib\mcp_repository.ps1'
+    if (Test-Path -LiteralPath $locator) {
+        try {
+            . $locator
+            $mcpRepo = Resolve-McpRepository
+        } catch { Add-Status -Name 'codex-mcp' -Value '仓库校验失败，仅执行兼容检查' -Status Warning }
+    }
     if ($listed) {
         try {
-            $result = & python.exe -I -B (Join-Path $PSScriptRoot 'lib\desktop_mcp.py') audit
+            if ($mcpRepo) {
+                $result = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $mcpRepo 'scripts\manage.ps1') Audit
+            } else {
+                $result = & python.exe -I -B (Join-Path $PSScriptRoot 'lib\desktop_mcp.py') audit
+            }
             if ($LASTEXITCODE) { throw 'audit failed' }
             $desktopAudit = $result | ConvertFrom-Json
         } catch {
@@ -1087,6 +1099,28 @@ try {
         }
         $disabled = @($servers | Where-Object { $_.enabled -eq $false }).Count
         Add-Report "共 $($servers.Count) 项，启用 $($servers.Count - $disabled) 项，禁用 $disabled 项。未执行 MCP 业务调用。"
+    }
+    if ($mcpRepo) {
+        Add-Report 'codex-mcp · 初始化与工具列表'
+        try {
+            $checks = @(& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $mcpRepo 'scripts\manage.ps1') Test 2>$null)
+            $probeCode = $LASTEXITCODE
+        } catch { $checks = @(); $probeCode = 1 }
+        $seen = @{}
+        foreach ($line in $checks) {
+            if ($line -match '^(node_repl|snow-shot|blender|affinity|qitu|eagle|adobe_illustrator)\s+(OK tools=\d+(?: heartbeat=(?:True|False))?|(?:FAIL|SKIP) [a-zA-Z0-9_ -]+)$') {
+                $service = $Matches[1]
+                $detail = $Matches[2]
+                $seen[$service] = $true
+                $state = if ($detail.StartsWith('OK') -and !$detail.EndsWith('False')) { 'Success' } else { 'Warning' }
+                Add-Status -Name "MCP / $service" -Value $detail -Status $state
+            }
+        }
+        if ($seen.Count -ne 7 -or $probeCode) {
+            Add-Status -Name 'codex-mcp' -Value '部分服务不可用，运行工具箱 7 → 1 查看' -Status Warning
+        }
+    } else {
+        Add-Report '未接入 codex-mcp，保留原环境检查。可从 7 → 2 安装。'
     }
     $desktopAudit = $null
     $servers = $null
@@ -1398,7 +1432,7 @@ try {
     Add-Report "3. GitHub 网络、DNS 或代理异常只记录为警告，不会中断环境检查。"
     Add-Report "4. stdio 检查启动依赖，不执行工具。系统默认禁用不计入警告。"
     Add-Report "5. 缺少配置计为警告，已配置但运行异常计为失败。"
-    Add-Report "6. Illustrator 仅做本机初始化握手，其余本机 HTTP 服务检查端口和认证变量。"
+    Add-Report "6. 基础检查核对端口及认证，接入 codex-mcp 后另做初始化与工具列表查询，不调用业务工具。"
     Add-Report "7. 本脚本不会读取或修改 Illustrator 文档。"
     Add-Report "8. 每种运行日志分别保留最近 30 份。"
     Add-Report "9. 本报告不记录密码、Token、API Key、代理地址或代理凭据。"

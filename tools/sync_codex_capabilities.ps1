@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Skills and Plugins Reconciler V1.7.0
+# Codex Skills and Plugins Reconciler V1.8.0
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -289,12 +289,27 @@ try {
     Write-Host "同步插件" -ForegroundColor Cyan
     Sync-Plugins -Manifest $Manifest
 
-    Write-Host '检查本机 Eagle 和 Qitu MCP'
-    & python.exe -I -B (Join-Path $PSScriptRoot 'lib\local_mcp.py') $Mode
-    if ($LASTEXITCODE) { throw '本机 MCP 配置未通过检查。' }
-    Write-Host '检查 Illustrator、Snow Shot、Node REPL、CUA 和 Infinite Canvas'
-    & python.exe -I -B (Join-Path $PSScriptRoot 'lib\desktop_mcp.py') $Mode
-    if ($LASTEXITCODE) { throw '桌面 MCP 配置未通过检查。' }
+    $mcpRepo = $null
+    $locator = Join-Path $PSScriptRoot 'lib\mcp_repository.ps1'
+    & python.exe -I -B -c "import sys; sys.exit(int(sys.version_info < (3,11)))"
+    if ($LASTEXITCODE) {
+        Write-Warning '当前 Python 低于 3.11，沿用兼容版 MCP 配置。升级后可使用完整管理功能。'
+    } elseif (Test-Path -LiteralPath $locator) {
+        . $locator
+        $mcpRepo = Resolve-McpRepository -Bootstrap:(!$CheckOnly)
+    }
+    if ($mcpRepo) {
+        Write-Host "codex-mcp · $Mode"
+        & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $mcpRepo 'scripts\manage.ps1') $Mode
+        if ($LASTEXITCODE) { throw 'codex-mcp 检查或部署失败，不重复写配置。' }
+    } else {
+        Write-Host '检查本机 Eagle 和 Qitu MCP'
+        & python.exe -I -B (Join-Path $PSScriptRoot 'lib\local_mcp.py') $Mode
+        if ($LASTEXITCODE) { throw '本机 MCP 配置未通过检查。' }
+        Write-Host '检查 Illustrator、Snow Shot、Node REPL、CUA 和 Infinite Canvas'
+        & python.exe -I -B (Join-Path $PSScriptRoot 'lib\desktop_mcp.py') $Mode
+        if ($LASTEXITCODE) { throw '桌面 MCP 配置未通过检查。' }
+    }
 
     if ($CheckOnly) {
         Invoke-ChildScript `
