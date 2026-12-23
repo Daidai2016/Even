@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Skills and Plugins Reconciler V1.5.2
+# Codex Skills and Plugins Reconciler V1.5.3
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -133,52 +133,25 @@ function Test-RemotePluginCache {
 }
 
 
-function Read-RemoteInstalledPlugins {
-    # app-server refreshes .system skills on startup. Match the desktop build if installed.
-    $cli = $script:CodexExe
-    if (Get-Command Get-AppxPackage -ErrorAction SilentlyContinue) {
-        $app = Get-AppxPackage -Name OpenAI.Codex -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($app.InstallLocation) {
-            $binary = Join-Path $app.InstallLocation 'app\resources\codex.exe'
-            if (Test-Path -LiteralPath $binary -PathType Leaf) { $cli = $binary }
-        }
-    }
-    $result = & python.exe -I -B (Join-Path $PSScriptRoot 'lib\remote_plugins.py') $cli
-    if ($LASTEXITCODE) { throw '无法读取远程账户的已安装插件列表。' }
-    return $result
-}
-
-
 function Get-InstalledPluginIds {
     param([string]$Market, [string[]]$Required)
-    $remote = $Market -eq 'openai-curated-remote'
-    if ($remote) { Write-Host '正在查询账户已安装的插件，单次最多等待 30 秒。' }
-    for ($attempt = 0; $attempt -lt 2; $attempt++) {
+    if ($Market -eq 'openai-curated-remote') {
+        Write-Host '正在查询账户已安装的插件，单次最多等待 30 秒。'
         try {
-            $json = if ($remote) {
-                Read-RemoteInstalledPlugins
-            } else {
-                Invoke-Codex -Arguments @('plugin','list','--marketplace',$Market,'--json')
-            }
-            $data = $json | ConvertFrom-Json
-            if ($data.installed -isnot [array]) { throw '插件列表格式异常。' }
+            $data = Get-RemotePluginStatus -CliPath $script:CodexExe -Required $Required
         } catch {
-            if (!$remote) { throw }
             $missing = @($Required | Where-Object { !(Test-RemotePluginCache ($_ -split '@')[0]) })
             if ($missing.Count) { throw "远程插件查询失败，缺少有效本地安装记录：$($missing -join ', ')" }
             Write-Warning "远程市场查询失败或超时，已核对 $($Required.Count) 个插件的本地安装记录和清单。账户状态未在线核验，未更改远程插件。"
             return $Required
         }
-        $ids = @($data.installed | ForEach-Object { $_.pluginId } | Where-Object { $_ -in $Required })
-        if (!$remote) { return $ids }
-        $unconfirmed = @($Required | Where-Object { $_ -notin $ids })
-        if (!$unconfirmed.Count) {
-            Write-Host "已在线核验账户中的 $($Required.Count) 个受管插件。"
-            return $ids
-        }
-        if ($attempt) { return $ids }
-        Write-Host '首次查询未找到部分远程插件，正在复查账户插件列表。'
+        if (!$data.Missing.Count) { Write-Host "已在线核验账户中的 $($Required.Count) 个受管插件。" }
+    } else {
+        $json = Invoke-Codex -Arguments @('plugin','list','--marketplace',$Market,'--json')
+        $data = $json | ConvertFrom-Json
+        if ($data.installed -isnot [array]) { throw '插件列表格式异常。' }
     }
+    $data.installed | ForEach-Object { $_.pluginId } | Where-Object { $_ -in $Required }
 }
 
 

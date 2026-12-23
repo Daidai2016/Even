@@ -15,13 +15,13 @@ class RemoteList(unittest.TestCase):
         self.assertEqual(self.read({"marketplaces": [self.market]}), {"installed": []})
 
     def test_only_confirmed_remote_entries(self):
-        item = {"name": "sample", "id": "sample@openai-curated-remote", "installed": True}
+        item = {"name": "sample", "id": "sample@openai-curated-remote", "installed": True, "enabled": False}
         self.market["plugins"] = [item, {"installed": False}]
         with self.assertRaises(ValueError):
             self.read({"marketplaces": [self.market]})
         item["remotePluginId"] = "example"
         self.assertEqual(self.read({"marketplaces": [self.market]}),
-                         {"installed": [{"pluginId": item["id"]}]})
+                         {"installed": [{"pluginId": item["id"], "enabled": False}]})
 
 
 class PluginSync(Lab):
@@ -81,3 +81,59 @@ Sync-Plugins ([pscustomobject]@{repositoryPlugins=@(); managedPlugins=@('one@loc
         self.env.update(ONLINE="1", PARTIAL="1")
         self.ps("sync_codex_capabilities", "-CheckOnly")
         self.assertEqual((self.repo / "calls.txt").read_text().count("openai-curated-remote"), 2)
+
+
+class EnvironmentPlugins(Lab):
+    def setUp(self):
+        super().setUp()
+        self.copy("tools/lib/codex_cli.ps1")
+        put(self.repo / "tools/config/codex_capabilities.json",
+            '{"managedPlugins":["sample@openai-curated-remote"]}')
+        body = (ROOT / "tools/environment_check_v2.5.1.ps1").read_text("utf-8-sig")
+        checks = body[body.index("    $InstalledPlugins = @()"):body.index('    Add-Report "插件授权')]
+        put(self.repo / "tools/report.ps1", (r'''param([switch]$NoPause, [switch]$SkipRemoteCheck)
+$ErrorActionPreference = 'Stop'
+. "$PSScriptRoot/lib/codex_cli.ps1"
+$CodexVersion = @{Success=$true; Path='fake'}
+$ProjectPath = $PSScriptRoot
+function Add-Report { param($Text) }
+function Add-Status {
+    param($Name,$Value,$Status)
+    if ($Name -eq '远程插件') { "remote $Status $Value" }
+    if ($Name -eq '项目工作流插件') { "project $Status" }
+    if ($Name -like '插件安装*') { "total $Value" }
+}
+function Read-CodexListJson {
+    param($Query)
+    switch ($Query -join ' ') {
+        'plugin marketplace list --json' { return '{"marketplaces":[{"name":"codex-design"},{"name":"openai-curated-remote"}]}' }
+        'plugin list --marketplace codex-design --json' {
+            return '{"installed":[{"pluginId":"codex-design-workflows@codex-design","enabled":true}]}'
+        }
+        default { throw 'unexpected CLI query' }
+    }
+}
+function Read-RemoteInstalledPlugins {
+    Add-Content calls.txt 'remote'
+    if ($env:OFFLINE) { throw 'offline' }
+    return '{"installed":[{"pluginId":"sample@openai-curated-remote","enabled":true}]}'
+}
+''' + checks).encode("utf-8-sig"))
+
+    def test_account_and_project(self):
+        output = self.ps("report")
+        self.assertIn(b"1/1", output)
+        self.assertIn(b"total 2 ", output)
+        self.assertIn(b"project Success", output)
+        self.assertEqual((self.repo / "calls.txt").read_text().splitlines(), ["remote"])
+
+    def test_offline_preserves_local_checks(self):
+        self.env["OFFLINE"] = "1"
+        output = self.ps("report")
+        self.assertNotIn(b"1/1", output)
+        self.assertIn(b"remote Warning", output)
+        self.assertIn(b"project Success", output)
+
+    def test_skip_account(self):
+        self.ps("report", "-SkipRemoteCheck")
+        self.assertFalse((self.repo / "calls.txt").exists())

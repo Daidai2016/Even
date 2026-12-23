@@ -78,3 +78,35 @@ function Read-CodexListJson {
         Remove-Job -Job $job -Force -ErrorAction SilentlyContinue
     }
 }
+
+
+function Read-RemoteInstalledPlugins {
+    # app-server refreshes .system skills on startup. Match the desktop build if installed.
+    param([string]$CliPath)
+    $cli = $CliPath
+    if (Get-Command Get-AppxPackage -ErrorAction SilentlyContinue) {
+        $app = Get-AppxPackage -Name OpenAI.Codex -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($app.InstallLocation) {
+            $binary = Join-Path $app.InstallLocation 'app\resources\codex.exe'
+            if (Test-Path -LiteralPath $binary -PathType Leaf) { $cli = $binary }
+        }
+    }
+    $result = & python.exe -I -B (Join-Path $PSScriptRoot 'remote_plugins.py') $cli
+    if ($LASTEXITCODE) { throw '无法读取远程账户的已安装插件列表。' }
+    return $result
+}
+
+
+function Get-RemotePluginStatus {
+    param([string]$CliPath, [string[]]$Required)
+    for ($attempt = 0; $attempt -lt 2; $attempt++) {
+        $data = Read-RemoteInstalledPlugins -CliPath $CliPath | ConvertFrom-Json
+        if ($data.installed -isnot [array]) { throw '远程插件列表格式异常。' }
+        $ids = @($data.installed | ForEach-Object { $_.pluginId })
+        $missing = @($Required | Where-Object { $_ -notin $ids })
+        if (!$missing.Count -or $attempt) {
+            return [pscustomobject]@{ Installed = $data.installed; Missing = $missing }
+        }
+        Write-Host '首次查询未找到部分远程插件，正在复查账户插件列表。'
+    }
+}

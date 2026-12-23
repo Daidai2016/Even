@@ -22,7 +22,7 @@ def installed(result):
         if (item["installed"] is not True or not item.get("remotePluginId")
                 or item["id"] != item["name"] + "@" + MARKET):
             raise ValueError("invalid remote plugin")
-        ids.append({"pluginId": item["id"]})
+        ids.append({"pluginId": item["id"], "enabled": item["enabled"]})
     return {"installed": ids}
 
 

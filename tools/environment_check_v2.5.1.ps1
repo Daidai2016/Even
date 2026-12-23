@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design 环境检查工具 V2.5.3
+# Codex Design 环境检查工具 V2.5.4
 # Windows PowerShell 5.1 / UTF-8 with BOM
 #
 # 主要功能：
@@ -383,12 +383,11 @@ function Test-TcpPort {
 # ==========================================
 
 # 不让单项 CLI 查询阻塞整份报告，输出只在内存中解析。
-function Read-CodexList {
-    param([ValidateSet('mcp','plugin')][string]$Kind)
+function Read-CodexMcpList {
     try {
-        Read-CodexListJson -CliPath $CodexVersion.Path -Folder $ProjectPath -Query @($Kind,'list','--json') -TimeoutSeconds 15
+        Read-CodexListJson -CliPath $CodexVersion.Path -Folder $ProjectPath -Query @('mcp','list','--json') -TimeoutSeconds 15
     } catch [TimeoutException] {
-        Add-Report "  $Kind 查询超过 15 秒，已停止此项。"
+        Add-Report "  MCP 查询超过 15 秒，已停止此项。"
         throw
     }
 }
@@ -500,7 +499,7 @@ try {
     # 报告标题
     # --------------------------------------
 
-    Add-Report "Codex Design 环境检查 V2.5.3"
+    Add-Report "Codex Design 环境检查 V2.5.4"
     Add-Report "========================================"
     Add-Report "检查时间：$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
     Add-Report "项目目录：$ProjectPath"
@@ -699,14 +698,45 @@ try {
 
     $InstalledPlugins = @()
     $PluginQuerySucceeded = $false
+    $LocalComplete = $true
+    $RemoteComplete = $false
     if ($CodexVersion.Success) {
+        $listArgs = @{ CliPath = $CodexVersion.Path; Folder = $ProjectPath; TimeoutSeconds = 15 }
         try {
-            $PluginListData = (Read-CodexList -Kind plugin) | ConvertFrom-Json
-            $InstalledPlugins = @($PluginListData.installed)
-            $PluginQuerySucceeded = $true
+            $catalog = Read-CodexListJson @listArgs -Query @('plugin','marketplace','list','--json') | ConvertFrom-Json
+            if ($catalog.marketplaces -isnot [array]) { throw '本地市场列表格式异常。' }
+            foreach ($market in $catalog.marketplaces) {
+                if ($market.name -eq 'openai-curated-remote') { continue }
+                try {
+                    $query = @('plugin','list','--marketplace',$market.name,'--json')
+                    $local = Read-CodexListJson @listArgs -Query $query | ConvertFrom-Json
+                    if ($local.installed -isnot [array]) { throw '插件列表格式异常。' }
+                    $InstalledPlugins += $local.installed
+                    if ($market.name -eq 'codex-design') { $PluginQuerySucceeded = $true }
+                } catch { $LocalComplete = $false }
+            }
+        } catch { $LocalComplete = $false }
+        if (!$LocalComplete) {
+            Add-Status -Name '本地插件市场' -Value '部分查询失败或超时，统计仅含已确认项' -Status Warning
         }
-        catch {
-            $PluginQuerySucceeded = $false
+        if ($SkipRemoteCheck) {
+            Add-Report '远程插件：已按参数跳过在线核验。'
+        } else {
+            try {
+                $config = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'config\codex_capabilities.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+                $required = @($config.managedPlugins | Where-Object { $_ -like '*@openai-curated-remote' })
+                if (!$required.Count) { throw '缺少远程插件清单。' }
+                $account = Get-RemotePluginStatus -CliPath $CodexVersion.Path -Required $required
+                $InstalledPlugins += $account.Installed
+                $RemoteComplete = $true
+                $confirmed = $required.Count - $account.Missing.Count
+                $enabled = @($account.Installed | Where-Object { $_.pluginId -in $required -and $_.enabled }).Count
+                $summary = "在线核验 $confirmed/$($required.Count) 个受管插件，已启用 $enabled 个"
+                if ($account.Missing.Count) { $summary += "，未确认：$($account.Missing -join ', ')" }
+                Add-Status -Name '远程插件' -Value $summary -Status $(if ($account.Missing.Count) { 'Warning' } else { 'Success' })
+            } catch {
+                Add-Status -Name '远程插件' -Value '未完成在线核验，请检查能力清单、Codex 登录和网络' -Status Warning
+            }
         }
     }
 
@@ -715,16 +745,20 @@ try {
         -Value "$($CachedPluginNames.Count) 个可识别插件包" `
         -Status "Success"
 
-    if ($PluginQuerySucceeded) {
+    if ($CodexVersion.Success) {
         $EnabledPlugins = @(
             $InstalledPlugins | Where-Object { $_.enabled -eq $true }
         )
 
+        $scope = if ($RemoteComplete -and $LocalComplete) { "插件安装" } else { "插件安装（已确认部分）" }
         Add-Status `
-            -Name "插件安装" `
+            -Name $scope `
             -Value "$($InstalledPlugins.Count) 个已安装，$($EnabledPlugins.Count) 个已启用" `
             -Status "Success"
 
+    }
+
+    if ($PluginQuerySucceeded) {
         $WorkspacePlugins = @(
             [pscustomobject]@{
                 Name = "项目工作流插件"
@@ -740,12 +774,11 @@ try {
             $WorkspacePlugin = @(
                 $InstalledPlugins |
                     Where-Object {
-                        $_.pluginId -eq $ExpectedPlugin.PluginId -and
-                        $_.enabled -eq $true
+                        $_.pluginId -eq $ExpectedPlugin.PluginId
                     }
             )
 
-            if ($WorkspacePlugin.Count -gt 0) {
+            if ($WorkspacePlugin.Count -gt 0 -and $WorkspacePlugin[0].enabled -eq $true) {
                 Add-Status `
                     -Name $ExpectedPlugin.Name `
                     -Value "已安装并启用" `
@@ -754,14 +787,15 @@ try {
             else {
                 Add-Status `
                     -Name $ExpectedPlugin.Name `
-                    -Value "未安装或未启用" `
+                    -Value $(if ($WorkspacePlugin.Count) { "已安装，未启用" } else { "未安装" }) `
                     -Status "Warning"
             }
         }
     }
     else {
+        $scope = if ($RemoteComplete -and $LocalComplete) { "插件安装" } else { "插件安装（已确认部分）" }
         Add-Status `
-            -Name "插件安装" `
+            -Name $scope `
             -Value "Codex CLI 当前无法读取插件状态" `
             -Status "Warning"
     }
@@ -993,7 +1027,7 @@ try {
     $listed = $false
     try {
         if (!$CodexVersion.Path) { throw 'Missing CLI' }
-        $json = Read-CodexList -Kind mcp
+        $json = Read-CodexMcpList
         if (!$json.StartsWith('[')) { throw 'Invalid list' }
         $servers = @((ConvertFrom-Json -InputObject $json -ErrorAction Stop) | Where-Object { $_ })
         $listed = $true
