@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Skills and Plugins Reconciler V1.5.0
+# Codex Skills and Plugins Reconciler V1.5.1
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -112,19 +112,53 @@ function Sync-GlobalSkills {
 }
 
 
-function Get-InstalledPluginIds {
-    $JsonText = Invoke-Codex -Arguments @("plugin", "list", "--json") |
-        Out-String
-    $PluginData = $JsonText | ConvertFrom-Json
-    $Ids = New-Object "System.Collections.Generic.List[string]"
-
-    foreach ($Plugin in @($PluginData.installed)) {
-        if (-not [string]::IsNullOrWhiteSpace([string]$Plugin.pluginId)) {
-            [void]$Ids.Add([string]$Plugin.pluginId)
+function Test-RemotePluginCache {
+    param([string]$Name)
+    if ($Name -cnotmatch '\A[a-z0-9][a-z0-9_-]*\z') { return $false }
+    $base = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }
+    $folder = Join-Path $base "plugins\cache\openai-curated-remote\$Name"
+    try {
+        $record = Get-Content -LiteralPath (Join-Path $folder '.codex-remote-plugin-install.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ([string]::IsNullOrWhiteSpace($record.remote_plugin_id)) { return $false }
+        foreach ($version in Get-ChildItem -LiteralPath $folder -Directory) {
+            foreach ($file in '.codex-plugin\plugin.json','plugin.json') {
+                $path = Join-Path $version.FullName $file
+                if (!(Test-Path -LiteralPath $path -PathType Leaf)) { continue }
+                $info = Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json
+                if ($info.name -ceq $Name -and $info.version -ceq $version.Name) { return $true }
+            }
         }
-    }
+    } catch { return $false }
+    return $false
+}
 
-    return @($Ids)
+
+function Get-InstalledPluginIds {
+    param([string]$Market, [string[]]$Required)
+    $remote = $Market -eq 'openai-curated-remote'
+    if ($remote) { Write-Host '正在查询远程插件市场，单次最多等待 30 秒。' }
+    for ($attempt = 0; $attempt -lt 2; $attempt++) {
+        try {
+            $json = Invoke-Codex -Arguments @('plugin','list','--marketplace',$Market,'--json')
+            $data = $json | ConvertFrom-Json
+            if ($data.installed -isnot [array]) { throw '插件列表格式异常。' }
+        } catch {
+            if (!$remote) { throw }
+            $missing = @($Required | Where-Object { !(Test-RemotePluginCache ($_ -split '@')[0]) })
+            if ($missing.Count) { throw "远程插件查询失败，缺少有效本地安装记录：$($missing -join ', ')" }
+            Write-Warning "远程市场查询失败或超时，已核对 $($Required.Count) 个插件的本地安装记录和清单。账户状态未在线核验，未更改远程插件。"
+            return $Required
+        }
+        $ids = @($data.installed | ForEach-Object { $_.pluginId } | Where-Object { $_ -in $Required })
+        if (!$remote) { return $ids }
+        $unconfirmed = @($Required | Where-Object { $_ -notin $ids })
+        if (!$unconfirmed.Count) {
+            Write-Host "远程市场列表已确认 $($Required.Count) 个受管插件。"
+            return $ids
+        }
+        if ($attempt) { return $ids }
+        Write-Host '首次查询未找到部分远程插件，正在复查账户插件列表。'
+    }
 }
 
 
@@ -153,15 +187,11 @@ function Sync-Plugins {
 
     # Register upstream marketplaces only when a dependent plugin is missing.
     # Existing local marketplace registrations remain untouched.
-    $InstalledIds = @(Get-InstalledPluginIds)
-    # A transient partial list must not trigger unnecessary account plugin installs.
-    $Unconfirmed = @($Manifest.managedPlugins | Where-Object {
-        $_ -like '*@openai-curated-remote' -and $_ -notin $InstalledIds
-    })
-    if ($Unconfirmed.Count) {
-        Write-Host '首次查询未找到部分远程插件，正在复查账户插件列表。'
-        $InstalledIds = @(Get-InstalledPluginIds)
-    }
+    $InstalledIds = @(
+        foreach ($group in ($Manifest.managedPlugins | Group-Object { ($_ -split '@')[1] })) {
+            Get-InstalledPluginIds -Market $group.Name -Required $group.Group
+        }
+    )
     foreach ($Marketplace in @($Manifest.pluginMarketplaces)) {
         if ($null -eq $Marketplace) { continue }
         $MissingForMarketplace = @($Manifest.managedPlugins | Where-Object {

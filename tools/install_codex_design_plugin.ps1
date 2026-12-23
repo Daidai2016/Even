@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design Local Plugin Installer V1.1.4
+# Codex Design Local Plugin Installer V1.1.5
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==========================================
 
@@ -110,7 +110,7 @@ try {
 
     if ($MarketplaceInstalled) {
         $PluginData = Get-CodexJson -Arguments @(
-            "plugin", "list", "--available", "--json"
+            "plugin", "list", "--marketplace", $MarketplaceName, "--json"
         )
 
         $InstalledPlugin = @(

@@ -52,10 +52,11 @@ function Get-CodexVersionResult {
 }
 
 
-# Read-only CLI lists v1.1. Never log the raw response.
+# Read-only CLI lists v1.2. Never log the raw response.
 function Read-CodexListJson {
     param([string]$CliPath, [string]$Folder, [string[]]$Query, [int]$TimeoutSeconds = 30)
-    if (($Query -join ' ') -notin @('plugin list --json','plugin list --available --json',
+    $scoped = $Query.Count -eq 5 -and ($Query -join ' ') -cmatch '\Aplugin list --marketplace [a-z0-9][a-z0-9_-]* --json\z'
+    if (!$scoped -and ($Query -join ' ') -notin @('plugin list --json','plugin list --available --json',
             'plugin marketplace list --json','mcp list --json')) { throw '不支持的列表查询。' }
     $job = Start-Job -ArgumentList $CliPath,$Folder,($Query -join ' ') -ScriptBlock {
         param($cli,$workingDirectory,$command)
