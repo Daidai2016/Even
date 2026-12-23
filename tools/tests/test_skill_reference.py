@@ -62,6 +62,7 @@ class SkillReference(Lab):
         self.copy("tools/config/codex_capabilities.json")
         put(self.repo / "tools/lib/codex_cli.ps1", "")
         put(self.repo / "tools/lib/managed_skills.py", "")
+        put(self.repo / "tools/lib/local_mcp.py", "")
         ps = self.copy("tools/sync_codex_capabilities.ps1")
         body = ps.read_text("utf-8-sig")
         start = body.index("function Get-WindowsPowerShell")

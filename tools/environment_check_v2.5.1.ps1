@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design 环境检查工具 V2.5.4
+# Codex Design 环境检查工具 V2.5.5
 # Windows PowerShell 5.1 / UTF-8 with BOM
 #
 # 主要功能：
@@ -499,7 +499,7 @@ try {
     # 报告标题
     # --------------------------------------
 
-    Add-Report "Codex Design 环境检查 V2.5.4"
+    Add-Report "Codex Design 环境检查 V2.5.5"
     Add-Report "========================================"
     Add-Report "检查时间：$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
     Add-Report "项目目录：$ProjectPath"
@@ -1046,6 +1046,11 @@ try {
                 if ($line -match '^\s*\[mcp_servers\.([\w-]+)\]' -and $Matches[1] -notin @($servers.name)) {
                     Add-Status -Name $Matches[1] -Value '项目已声明，当前 CLI 未加载' -Status Failure
                 }
+            }
+        }
+        foreach ($app in 'eagle','qitu') {
+            if ($app -notin @($servers.name)) {
+                Add-Status -Name $app -Value '未配置，请启动应用及其 MCP 服务后运行菜单 3' -Status Warning
             }
         }
         $disabled = @($servers | Where-Object { $_.enabled -eq $false }).Count

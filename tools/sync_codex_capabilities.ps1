@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Skills and Plugins Reconciler V1.5.3
+# Codex Skills and Plugins Reconciler V1.6.0
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -278,6 +278,10 @@ try {
     Write-Host ""
     Write-Host "同步插件" -ForegroundColor Cyan
     Sync-Plugins -Manifest $Manifest
+
+    Write-Host '检查本机 Eagle 和 Qitu MCP'
+    & python.exe -I -B (Join-Path $PSScriptRoot 'lib\local_mcp.py') $Mode
+    if ($LASTEXITCODE) { throw '本机 MCP 配置未通过检查。' }
 
     if ($CheckOnly) {
         Invoke-ChildScript `
