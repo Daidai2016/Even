@@ -5,7 +5,7 @@ from offline_lab import Lab, put
 class McpMenu(Lab):
     def setUp(self):
         super().setUp()
-        for name in ("task_menu_v1", "lib/mcp_menu", "lib/mcp_repository"):
+        for name in ("task_menu_v1", "lib/mcp_menu", "lib/mcp_repository", "lib/git_network"):
             self.copy("tools/" + name + ".ps1")
         self.other = self.lab / "codex-mcp"
 

@@ -97,6 +97,68 @@ if (!$caught -or $script:attempts -ne 1) { throw 'path failures must not retry' 
 """)
         self.ps("path")
 
+    def test_clone_retry_from_unrelated_directory(self):
+        put(self.repo/"tools/relative.ps1", r"""
+$ErrorActionPreference='Stop'
+. ./tools/lib/git_network.ps1
+$project=$pwd.Path
+Set-Location -LiteralPath $env:USERPROFILE
+function Assert-GitHubProxy { $script:checks++; @{ Success=$true } }
+function Save-Partial {
+    [IO.Directory]::CreateDirectory($script:target) | Out-Null
+    [IO.File]::WriteAllText([IO.Path]::Combine($script:target,'partial'), 'keep')
+}
+function Start-Sleep($Seconds) {
+    if ($script:case -eq 'race') { Save-Partial }
+}
+function git.exe {
+    $global:LASTEXITCODE=0
+    if ('remote' -in $args) { return 'offline' }
+    if ($args[-1] -cne $script:target) { throw 'incorrect absolute destination' }
+    $script:calls++
+    if ($script:calls -gt 1) { return }
+    if ($script:case -eq 'partial') { Save-Partial }
+    $global:LASTEXITCODE=128
+    Write-Error 'curl 18 Transferred a partial file'
+}
+foreach ($case in 'partial','empty','decoy','race','absolute') {
+    $script:calls=0; $script:checks=0
+    $script:target=[IO.Path]::Combine($project,$case)
+    $dest=if ($case -eq 'absolute') { $script:target } else { "child/../$case" }
+    if ($case -eq 'decoy') { [IO.Directory]::CreateDirectory((Join-Path $pwd.Path $case)) | Out-Null }
+    $params=@('--','offline',$dest)
+    $stopped=$false
+    try { Invoke-GitRead -ProjectPath $project -Action clone -GitArgs $params -Quiet }
+    catch { if ($_.Exception.Message -notmatch '保留现场') { throw }; $stopped=$true }
+    if ($params[-1] -cne $dest) { throw 'modified caller arguments' }
+    if ($case -in 'partial','race') {
+        if (!$stopped -or $script:calls -ne 1 -or [IO.File]::ReadAllText((Join-Path $script:target 'partial')) -ne 'keep') { throw $case }
+    } elseif ($stopped -or $script:calls -ne 2 -or $script:checks -ne 2) { throw $case }
+}
+""".encode("utf-8-sig"))
+        self.ps("relative")
+
+    def test_mcp_relative_root(self):
+        locator = self.copy("tools/lib/mcp_repository.ps1")
+        locator.write_text(locator.read_text("utf-8-sig").replace(
+            "https://github.com/Daidai2016/codex-mcp.git", self.remote.as_uri()), encoding="utf-8-sig")
+        self.git("config", "--local", "codex.mcpRoot", "../共享 工具 [1]/./codex-mcp")
+        for file in ("manage.ps1", "local_mcp.py", "desktop_mcp.py", "test_mcp.py"):
+            put(self.repo/"scripts"/file, "# fixture")
+        self.commit("mcp fixture")
+        self.git("push", str(self.remote), "main")
+        put(self.repo/"tools/resolve.ps1", r"""
+$ErrorActionPreference='Stop'
+. ./tools/lib/mcp_repository.ps1
+Set-Location -LiteralPath $env:USERPROFILE
+if (Resolve-McpRepository) { throw 'unexpected checkout' }
+$actual=Resolve-McpRepository -Bootstrap
+if ($actual -cne $env:LAB_EXPECTED -or (Resolve-McpRepository) -cne $actual) { throw 'wrong checkout' }
+""")
+        target = self.lab/"共享 工具 [1]"/"codex-mcp"
+        self.ps("resolve", env=dict(self.env, LAB_EXPECTED=str(target), HTTPS_PROXY="offline"))
+        self.assertEqual(self.head(target), self.head())
+
     def test_network_retry_and_stop(self):
         put(self.repo/"tools/retry.ps1", r"""
 $ErrorActionPreference='Stop'

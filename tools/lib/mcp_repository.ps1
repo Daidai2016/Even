@@ -4,11 +4,17 @@ function Get-McpOrigin { return 'https://github.com/Daidai2016/codex-mcp.git' }
 function Resolve-McpRepository {
     param([switch]$Bootstrap)
     $even = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-    $root = [string](& git -C $even config --local --get codex.mcpRoot 2>$null)
+    . (Join-Path $PSScriptRoot 'git_network.ps1')
+    $encoding = [Console]::OutputEncoding
+    try {
+        [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
+        $root = [string](& git -C $even config --local --get codex.mcpRoot 2>$null)
+        if ($LASTEXITCODE -notin 0,1) { throw '无法读取 codex.mcpRoot，已停止。' }
+    } finally { [Console]::OutputEncoding = $encoding }
     if (!$root) { $root = Join-Path (Split-Path $even -Parent) 'codex-mcp' }
+    $root = Resolve-GitCloneDestination -Destination $root -ProjectPath $even
     $remote = Get-McpOrigin
     if (!(Test-Path -LiteralPath $root)) {
-        . (Join-Path $PSScriptRoot 'git_network.ps1')
         if (!$Bootstrap) {
             $null = Test-GitClonePath -Destination $root -ProjectPath $even
             return

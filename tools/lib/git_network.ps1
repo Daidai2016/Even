@@ -1,11 +1,18 @@
 ﻿# Windows PowerShell 5.1. Only retry read operations. Never print raw Git diagnostics.
+# Resolve before invoking Git. PowerShell's location and git -C can differ.
+function Resolve-GitCloneDestination {
+    param([Parameter(Mandatory)][string]$Destination, [Parameter(Mandatory)][string]$ProjectPath)
+    if ([string]::IsNullOrWhiteSpace($Destination) -or $Destination -match '^[A-Za-z]:(?![\\/])|^[\\/](?![\\/])|[\r\n]') {
+        throw '克隆路径不明确，请使用完整绝对路径或相对仓库根目录的路径。'
+    }
+    $path = [IO.Path]::Combine($ProjectPath, $Destination)
+    return [IO.Path]::GetFullPath($path)
+}
+
 # Advisory only: Git for Windows can exhaust byte-based buffers before MAX_PATH.
 function Test-GitClonePath {
     param([Parameter(Mandatory)][string]$Destination, [string]$ProjectPath = (Get-Location).Path)
-    $path = if ([IO.Path]::IsPathRooted($Destination)) { $Destination } else {
-        [IO.Path]::Combine($ProjectPath, $Destination)
-    }
-    $full = [IO.Path]::GetFullPath($path).TrimEnd('\','/')
+    $full = (Resolve-GitCloneDestination -Destination $Destination -ProjectPath $ProjectPath).TrimEnd('\','/')
     $bytes = [Text.Encoding]::UTF8.GetByteCount($full)
     if ($bytes -ge 210) {
         Write-Warning "克隆目标为 $bytes 个 UTF-8 字节，Git 可能无法写入对象。建议使用短路径，例如 D:\Even 或 D:\codex-mcp。"
@@ -29,7 +36,11 @@ function Invoke-GitRead {
         [switch]$Quiet
     )
     if ($Action -eq 'clone') {
-        $null = Test-GitClonePath -Destination $GitArgs[-1] -ProjectPath $ProjectPath
+        $ProjectPath = (Resolve-Path -LiteralPath $ProjectPath -ErrorAction Stop).ProviderPath
+        $cloneTarget = Resolve-GitCloneDestination -Destination $GitArgs[-1] -ProjectPath $ProjectPath
+        $GitArgs = $GitArgs.Clone()
+        $GitArgs[-1] = $cloneTarget
+        $null = Test-GitClonePath -Destination $cloneTarget -ProjectPath $ProjectPath
     }
     $origin = & git.exe -C $ProjectPath remote get-url origin 2>$null
     if ($LASTEXITCODE -or !$origin) { throw '未找到 origin。' }
@@ -42,6 +53,10 @@ function Invoke-GitRead {
         if ($RemoteUrl) {
             $actual = & git.exe -C $ProjectPath ls-remote --get-url $RemoteUrl
             if ($LASTEXITCODE -or $actual -cne $RemoteUrl) { throw '远程地址被重写。' }
+        }
+        # A different process may create the checkout while we wait.
+        if ($Action -eq 'clone' -and $attempt -gt 1 -and (Test-Path -LiteralPath $cloneTarget -ErrorAction Stop)) {
+            throw '克隆目标已存在，保留现场，不重试。'
         }
         $before = $ErrorActionPreference
         try {
@@ -58,7 +73,7 @@ function Invoke-GitRead {
             throw 'Git 路径过长。请保留原目录，改用较短的目标路径（如 D:\Even 或 D:\codex-mcp），克隆时指定 --config core.longpaths=true。'
         }
         if ($attempt -eq 3 -or !(Test-TransientGitError -Message $diagnostic)) { break }
-        if ($Action -eq 'clone' -and (Test-Path -LiteralPath $GitArgs[-1])) {
+        if ($Action -eq 'clone' -and (Test-Path -LiteralPath $cloneTarget -ErrorAction Stop)) {
             throw '克隆目标已存在，保留现场，不重试。'
         }
         if (!$Quiet) { Write-Host "Git 网络暂时中断，$attempt 秒后重试（第 $($attempt+1)/3 次）。" -ForegroundColor Yellow }
