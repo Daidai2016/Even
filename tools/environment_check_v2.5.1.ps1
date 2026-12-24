@@ -1246,7 +1246,7 @@ try {
                 Invoke-NativeCommandSafe `
                     -FilePath $GitCommand.Source `
                     -Arguments @(
-                        "status",
+                        "-c", "core.longpaths=true", "status",
                         "--porcelain"
                     )
 

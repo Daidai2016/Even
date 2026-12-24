@@ -106,6 +106,10 @@ function Test-Case($message,$limit,$denyAt,$expected,$sleeps,$success) {
 Test-Case 'schannel: failed to receive handshake, SSL/TLS connection failed' 2 0 3 '12' $true
 Test-Case 'The requested URL returned error: 503' 5 0 3 '12' $false
 Test-Case 'Connection reset by peer' 2 2 1 '1' $false
+Test-Case 'curl 28 Operation too slow. Less than 512 bytes/sec transferred the last 60 seconds' 2 0 3 '12' $true
+Test-Case 'CONNECT tunnel failed, response 502' 2 0 3 '12' $true
+Test-Case 'schannel: server closed abruptly (missing close_notify)' 2 0 3 '12' $true
+Test-Case 'CONNECT tunnel failed, response 407; connection reset' 2 0 1 '' $false
 Test-Case 'Authentication failed' 2 0 1 '' $false
 Test-Case 'certificate failed to receive handshake' 2 0 1 '' $false
 Test-Case 'repository not found' 2 0 1 '' $false

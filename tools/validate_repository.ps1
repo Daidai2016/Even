@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design Repository Validator V1.6.0
+# Codex Design Repository Validator V1.6.1
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==========================================
 
@@ -30,20 +30,30 @@ function Add-ValidationWarning {
 }
 
 
+# PowerShell 5.1 can silently omit deep files when probing ordinary paths.
+function Get-ValidationDiskPath {
+    param([string]$Path)
+    if ($Path.Length -ge 248 -and $Path -match '^[A-Za-z]:[\\/]') {
+        return '\\?\' + $Path.Replace('/', '\')
+    }
+    return $Path
+}
+
 function Get-RelativeProjectPath {
     param([string]$FullName)
 
     $Root = $script:ProjectPath.TrimEnd("\", "/") + "\"
+    if ($FullName.StartsWith('\\?\')) { $FullName = $FullName.Substring(4) }
     return $FullName.Substring($Root.Length).Replace("\", "/")
 }
 
 
 function Get-CandidateFiles {
     if (-not $ChangedOnly) {
-        $paths = @(& git -C $ProjectPath -c core.quotepath=false ls-files --cached --others --exclude-standard)
+        $paths = @(& git -C $ProjectPath -c core.longpaths=true -c core.quotepath=false ls-files --cached --others --exclude-standard)
         if ($LASTEXITCODE) { throw '无法读取 Git 文件清单。' }
         foreach ($rel in $paths) {
-            $path = Join-Path $ProjectPath $rel
+            $path = Get-ValidationDiskPath ([IO.Path]::Combine($ProjectPath, $rel))
             if (Test-Path -LiteralPath $path -PathType Leaf) { Get-Item -LiteralPath $path -Force }
         }
         return
@@ -58,7 +68,7 @@ function Get-CandidateFiles {
             if ($rel -match '^(AI_Skills/.+)/agents/openai\.yaml$') {
                 $RelativePaths += "$($Matches[1])/SKILL.md"
             }
-            if ($rel -match '(^|/)SKILL\.md$' -and !(Test-Path -LiteralPath (Join-Path $ProjectPath $rel))) {
+            if ($rel -match '(^|/)SKILL\.md$' -and !(Test-Path -LiteralPath (Get-ValidationDiskPath ([IO.Path]::Combine($ProjectPath, $rel))))) {
                 $script:ReviewSkills = $true
             }
         }
@@ -67,7 +77,7 @@ function Get-CandidateFiles {
     $Files = @()
 
     foreach ($RelativePath in $RelativePaths) {
-        $FullPath = Join-Path $ProjectPath $RelativePath
+        $FullPath = Get-ValidationDiskPath ([IO.Path]::Combine($ProjectPath, $RelativePath))
 
         if (Test-Path -LiteralPath $FullPath -PathType Leaf) {
             $Files += Get-Item -LiteralPath $FullPath
@@ -205,8 +215,8 @@ function Test-PluginManifest {
             -Encoding UTF8 |
             ConvertFrom-Json
 
-        $PluginRoot = Split-Path $File.DirectoryName -Parent
-        $FolderName = Split-Path $PluginRoot -Leaf
+        $PluginRoot = $File.Directory.Parent.FullName
+        $FolderName = $File.Directory.Parent.Name
 
         if ($Manifest.name -ne $FolderName) {
             Add-ValidationError "插件名称与目录不一致：$FolderName"
@@ -231,11 +241,11 @@ function Test-PluginManifest {
         if (
             -not [string]::IsNullOrWhiteSpace([string]$Manifest.skills) -and
             -not (Test-Path -LiteralPath (
-                Join-Path $PluginRoot (
+                Get-ValidationDiskPath ([IO.Path]::Combine($PluginRoot,
                     ([string]$Manifest.skills).TrimStart(
                         [char[]]@(".", "/", "\")
                     )
-                )
+                ))
             ) -PathType Container)
         ) {
             if ($FolderName -notin @('codex-design-workflows','codex-design-visuals') -or
@@ -298,7 +308,7 @@ function Test-MarketplaceManifest {
             $PluginRelativePath = ([string]$Plugin.source.path).TrimStart(
                 [char[]]@(".", "/", "\")
             )
-            $PluginPath = Join-Path $ProjectPath $PluginRelativePath
+            $PluginPath = Get-ValidationDiskPath ([IO.Path]::Combine($ProjectPath, $PluginRelativePath))
 
             if (-not (Test-Path -LiteralPath $PluginPath -PathType Container)) {
                 Add-ValidationError "本地插件市场指向不存在的插件：$($Plugin.name)"
@@ -316,7 +326,7 @@ function Test-SkillFolder {
 
     $script:Checks++
     $SkillRoot = $File.DirectoryName
-    $FolderName = Split-Path $SkillRoot -Leaf
+    $FolderName = $File.Directory.Name
     $Text = Get-Content -LiteralPath $File.FullName -Raw -Encoding UTF8
 
     $NameMatch = [regex]::Match(
@@ -351,7 +361,7 @@ function Test-SkillFolder {
         Add-ValidationError "Skill 含 TODO 占位符：$FolderName"
     }
 
-    $OpenAiYaml = Join-Path $SkillRoot "agents\openai.yaml"
+    $OpenAiYaml = Get-ValidationDiskPath ([IO.Path]::Combine($SkillRoot, "agents\openai.yaml"))
 
     if (-not (Test-Path -LiteralPath $OpenAiYaml -PathType Leaf)) {
         Add-ValidationError "Skill 缺少 agents/openai.yaml：$FolderName"
@@ -467,7 +477,7 @@ try {
 
     if (!$ChangedOnly) {
         $TrackedSensitive = @(
-            & git -C $ProjectPath -c core.safecrlf=false `
+            & git -C $ProjectPath -c core.longpaths=true -c core.safecrlf=false `
                 ls-files -- ".env" ".env.*" "auth.json" 2>$null
         )
 

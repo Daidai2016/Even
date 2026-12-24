@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design GitHub Sync Tool V2.5.0
+# Codex Design GitHub Sync Tool V2.5.1
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==========================================
 
@@ -31,7 +31,7 @@ function Stop-Sync {
 try {
     Write-Host ""
     Write-Host "==================================" -ForegroundColor Cyan
-    Write-Host " Codex Design GitHub 安全同步 V2.5.0" -ForegroundColor Cyan
+    Write-Host " Codex Design GitHub 安全同步 V2.5.1" -ForegroundColor Cyan
     Write-Host "==================================" -ForegroundColor Cyan
     Write-Host ""
 
@@ -76,7 +76,7 @@ try {
             Stop-Sync -Message "同步已停止：当前分支不是 main。"
         }
 
-        $Status = @(& git.exe -C $ProjectPath status --porcelain)
+        $Status = @(& git.exe -C $ProjectPath -c core.longpaths=true status --porcelain)
 
         if ($LASTEXITCODE -ne 0) {
             Stop-Sync -Message "无法读取 Git 工作区状态。"
@@ -111,7 +111,7 @@ try {
                     if (!$AccessOnly) {
                         $branch = & git.exe -C $checkout branch --show-current
                         if ($LASTEXITCODE -or $branch -ne 'main') { Stop-Sync -Message 'codex-mcp 不在 main。' }
-                        $changes = @(& git.exe -C $checkout status --porcelain)
+                        $changes = @(& git.exe -C $checkout -c core.longpaths=true status --porcelain)
                         if ($LASTEXITCODE -or $changes.Count) { Stop-Sync -Message 'codex-mcp 工作区不干净，已停止。' }
                     }
                     if (!(Assert-GitHubProxy -ProjectPath $checkout).Success) { Stop-Sync -Message 'codex-mcp 代理不可用。' }
@@ -167,7 +167,7 @@ try {
         else {
             Write-Host "正在执行仅快进同步……" -ForegroundColor Yellow
             $Branch = & git.exe -C $ProjectPath branch --show-current
-            $Changes = @(& git.exe -C $ProjectPath status --porcelain)
+            $Changes = @(& git.exe -C $ProjectPath -c core.longpaths=true status --porcelain)
             if ($LASTEXITCODE -or $Branch -ne 'main' -or $Changes.Count) {
                 Stop-Sync -Message '同步期间分支或工作区发生变化，已停止。'
             }
@@ -183,7 +183,7 @@ try {
     }
 
     Write-Host ""
-    & git.exe -C $ProjectPath status --short --branch
+    & git.exe -C $ProjectPath -c core.longpaths=true status --short --branch
 
     if ($LASTEXITCODE -ne 0) {
         Stop-Sync -Message "同步后 Git 状态验证失败。"
@@ -191,7 +191,7 @@ try {
 
     Write-Host ""
     $Head = & git.exe -C $ProjectPath rev-parse HEAD
-    $Changes = @(& git.exe -C $ProjectPath status --porcelain)
+    $Changes = @(& git.exe -C $ProjectPath -c core.longpaths=true status --porcelain)
     if ($LASTEXITCODE -or $Head -ne $Target -or $Changes.Count) {
         Stop-Sync -Message '同步后版本或工作区状态异常，已停止后续部署。'
     }

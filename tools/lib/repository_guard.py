@@ -10,6 +10,9 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from windows_paths import disk_path
+
 ROOT = Path(__file__).resolve().parents[2]
 LIMIT = 10 * 1024 * 1024
 BLOCK = re.compile(
@@ -28,7 +31,7 @@ SECRET = re.compile(rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|AKIA[0-
 
 
 def git(*args, data=None):
-    return subprocess.run(["git", *args], input=data, cwd=ROOT, stdout=subprocess.PIPE,
+    return subprocess.run(["git", "-c", "core.longpaths=true", *args], input=data, cwd=ROOT, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE, check=True).stdout
 
 
@@ -225,25 +228,26 @@ def changes():
 
 
 def audit(mode="audit"):
+    root = disk_path(ROOT)
     if mode == "audit":
         index()
         paths = git("ls-files", "-z", "--cached", "--others", "--exclude-standard").decode().split("\0")
     else:
         paths = changes()
         # Deleted/renamed targets may break links in otherwise unchanged documents.
-        if mode == "changed" and any(not (ROOT / p).is_file() for p in paths):
+        if mode == "changed" and any(not (root / p).is_file() for p in paths):
             paths = set(paths) | set(git("ls-files", "-z", "--", "*.md").decode().split("\0"))
     duplicates = collections.defaultdict(list)
     errors = []
     for rel in filter(None, paths):
-        f = ROOT / rel
+        f = root / rel
         if f.is_symlink():
             errors.append(rel + " 禁止链接")
             continue
         if not f.is_file():
             continue
         try:
-            if not f.resolve().is_relative_to(ROOT) or f.is_symlink():
+            if not f.resolve().is_relative_to(root) or f.is_symlink():
                 raise ValueError("文件指向仓库外或使用链接")
             check_path(rel, f.stat().st_size, "100644")
             if SECRET.search(f.read_bytes()):
@@ -259,11 +263,11 @@ def audit(mode="audit"):
                         raise ValueError("文档应使用相对路径")
                     dest = (f.parent / target).resolve()
                     for folder in ("Graphic_Design/skills", "Graphic_Design/references", "promote-creative-workflow"):
-                        if f.is_relative_to(ROOT / "AI_Skills" / folder):
+                        if f.is_relative_to(root / "AI_Skills" / folder):
                             roots = [folder] if folder == "promote-creative-workflow" else ["Graphic_Design/skills", "Graphic_Design/references"]
-                            if not any(dest.is_relative_to(ROOT / "AI_Skills" / r) for r in roots):
+                            if not any(dest.is_relative_to(root / "AI_Skills" / r) for r in roots):
                                 errors.append(rel + " 引用超出插件目录：" + target)
-                    if not dest.is_relative_to(ROOT) or not dest.exists():
+                    if not dest.is_relative_to(root) or not dest.exists():
                         errors.append(rel + " 引用失效：" + target)
             if mode == "audit" and f.stat().st_size > 4096 and not rel.startswith("plugins/"):
                 duplicates[f.read_bytes()].append(rel)
@@ -280,8 +284,8 @@ def audit(mode="audit"):
         ("tools/task_menu_v1.ps1", r"'([^'\n]+\.ps1)'"),
         ("tools/bootstrap_workspace.ps1", r'(?m)^\s+"((?:tools|\.codex)\\[^"\n]+\.(?:ps1|json))",?$')
     ]:
-        for rel in re.findall(pattern, (ROOT / file).read_text("utf-8-sig")):
-            base = ROOT / "tools" if file.endswith("menu_v1.ps1") else ROOT
+        for rel in re.findall(pattern, (root / file).read_text("utf-8-sig")):
+            base = root / "tools" if file.endswith("menu_v1.ps1") else root
             if not (base / rel).is_file():
                 errors.append(file + " 缺少入口：" + rel)
     if errors:

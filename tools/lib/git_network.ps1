@@ -1,8 +1,8 @@
 ﻿# Windows PowerShell 5.1. Only retry read operations. Never print raw Git diagnostics.
 function Test-TransientGitError {
     param([string]$Message)
-    if ($Message -match 'certificate|cert_|untrusted|revocation|authentication|permission denied|access denied|not found|could not read username|(?:error: |HTTP/\S+ )(401|403|404|407)\b') { return $false }
-    return $Message -match 'failed to receive handshake|connection (reset|aborted|timed out)|operation timed out|timeout was reached|could not resolve (host|proxy)|failed to connect|early EOF|unexpected disconnect|empty reply from server|HTTP/2 stream .*not closed cleanly|(?:error: |HTTP/\S+ |HTTP )(408|429|500|502|503|504)\b'
+    if ($Message -match 'certificate|cert_|untrusted|revocation|authentication|permission denied|access denied|not found|could not read username|(?:error: |HTTP/\S+ |HTTP |connect tunnel failed, response )(401|403|404|407)\b') { return $false }
+    return $Message -match 'failed to receive handshake|connection (reset|aborted|timed out)|operation timed out|(?:curl 28 )?operation too slow\b|schannel: server closed abruptly \(missing close_notify\)|connect tunnel failed, response (502|503|504)\b|timeout was reached|could not resolve (host|proxy)|failed to connect|early EOF|unexpected disconnect|empty reply from server|HTTP/2 stream .*not closed cleanly|(?:error: |HTTP/\S+ |HTTP )(408|429|500|502|503|504)\b'
 }
 
 function Invoke-GitRead {

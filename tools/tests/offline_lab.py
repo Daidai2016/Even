@@ -18,6 +18,7 @@ def put(path, data):
 
 def copy_guard(repo):
     # Only redirect the extra fixed drive in the disposable copy, never in production.
+    put(repo / "tools/lib/windows_paths.py", (ROOT / "tools/lib/windows_paths.py").read_bytes())
     src = (ROOT / "tools/lib/repository_guard.py").read_text("utf8")
     fixed = 'Path("D:/Codex_Design_Local")'
     if src.count(fixed) != 1:

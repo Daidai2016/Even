@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design Git Status Tool V1.2
+# Codex Design Git Status Tool V1.2.1
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==========================================
 
@@ -63,7 +63,7 @@ try {
 
     Write-Host "Git状态：" -ForegroundColor Yellow
 
-    & $GitCommand.Source status
+    & $GitCommand.Source -c core.longpaths=true status
 
     if ($LASTEXITCODE -ne 0) {
         Write-Host ""

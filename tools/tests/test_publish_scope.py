@@ -60,6 +60,28 @@ class Publication(unittest.TestCase):
         with patch("builtins.input", side_effect=answers), patch.object(scope, "validate", side_effect=validate):
             return scope.prepare("main", self.base)
 
+    def test_long_document_and_target(self):
+        for file in ("task_menu_v1.ps1", "bootstrap_workspace.ps1"):
+            path = self.root / "tools" / file
+            path.parent.mkdir(exist_ok=True)
+            path.write_text("# fixture")
+        rel = "docs/" + "a" * 100 + "/" + "b" * 80 + "/"
+        folder = scope.guard.disk_path(self.root / rel)
+        folder.mkdir(parents=True)
+        self.addCleanup(shutil.rmtree, folder.parent)
+        target = folder / ("x" * 70 + ".md")
+        doc = folder / ("y" * 70 + ".md")
+        self.assertGreater(len(str(doc)), 260)
+        target.write_text("ok")
+        doc.write_text("[ref](" + target.name + ")")
+        self.git("config", "core.longpaths", "false")
+        self.git("add", ".")
+        scope.guard.audit()
+        self.assertFalse(self.git("diff", "--name-only"))
+        target.unlink()
+        with self.assertRaisesRegex(ValueError, "引用失效"):
+            scope.guard.audit("changed")
+
     def test_partial(self):
         self.git("add", ".")
         self.file.write_bytes(b"later\n")
@@ -152,7 +174,7 @@ class Publication(unittest.TestCase):
     def test_post_and_incremental(self):
         tools = self.root / "tools"
         (tools / "lib").mkdir(parents=True)
-        for name in ("validate_repository.ps1", "lib/repository_guard.py"):
+        for name in ("validate_repository.ps1", "lib/repository_guard.py", "lib/windows_paths.py"):
             shutil.copyfile(ROOT / "tools" / name, tools / name)
         (tools / "task_menu_v1.ps1").write_text("# test", encoding="utf-8-sig")
         (tools / "bootstrap_workspace.ps1").write_text("# test", encoding="utf-8-sig")
@@ -160,11 +182,19 @@ class Publication(unittest.TestCase):
         self.git("add", ".")
         self.git("commit", "-qm", "fixture")
         self.file.unlink()
+        # PowerShell must not silently skip a malformed file beyond MAX_PATH.
+        deep = scope.guard.disk_path(self.root / ("d" * 104) / ("e" * 104))
+        deep.mkdir(parents=True)
+        self.addCleanup(shutil.rmtree, deep.parent)
+        invalid = deep / ("z" * 50 + "-long.json")
+        invalid.write_bytes(b"{")
         proc = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
                                "-File", str(tools / "validate_repository.ps1"), "-ChangedOnly", "-NoPause"],
                               cwd=self.root, stdout=subprocess.PIPE)
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn(b"README.md", proc.stdout)
+        self.assertIn(b"-long.json", proc.stdout)
+        invalid.unlink()
         hook = ROOT / ".codex/hooks/post_tool_use_validate_v1.1.0.ps1"
         payload = json.dumps(dict(tool_name="exec_command", session_id="test"))
         bad = self.root / "bad.json"
@@ -180,7 +210,7 @@ class Publication(unittest.TestCase):
         tools = self.root / "tools"
         (tools / "lib").mkdir(parents=True)
         copy_guard(self.root)
-        for name in ("git_publish_v2.2.0.ps1", "lib/publish_scope.py"):
+        for name in ("git_publish_v2.2.1.ps1", "lib/publish_scope.py", "lib/git_network.ps1"):
             shutil.copyfile(ROOT / "tools" / name, tools / name)
         (tools / "validate_repository.ps1").write_text("exit 0", encoding="utf-8-sig")
         (tools / "lib/github_proxy_guard.ps1").write_text(
@@ -190,7 +220,7 @@ class Publication(unittest.TestCase):
         self.git("init", "--bare", "-q", remote)
         self.git("remote", "add", "origin", remote)
         self.git("push", "-q", "origin", "main")
-        self.ps(tools / "git_publish_v2.2.0.ps1", "2\n1\ntest\ny\n")
+        self.ps(tools / "git_publish_v2.2.1.ps1", "2\n1\ntest\ny\n")
         self.assertNotEqual(scope.state()[1], self.base)
         self.assertEqual(self.git("rev-parse", "origin/main"), self.git("rev-parse", "HEAD"))
         self.assertEqual(self.git("show", "HEAD:a.txt"), b"edited\n")

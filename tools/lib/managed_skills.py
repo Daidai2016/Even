@@ -60,12 +60,12 @@ def managed():
 
 def packages(mode):
     write = mode in ("apply", "package")
-    state = Path(subprocess.check_output(["git", "rev-parse", "--absolute-git-dir"], cwd=ROOT).decode().strip()) / "design-packages.json"
+    state = Path(subprocess.check_output(["git", "-c", "core.longpaths=true", "rev-parse", "--absolute-git-dir"], cwd=ROOT).decode().strip()) / "design-packages.json"
     state = disk_path(state)
     last = json.loads(state.read_text("utf-8")) if state.exists() else {}
     current = {}
     paths = set(subprocess.check_output(
-        ["git", "ls-files", "-z", "--cached"], cwd=ROOT
+        ["git", "-c", "core.longpaths=true", "ls-files", "-z", "--cached"], cwd=ROOT
     ).decode().split("\0"))
     plans = []
     for source, package in [
@@ -137,7 +137,7 @@ def sync(mode):
                 continue
             installed.append(name)
         # Only copy maintained files, never runtime caches or downloaded models.
-        names = subprocess.check_output(["git", "ls-files", "-z", "--", source.relative_to(disk_path(ROOT)).as_posix()],
+        names = subprocess.check_output(["git", "-c", "core.longpaths=true", "ls-files", "-z", "--", source.relative_to(disk_path(ROOT)).as_posix()],
                                         cwd=ROOT).decode().split("\0")
         if source.relative_to(disk_path(ROOT)).as_posix() + "/SKILL.md" not in names:
             raise ValueError("Skill 入口尚未纳入 Git：" + name)

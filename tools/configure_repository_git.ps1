@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design Repository Git Setup V1.1.0
+# Codex Design Repository Git Setup V1.1.1
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==========================================
 
@@ -46,6 +46,7 @@ try {
     if ($LASTEXITCODE -ne 0) { Stop-Setup -Message '无法安装本地发布保护，请检查 Git Hooks 和 Python。' }
 
     $Settings = @(
+        @("core.longpaths", "true"),
         @("core.autocrlf", "false"),
         @("core.eol", "lf"),
         @("core.safecrlf", "true")
@@ -61,6 +62,7 @@ try {
 
     Write-Host ""
     Write-Host "Codex Design 仓库级 Git 设置已完成。" -ForegroundColor Green
+    Write-Host "core.longpaths=true"
     Write-Host "core.autocrlf=false"
     Write-Host "core.eol=lf"
     Write-Host "core.safecrlf=true"

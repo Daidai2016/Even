@@ -56,7 +56,7 @@ def merge(left, right):
 
 
 def git(*args, data=None):
-    return subprocess.run(["git", *args], cwd=ROOT, input=data, capture_output=True,
+    return subprocess.run(["git", "-c", "core.longpaths=true", *args], cwd=ROOT, input=data, capture_output=True,
                           timeout=60, check=True).stdout.strip()
 
 
@@ -103,7 +103,7 @@ def commit_state(state, parent):
     for role in ("AUTHOR", "COMMITTER"):
         env["GIT_" + role + "_NAME"] = "Skill preferences"
         env["GIT_" + role + "_EMAIL"] = "skills@localhost.invalid"
-    return subprocess.run(["git", *args], cwd=ROOT, env=env, check=True, capture_output=True,
+    return subprocess.run(["git", "-c", "core.longpaths=true", *args], cwd=ROOT, env=env, check=True, capture_output=True,
                           timeout=30).stdout.strip().decode()
 
 

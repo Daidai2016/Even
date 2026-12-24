@@ -72,10 +72,12 @@ function Update-McpCheckout([string]$Root) {
     if (!(Assert-GitHubProxy -ProjectPath $Root).Success) { throw 'MCP 仓库代理检查失败。' }
     $origin = & git.exe -C $Root remote get-url origin
     if ($LASTEXITCODE -or $origin -notmatch '^https://github\.com/Daidai2016/codex-mcp(?:\.git)?$') { throw 'MCP 远程来源不匹配。' }
+    & git.exe -C $Root config --local core.longpaths true
+    if ($LASTEXITCODE) { throw '无法配置 MCP 仓库长路径支持。' }
     function Confirm-CleanMcpMain {
         $branch = & git.exe -C $Root branch --show-current
         if ($LASTEXITCODE -or $branch -ne 'main') { throw 'MCP 仓库不在 main，已停止。' }
-        $changes = @(& git.exe -C $Root status --porcelain)
+        $changes = @(& git.exe -C $Root -c core.longpaths=true status --porcelain)
         if ($LASTEXITCODE -or $changes.Count) { throw 'MCP 仓库有本地修改或状态异常，保留现场。' }
     }
     Confirm-CleanMcpMain

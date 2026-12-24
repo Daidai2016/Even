@@ -10,7 +10,7 @@ import repository_guard as guard
 
 
 def git(*args, env=None, data=None):
-    return subprocess.run(["git", *args], cwd=guard.ROOT, env=env, input=data,
+    return subprocess.run(["git", "-c", "core.longpaths=true", *args], cwd=guard.ROOT, env=env, input=data,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True).stdout
 
 
@@ -82,10 +82,11 @@ def validate(tree, index):
     # never executable code from an arbitrary staged snapshot.
     oid = tree.decode().strip()
     guard.tree(oid, {})
-    with tempfile.TemporaryDirectory(dir=index.parent) as tmp:
-        root = Path(tmp) / "snapshot"
+    with tempfile.TemporaryDirectory(dir=guard.disk_path(index.parent)) as tmp:
+        # Keep extended syntax for cleanup only, never pass it to Git.
+        root = index.parent / Path(tmp).name / "snapshot"
         root.mkdir()
-        env = dict(os.environ, GIT_DIR=str(index.parent), GIT_INDEX_FILE=str(Path(tmp) / "index"),
+        env = dict(os.environ, GIT_DIR=str(index.parent), GIT_INDEX_FILE=str(root.parent / "index"),
                    GIT_WORK_TREE=str(root), GIT_LFS_SKIP_SMUDGE="1", GIT_ALLOW_PROTOCOL="")
         git("read-tree", oid, env=env)
         git("checkout-index", "--all", "--prefix=" + root.as_posix() + "/", env=env)
