@@ -10,6 +10,9 @@ import sys
 import uuid
 import winreg
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from windows_paths import disk_path
+
 SERVERS = ("eagle", "qitu")
 TOKEN_VAR = "QITU_MCP_TOKEN"
 ENDPOINT = re.compile(r"http://(?:127\.0\.0\.1|localhost):(\d{1,5})/mcp/?")
@@ -148,6 +151,7 @@ def read_servers(cli, names=SERVERS):
 def save(path, before, after, verify):
     if path.resolve() != path.absolute():
         raise ValueError("linked configuration")
+    path = disk_path(path)
     key = uuid.uuid4().hex
     backup = path.parent / "backups/local-mcp" / key / "config.toml"
     if backup.resolve() != backup.absolute():

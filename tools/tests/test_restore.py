@@ -5,6 +5,7 @@ from offline_lab import Lab, put
 class RestoreTests(Lab):
     def setUp(self):
         super().setUp()
+        self.copy("tools/lib/git_network.ps1")
         lib = self.copy("tools/lib/workstation_restore.ps1")
         body = lib.read_text("utf-8-sig")
         # Replace the HTTPS origin contract only in the offline copy.
@@ -73,3 +74,40 @@ Initialize-WorkstationBase $PWD.Path
         self.ps("base")
         self.assertEqual((self.repo/"calls.txt").read_text().splitlines(),[
             "GitHub.GitLFS","OpenJS.NodeJS.LTS","Microsoft.VisualStudioCode","OpenAI.Codex","Python.Python.3.13"])
+
+    def test_network_retry_and_stop(self):
+        put(self.repo/"tools/retry.ps1", r"""
+$ErrorActionPreference='Stop'
+. ./tools/lib/git_network.ps1
+function Start-Sleep($Seconds) { $script:delays += "$Seconds" }
+function Assert-GitHubProxy {
+    $script:checks++
+    return @{Success=($script:checks -ne $script:deny)}
+}
+function git.exe {
+    $global:LASTEXITCODE=0
+    if ('remote' -in $args) { return 'offline' }
+    $script:calls++
+    if ($script:calls -le $script:failures) {
+        $global:LASTEXITCODE=128
+        Write-Error $script:reason
+    } else { 'ready' }
+}
+function Test-Case($message,$limit,$denyAt,$expected,$sleeps,$success) {
+    $script:calls=0; $script:checks=0; $script:delays=''
+    $script:reason=$message; $script:failures=$limit; $script:deny=$denyAt
+    try {
+        $result=Invoke-GitRead -ProjectPath $pwd.Path -Action ls-remote -GitArgs @('origin') -Quiet
+        $ok=($result -ceq 'ready')
+    } catch { $ok=$false }
+    if ($ok -ne $success -or $script:calls -ne $expected -or $script:delays -ne $sleeps -or
+        $script:checks -ne ($expected + [int]($denyAt -gt 0))) { throw "unexpected retry: $message $script:calls $script:checks $script:delays" }
+}
+Test-Case 'schannel: failed to receive handshake, SSL/TLS connection failed' 2 0 3 '12' $true
+Test-Case 'The requested URL returned error: 503' 5 0 3 '12' $false
+Test-Case 'Connection reset by peer' 2 2 1 '1' $false
+Test-Case 'Authentication failed' 2 0 1 '' $false
+Test-Case 'certificate failed to receive handshake' 2 0 1 '' $false
+Test-Case 'repository not found' 2 0 1 '' $false
+""")
+        self.ps("retry")

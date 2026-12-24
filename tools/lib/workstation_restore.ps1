@@ -79,14 +79,14 @@ function Update-McpCheckout([string]$Root) {
         if ($LASTEXITCODE -or $changes.Count) { throw 'MCP 仓库有本地修改或状态异常，保留现场。' }
     }
     Confirm-CleanMcpMain
-    & git.exe -C $Root fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
-    if ($LASTEXITCODE) { throw 'MCP 远程更新检查失败。' }
+    . (Join-Path $PSScriptRoot 'git_network.ps1')
+    Invoke-GitRead -ProjectPath $Root -Action fetch -GitArgs @('--no-tags','origin','refs/heads/main:refs/remotes/origin/main')
     $target = & git.exe -C $Root rev-parse --verify refs/remotes/origin/main
     if ($LASTEXITCODE -or !$target) { throw '无法解析 MCP 远程版本。' }
     Confirm-CleanMcpMain
     & git.exe -C $Root merge-base --is-ancestor HEAD $target
     if ($LASTEXITCODE) { throw 'MCP 本地领先或发生分叉，停止部署，不重置本地提交。' }
-    & git.exe -C $Root merge --ff-only --no-overwrite-ignore $target | Out-Host
+    & git.exe -C $Root -c core.longpaths=true merge --ff-only --no-overwrite-ignore $target | Out-Host
     if ($LASTEXITCODE) { throw 'MCP 仅快进更新失败。' }
     Confirm-CleanMcpMain
     if ((& git.exe -C $Root rev-parse HEAD) -ne $target) { throw 'MCP 更新后版本不一致。' }

@@ -9,11 +9,14 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 import uuid
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from windows_paths import disk_path
+from network_retry import retry_read
+
 ROOT = Path(__file__).resolve().parents[2]
-HOME = Path.home()
+HOME = disk_path(Path.home())
 DEST = HOME / ".codex/skills"
 LEGACY = HOME / ".agents/skills"
 BACKUP = HOME / ".codex/backups/skill-sync" / uuid.uuid4().hex
@@ -163,16 +166,26 @@ def fetch(repo, items, folder):
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0", NO_PROXY="", GIT_LFS_SKIP_SMUDGE="1",
                GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0=f"http.{url}.proxy",
                GIT_CONFIG_VALUE_0=os.environ["HTTPS_PROXY"])
+    def verify():
+        # The launcher checked the proxy. Reject a changed or unreachable proxy on retry.
+        code = """. ./tools/lib/github_proxy_guard.ps1
+$previous=$env:HTTPS_PROXY
+if (!(Assert-GitHubProxy -Quiet).Success -or $env:HTTPS_PROXY -cne $previous) {exit 1}"""
+        check = subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", code],
+                               cwd=ROOT, capture_output=True, timeout=25)
+        if check.returncode:
+            raise ValueError("代理变化或不可用，停止下载")
+
     def git(*args):
-        for attempt in range(3):
+        def run():
             result = subprocess.run(
                 ["git", "-c", "core.longpaths=true", "-c", "http.lowSpeedLimit=512",
-                 "-c", "http.lowSpeedTime=60", *args], cwd=folder, env=env, capture_output=True)
-            if not result.returncode:
-                return result.stdout.strip()
-            if args[0] not in ("fetch", "checkout") or attempt == 2:
-                raise ValueError(f"获取 {repo} 失败（{args[0]}），请检查代理和仓库版本")
-            time.sleep(2 ** attempt)
+                 "-c", "http.lowSpeedTime=60", *args], cwd=folder, env=env, capture_output=True, check=True)
+            return result.stdout.strip()
+        try:
+            return retry_read(run, verify) if args[0] in ("fetch", "checkout") else run()
+        except subprocess.SubprocessError:
+            raise ValueError(f"获取 {repo} 失败（{args[0]}），请检查代理和仓库版本") from None
     git("init", "-q")
     git("remote", "add", "origin", url)
     git("fetch", "--quiet", "--depth=1", "--filter=blob:none", "origin", revision)
@@ -250,7 +263,7 @@ def install(missing):
                     dst.parent.mkdir(parents=True, exist_ok=True)
                     with tempfile.TemporaryDirectory(dir=dst.parent) as work:
                         target = Path(work) / "package"
-                        stage(item, source, target)
+                        stage(item, disk_path(source), target)
                         if os.path.lexists(dst):
                             raise ValueError(f"保留已有目录：{dst}")
                         target.rename(dst)

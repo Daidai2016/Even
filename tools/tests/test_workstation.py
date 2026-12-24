@@ -14,6 +14,8 @@ class Deployment(Lab):
         names = self.git("ls-files", "-z", "--", "AI_Skills", cwd=ROOT).decode().split("\0")
         for path in filter(None, names):
             self.copy(path)
+        self.copy("tools/lib/windows_paths.py")
+        self.copy("tools/lib/network_retry.py")
         self.copy("tools/lib/managed_skills.py")
         self.copy("tools/lib/global_skills.py")
         catalog = self.copy("tools/config/codex_capabilities.json")
@@ -21,6 +23,30 @@ class Deployment(Lab):
         self.install = Path(self.env["USERPROFILE"]) / ".codex/skills"
         self.local = Path(self.env["CODEX_DESIGN_LOCAL"])
         self.commit("skill sources")
+
+    def test_long_plugin_atomic_replace(self):
+        # The plugin copy and its temporary sibling both exceed MAX_PATH.
+        import sys
+        sys.path.insert(0, str(ROOT / "tools/lib"))
+        self.addCleanup(sys.path.pop, 0)
+        from windows_paths import disk_path
+        dest = self.repo / "plugins/codex-design-visuals/skills"
+        rel = "deep/" + "a" * max(1, 228 - len(str(dest / "deep"))) + "/x.md"
+        rel = rel.replace("x.md", "x"*48 + ".md")
+        target = dest / rel
+        self.assertGreater(len(str(target)),259)
+        self.git("config","core.longpaths","true")
+        self.assertGreater(len(str(target.with_name("x"*32+".tmp"))), 259)
+        src = put(disk_path(self.repo/"AI_Skills/Graphic_Design/skills"/rel), "original")
+        self.addCleanup(src.unlink, missing_ok=True)
+        self.addCleanup(disk_path(target).unlink, missing_ok=True)
+        self.commit("deep file")
+        self.script("managed_skills","apply")
+        self.assertEqual(disk_path(target).read_bytes(), b"original")
+        put(src, "changed")
+        self.script("managed_skills","apply")
+        self.assertEqual(disk_path(target).read_bytes(), b"changed")
+        self.assertEqual([p.name for p in disk_path(target.parent).iterdir()], [target.name])
 
     def test_two_profiles_and_repeat(self):
         second = self.lab / "other computer"
@@ -117,6 +143,7 @@ class Deployment(Lab):
 class Sync(Lab):
     def setUp(self):
         super().setUp()
+        self.copy("tools/lib/git_network.ps1")
         script = self.copy("tools/git_sync.ps1")
         body = script.read_text("utf-8-sig")
         expected = r"^https://github\.com/Daidai2016/Even(?:\.git)?/?$"

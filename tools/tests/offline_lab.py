@@ -45,7 +45,13 @@ class Lab(unittest.TestCase):
         home = self.lab / ("user " + user)
         home.mkdir()
         env = {k: v for k, v in os.environ.items() if not k.upper().startswith(("GIT_", "CODEX_"))}
-        env.update(HOME=str(home), USERPROFILE=str(home), CODEX_DESIGN_LOCAL=str(home / "本机资源"),
+        local, roaming = home / "AppData/Local", home / "AppData/Roaming"
+        for folder in (local, roaming):
+            folder.mkdir(parents=True)
+        # PowerShell otherwise falls back to writing its module cache in the checkout.
+        env.update(LOCALAPPDATA=str(local), APPDATA=str(roaming),
+                   PSModuleAnalysisCachePath=str(local / "ModuleAnalysisCache"),
+                   HOME=str(home), USERPROFILE=str(home), CODEX_DESIGN_LOCAL=str(home / "本机资源"),
                    GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", GIT_ALLOW_PROTOCOL="file",
                    GIT_TERMINAL_PROMPT="0", GIT_AUTHOR_NAME="Offline", GIT_COMMITTER_NAME="Offline",
                    GIT_AUTHOR_EMAIL="test@example.invalid", GIT_COMMITTER_EMAIL="test@example.invalid",

@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design GitHub Sync Tool V2.4.0
+# Codex Design GitHub Sync Tool V2.5.0
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==========================================
 
@@ -31,7 +31,7 @@ function Stop-Sync {
 try {
     Write-Host ""
     Write-Host "==================================" -ForegroundColor Cyan
-    Write-Host " Codex Design GitHub 安全同步 V2.4.0" -ForegroundColor Cyan
+    Write-Host " Codex Design GitHub 安全同步 V2.5.0" -ForegroundColor Cyan
     Write-Host "==================================" -ForegroundColor Cyan
     Write-Host ""
 
@@ -44,6 +44,7 @@ try {
     }
 
     . $ProxyGuardScript
+    . (Join-Path $PSScriptRoot 'lib\git_network.ps1')
 
     $InsideRepository = @(
         & git.exe -C $ProjectPath rev-parse --is-inside-work-tree 2>$null
@@ -101,8 +102,7 @@ try {
 
     try {
         if ($CheckOnly -or $AccessOnly) {
-            & git.exe -C $ProjectPath ls-remote --exit-code origin refs/heads/main 2>$null | Out-Null
-            if ($LASTEXITCODE) { Stop-Sync -Message 'Even 的 main 不可访问，请检查代理、登录及读取权限。' }
+            Invoke-GitRead -ProjectPath $ProjectPath -Action ls-remote -GitArgs @('--exit-code','origin','refs/heads/main') | Out-Null
             Write-Host '代理验证通过，Even 的 main 可读取。' -ForegroundColor Green
             if ($WithMcp -or $AccessOnly) {
                 . (Join-Path $PSScriptRoot 'lib\mcp_repository.ps1')
@@ -115,25 +115,18 @@ try {
                         if ($LASTEXITCODE -or $changes.Count) { Stop-Sync -Message 'codex-mcp 工作区不干净，已停止。' }
                     }
                     if (!(Assert-GitHubProxy -ProjectPath $checkout).Success) { Stop-Sync -Message 'codex-mcp 代理不可用。' }
-                    & git.exe -C $checkout ls-remote --exit-code origin refs/heads/main 2>$null | Out-Null
+                    Invoke-GitRead -ProjectPath $checkout -Action ls-remote -GitArgs @('--exit-code','origin','refs/heads/main') | Out-Null
                 } else {
                     $remote = Get-McpOrigin
-                    $actual = & git.exe -C $ProjectPath ls-remote --get-url $remote
-                    if ($LASTEXITCODE -or $actual -cne $remote) { Stop-Sync -Message 'codex-mcp 地址被重写，已停止。' }
-                    & git.exe -C $ProjectPath --config-env=http.proxy=HTTPS_PROXY ls-remote --exit-code $remote refs/heads/main 2>$null | Out-Null
+                    Invoke-GitRead -ProjectPath $ProjectPath -RemoteUrl $remote -Action ls-remote -GitArgs @('--exit-code',$remote,'refs/heads/main') | Out-Null
                 }
-                if ($LASTEXITCODE) { Stop-Sync -Message 'codex-mcp 的 main 不可访问，请检查代理、登录及读取权限。' }
                 Write-Host 'codex-mcp 的 main 可读取。' -ForegroundColor Green
             }
             exit 0
         }
 
         Write-Host "正在获取远程 main……" -ForegroundColor Yellow
-        & git.exe -C $ProjectPath fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
-
-        if ($LASTEXITCODE -ne 0) {
-            Stop-Sync -Message "获取远程 main 失败。"
-        }
+        Invoke-GitRead -ProjectPath $ProjectPath -Action fetch -GitArgs @('--no-tags','origin','refs/heads/main:refs/remotes/origin/main')
 
         $Target = & git.exe -C $ProjectPath rev-parse --verify origin/main
         if ($LASTEXITCODE -or !$Target) { Stop-Sync -Message '无法确认远程提交。' }
@@ -178,7 +171,7 @@ try {
             if ($LASTEXITCODE -or $Branch -ne 'main' -or $Changes.Count) {
                 Stop-Sync -Message '同步期间分支或工作区发生变化，已停止。'
             }
-            & git.exe -C $ProjectPath merge --ff-only --no-overwrite-ignore $Target
+            & git.exe -C $ProjectPath -c core.longpaths=true merge --ff-only --no-overwrite-ignore $Target
 
             if ($LASTEXITCODE -ne 0) {
                 Stop-Sync -Message "同步失败：仅快进更新未完成。"

@@ -22,16 +22,15 @@ try {
         & git.exe push --quiet --no-follow-tags --recurse-submodules=no origin ($Revision + ':' + $ref) 2>$null
         if ($LASTEXITCODE) { exit 12 }
     } else {
-        $head = @(& git.exe ls-remote --heads origin $ref 2>$null)
-        if ($LASTEXITCODE) { exit 11 }
+        . (Join-Path $PSScriptRoot 'git_network.ps1')
+        $head = @(Invoke-GitRead -ProjectPath $root -Action ls-remote -GitArgs @('--heads','origin',$ref) -Quiet)
         if (!$head.Count) { Write-Output 'empty'; exit 0 }
         if ($head.Count -ne 1 -or $head[0] -cnotmatch '^([a-f0-9]{40})\trefs/heads/skill-preferences$') { exit 11 }
         $oid = $Matches[1]
         & git.exe cat-file -e $oid 2>$null
         if ($LASTEXITCODE) {
             Confirm-PreferenceRemote
-            & git.exe fetch --no-write-fetch-head --quiet --no-tags --no-recurse-submodules origin $ref 2>$null
-            if ($LASTEXITCODE) { exit 11 }
+            Invoke-GitRead -ProjectPath $root -Action fetch -GitArgs @('--no-write-fetch-head','--quiet','--no-tags','--no-recurse-submodules','origin',$ref) -Quiet
             & git.exe cat-file -e $oid 2>$null
             if ($LASTEXITCODE) { exit 11 }
         }

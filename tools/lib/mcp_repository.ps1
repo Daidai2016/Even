@@ -11,8 +11,8 @@ function Resolve-McpRepository {
         if (!$Bootstrap) { return }
         . (Join-Path $PSScriptRoot 'github_proxy_guard.ps1')
         if (!(Assert-GitHubProxy -ProjectPath $even).Success) { throw '代理检查失败。' }
-        & git --config-env=http.proxy=HTTPS_PROXY clone --branch main --single-branch -- $remote $root | Out-Host
-        if ($LASTEXITCODE) { throw '无法部署 codex-mcp，请检查私有仓库访问权限。' }
+        . (Join-Path $PSScriptRoot 'git_network.ps1')
+        Invoke-GitRead -ProjectPath $even -RemoteUrl $remote -Action clone -GitArgs @('--branch','main','--single-branch','--',$remote,$root)
     }
     if (!(Test-Path -LiteralPath (Join-Path $root '.git')) -or
         ([string](& git -C $root remote get-url origin 2>$null)).Trim() -notin @($remote,($remote -replace '\.git$',''))) {

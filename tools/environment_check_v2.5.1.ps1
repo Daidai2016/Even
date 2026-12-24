@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design 环境检查工具 V2.8.0
+# Codex Design 环境检查工具 V2.9.0
 # Windows PowerShell 5.1 / UTF-8 with BOM
 #
 # 主要功能：
@@ -499,7 +499,7 @@ try {
     # 报告标题
     # --------------------------------------
 
-    Add-Report "Codex Design 环境检查 V2.8.0"
+    Add-Report "Codex Design 环境检查 V2.9.0"
     Add-Report "========================================"
     Add-Report "检查时间：$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
     Add-Report "项目目录：$ProjectPath"
@@ -1312,20 +1312,16 @@ try {
                     $env:GIT_TERMINAL_PROMPT = "0"
 
                     try {
-                        $GitHubResult =
-                            Invoke-NativeCommandSafe `
-                                -FilePath $GitCommand.Source `
-                                -Arguments @(
-                                    "ls-remote",
-                                    "origin"
-                                )
-                    }
+                        . (Join-Path $PSScriptRoot 'lib\git_network.ps1')
+                        Invoke-GitRead -ProjectPath $ProjectPath -Action ls-remote -GitArgs @('--exit-code','origin','refs/heads/main') | Out-Null
+                        $remoteAvailable = $true
+                    } catch { $remoteAvailable = $false }
                     finally {
                         $env:GIT_TERMINAL_PROMPT =
                             $PreviousGitPrompt
                     }
 
-                    if ($GitHubResult.ExitCode -eq 0) {
+                    if ($remoteAvailable) {
                         Add-Status `
                             -Name "GitHub连接" `
                             -Value "正常（已强制通过代理）" `

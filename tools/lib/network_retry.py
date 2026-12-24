@@ -1,0 +1,36 @@
+"""Bounded retries for safe network reads. Never echo server responses or URLs."""
+import re
+import socket
+import ssl
+import subprocess
+import time
+from urllib.error import HTTPError, URLError
+
+
+def transient(error):
+    if isinstance(error, HTTPError):
+        return error.code in (408, 429, 500, 502, 503, 504)
+    if isinstance(error, URLError):
+        return transient(error.reason)
+    if isinstance(error, ssl.SSLCertVerificationError):
+        return False
+    if isinstance(error, (ConnectionError, TimeoutError, socket.gaierror, subprocess.TimeoutExpired)):
+        return True
+    if isinstance(error, subprocess.CalledProcessError):
+        text = str(error.stderr or "").lower()
+        if re.search(r"certificate|cert_|untrusted|revocation|authentication|permission denied|access denied|not found|could not read username|(?:error: |http/\S+ )(401|403|404|407)\b", text):
+            return False
+        return bool(re.search(r"failed to receive handshake|connection (reset|aborted|timed out)|operation timed out|timeout was reached|could not resolve (host|proxy)|failed to connect|early eof|unexpected disconnect|empty reply from server|http/2 stream .*not closed cleanly|(?:error: |http/\S+ |http )(408|429|500|502|503|504)\b", text))
+    return False
+
+
+def retry_read(operation, verify):
+    for attempt in range(1, 4):
+        verify()
+        try:
+            return operation()
+        except (OSError, subprocess.SubprocessError) as error:
+            if attempt == 3 or not transient(error):
+                raise
+            print(f"Temporary network error. Retry {attempt + 1}/3 in {attempt}s.", flush=True)
+            time.sleep(attempt)

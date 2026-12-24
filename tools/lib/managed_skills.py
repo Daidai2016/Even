@@ -9,6 +9,9 @@ import subprocess
 import sys
 import uuid
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from windows_paths import disk_path
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -28,20 +31,20 @@ def storage():
     path = Path(env) if env else ROOT.parent / "Codex_Design_Local"
     if not path.is_absolute() or path.resolve().is_relative_to(ROOT) or ROOT.is_relative_to(path.resolve()):
         raise ValueError("请将本地资源库设在仓库外")
-    return path
+    return disk_path(path)
 
 
 def safe_child(root, rel):
     if Path(rel).is_absolute() or ".." in Path(rel).parts or ":" in rel:
         raise ValueError("路径越界")
     p = root / rel
-    if not p.resolve().is_relative_to(root.resolve()) or p.is_symlink():
+    if not disk_path(p).resolve().is_relative_to(disk_path(root).resolve()) or disk_path(p).is_symlink():
         raise ValueError("禁止链接或重定向")
-    return p
+    return disk_path(p)
 
 
 def managed():
-    cfg = json.loads((ROOT / "tools/config/codex_capabilities.json").read_text("utf-8"))
+    cfg = json.loads((disk_path(ROOT) / "tools/config/codex_capabilities.json").read_text("utf-8"))
     for item in cfg["skills"]:
         if item["type"] != "snapshot":
             continue
@@ -58,6 +61,7 @@ def managed():
 def packages(mode):
     write = mode in ("apply", "package")
     state = Path(subprocess.check_output(["git", "rev-parse", "--absolute-git-dir"], cwd=ROOT).decode().strip()) / "design-packages.json"
+    state = disk_path(state)
     last = json.loads(state.read_text("utf-8")) if state.exists() else {}
     current = {}
     paths = set(subprocess.check_output(
@@ -75,7 +79,7 @@ def packages(mode):
         folder = safe_child(ROOT, package)
         for file in folder.rglob("*"):
             if file.is_symlink() or (file.is_file() and file.relative_to(folder).as_posix() not in expected):
-                raise ValueError("分发目录含额外文件，请检查：" + file.relative_to(ROOT).as_posix())
+                raise ValueError("分发目录含额外文件，请检查：" + file.relative_to(disk_path(ROOT)).as_posix())
         for rel in sorted(expected):
             src = safe_child(ROOT, source + rel)
             dst = safe_child(ROOT, package + rel)
@@ -133,13 +137,13 @@ def sync(mode):
                 continue
             installed.append(name)
         # Only copy maintained files, never runtime caches or downloaded models.
-        names = subprocess.check_output(["git", "ls-files", "-z", "--", source.relative_to(ROOT).as_posix()],
+        names = subprocess.check_output(["git", "ls-files", "-z", "--", source.relative_to(disk_path(ROOT)).as_posix()],
                                         cwd=ROOT).decode().split("\0")
-        if source.relative_to(ROOT).as_posix() + "/SKILL.md" not in names:
+        if source.relative_to(disk_path(ROOT)).as_posix() + "/SKILL.md" not in names:
             raise ValueError("Skill 入口尚未纳入 Git：" + name)
         batch = []
         for entry in filter(None, names):
-            rel = (ROOT / entry).relative_to(source).as_posix()
+            rel = (disk_path(ROOT) / entry).relative_to(source).as_posix()
             src = safe_child(source, rel)
             dst = safe_child(dest, rel)
             key = name + "/" + rel
@@ -153,8 +157,8 @@ def sync(mode):
             continue
         changed.extend(batch)
         for entry in filter(None, names):
-            rel = (ROOT / entry).relative_to(source).as_posix()
-            new[name + "/" + rel] = digest((ROOT / entry).read_bytes())
+            rel = (disk_path(ROOT) / entry).relative_to(source).as_posix()
+            new[name + "/" + rel] = digest((disk_path(ROOT) / entry).read_bytes())
     if conflicts:
         print("保留本机修改或未知版本：" + "、".join(sorted(set(conflicts))))
     print("自研技能：新增 %d，待更新文件 %d，冲突 %d" %
