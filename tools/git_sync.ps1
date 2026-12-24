@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design GitHub Sync Tool V2.5.1
+# Codex Design GitHub Sync Tool V2.5.2
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==========================================
 
@@ -31,7 +31,7 @@ function Stop-Sync {
 try {
     Write-Host ""
     Write-Host "==================================" -ForegroundColor Cyan
-    Write-Host " Codex Design GitHub 安全同步 V2.5.1" -ForegroundColor Cyan
+    Write-Host " Codex Design GitHub 安全同步 V2.5.2" -ForegroundColor Cyan
     Write-Host "==================================" -ForegroundColor Cyan
     Write-Host ""
 
@@ -47,7 +47,7 @@ try {
     . (Join-Path $PSScriptRoot 'lib\git_network.ps1')
 
     $InsideRepository = @(
-        & git.exe -C $ProjectPath rev-parse --is-inside-work-tree 2>$null
+        & git.exe -C $ProjectPath -c core.longpaths=true rev-parse --is-inside-work-tree 2>$null
     )
 
     if (
@@ -62,10 +62,10 @@ try {
         Stop-Sync -Message '请在 Even 完整克隆根目录运行。'
     }
     if (!$AccessOnly) {
-        $shallow = & git.exe -C $ProjectPath rev-parse --is-shallow-repository
+        $shallow = & git.exe -C $ProjectPath -c core.longpaths=true rev-parse --is-shallow-repository
         if ($LASTEXITCODE -or $shallow -ne 'false') { Stop-Sync -Message '请使用完整克隆，不能使用浅克隆。' }
         $CurrentBranch = @(
-            & git.exe -C $ProjectPath branch --show-current 2>$null
+            & git.exe -C $ProjectPath -c core.longpaths=true branch --show-current 2>$null
         )
 
         if (
@@ -87,7 +87,7 @@ try {
         }
     }
 
-    $Origin = & git.exe -C $ProjectPath remote get-url origin 2>$null
+    $Origin = & git.exe -C $ProjectPath -c core.longpaths=true remote get-url origin 2>$null
     if ($LASTEXITCODE -or $Origin -notmatch '^https://github\.com/Daidai2016/Even(?:\.git)?/?$') {
         Stop-Sync -Message 'origin 并非预期的 Even 仓库，请先核对克隆来源。'
     }
@@ -109,7 +109,7 @@ try {
                 $checkout = Resolve-McpRepository
                 if ($checkout) {
                     if (!$AccessOnly) {
-                        $branch = & git.exe -C $checkout branch --show-current
+                        $branch = & git.exe -C $checkout -c core.longpaths=true branch --show-current
                         if ($LASTEXITCODE -or $branch -ne 'main') { Stop-Sync -Message 'codex-mcp 不在 main。' }
                         $changes = @(& git.exe -C $checkout -c core.longpaths=true status --porcelain)
                         if ($LASTEXITCODE -or $changes.Count) { Stop-Sync -Message 'codex-mcp 工作区不干净，已停止。' }
@@ -128,15 +128,15 @@ try {
         Write-Host "正在获取远程 main……" -ForegroundColor Yellow
         Invoke-GitRead -ProjectPath $ProjectPath -Action fetch -GitArgs @('--no-tags','origin','refs/heads/main:refs/remotes/origin/main')
 
-        $Target = & git.exe -C $ProjectPath rev-parse --verify origin/main
+        $Target = & git.exe -C $ProjectPath -c core.longpaths=true rev-parse --verify origin/main
         if ($LASTEXITCODE -or !$Target) { Stop-Sync -Message '无法确认远程提交。' }
-        & git.exe -C $ProjectPath merge-base HEAD $Target | Out-Null
+        & git.exe -C $ProjectPath -c core.longpaths=true merge-base HEAD $Target | Out-Null
         if ($LASTEXITCODE -eq 1) {
             Stop-Sync -Message '没有共同历史，可能是历史重建前的克隆或浅克隆。保留原目录，另行完整克隆后运行工具箱 2。'
         }
         if ($LASTEXITCODE) { Stop-Sync -Message '无法核对共同历史。' }
         $Divergence = @(
-            & git.exe -C $ProjectPath `
+            & git.exe -C $ProjectPath -c core.longpaths=true `
                 rev-list --left-right --count "HEAD...$Target" 2>$null
         )
 
@@ -166,7 +166,7 @@ try {
         }
         else {
             Write-Host "正在执行仅快进同步……" -ForegroundColor Yellow
-            $Branch = & git.exe -C $ProjectPath branch --show-current
+            $Branch = & git.exe -C $ProjectPath -c core.longpaths=true branch --show-current
             $Changes = @(& git.exe -C $ProjectPath -c core.longpaths=true status --porcelain)
             if ($LASTEXITCODE -or $Branch -ne 'main' -or $Changes.Count) {
                 Stop-Sync -Message '同步期间分支或工作区发生变化，已停止。'
@@ -190,7 +190,7 @@ try {
     }
 
     Write-Host ""
-    $Head = & git.exe -C $ProjectPath rev-parse HEAD
+    $Head = & git.exe -C $ProjectPath -c core.longpaths=true rev-parse HEAD
     $Changes = @(& git.exe -C $ProjectPath -c core.longpaths=true status --porcelain)
     if ($LASTEXITCODE -or $Head -ne $Target -or $Changes.Count) {
         Stop-Sync -Message '同步后版本或工作区状态异常，已停止后续部署。'

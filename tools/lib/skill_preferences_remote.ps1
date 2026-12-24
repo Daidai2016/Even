@@ -27,11 +27,11 @@ try {
         if (!$head.Count) { Write-Output 'empty'; exit 0 }
         if ($head.Count -ne 1 -or $head[0] -cnotmatch '^([a-f0-9]{40})\trefs/heads/skill-preferences$') { exit 11 }
         $oid = $Matches[1]
-        & git.exe cat-file -e $oid 2>$null
+        & git.exe -c core.longpaths=true cat-file -e $oid 2>$null
         if ($LASTEXITCODE) {
             Confirm-PreferenceRemote
             Invoke-GitRead -ProjectPath $root -Action fetch -GitArgs @('--no-write-fetch-head','--quiet','--no-tags','--no-recurse-submodules','origin',$ref) -Quiet
-            & git.exe cat-file -e $oid 2>$null
+            & git.exe -c core.longpaths=true cat-file -e $oid 2>$null
             if ($LASTEXITCODE) { exit 11 }
         }
         Write-Output $oid

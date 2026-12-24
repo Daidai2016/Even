@@ -70,12 +70,12 @@ function Initialize-WorkstationBase([string]$Root) {
 function Update-McpCheckout([string]$Root) {
     . (Join-Path $PSScriptRoot 'github_proxy_guard.ps1')
     if (!(Assert-GitHubProxy -ProjectPath $Root).Success) { throw 'MCP 仓库代理检查失败。' }
-    $origin = & git.exe -C $Root remote get-url origin
+    $origin = & git.exe -C $Root -c core.longpaths=true remote get-url origin
     if ($LASTEXITCODE -or $origin -notmatch '^https://github\.com/Daidai2016/codex-mcp(?:\.git)?$') { throw 'MCP 远程来源不匹配。' }
-    & git.exe -C $Root config --local core.longpaths true
+    & git.exe -C $Root -c core.longpaths=true config --local core.longpaths true
     if ($LASTEXITCODE) { throw '无法配置 MCP 仓库长路径支持。' }
     function Confirm-CleanMcpMain {
-        $branch = & git.exe -C $Root branch --show-current
+        $branch = & git.exe -C $Root -c core.longpaths=true branch --show-current
         if ($LASTEXITCODE -or $branch -ne 'main') { throw 'MCP 仓库不在 main，已停止。' }
         $changes = @(& git.exe -C $Root -c core.longpaths=true status --porcelain)
         if ($LASTEXITCODE -or $changes.Count) { throw 'MCP 仓库有本地修改或状态异常，保留现场。' }
@@ -83,15 +83,15 @@ function Update-McpCheckout([string]$Root) {
     Confirm-CleanMcpMain
     . (Join-Path $PSScriptRoot 'git_network.ps1')
     Invoke-GitRead -ProjectPath $Root -Action fetch -GitArgs @('--no-tags','origin','refs/heads/main:refs/remotes/origin/main')
-    $target = & git.exe -C $Root rev-parse --verify refs/remotes/origin/main
+    $target = & git.exe -C $Root -c core.longpaths=true rev-parse --verify refs/remotes/origin/main
     if ($LASTEXITCODE -or !$target) { throw '无法解析 MCP 远程版本。' }
     Confirm-CleanMcpMain
-    & git.exe -C $Root merge-base --is-ancestor HEAD $target
+    & git.exe -C $Root -c core.longpaths=true merge-base --is-ancestor HEAD $target
     if ($LASTEXITCODE) { throw 'MCP 本地领先或发生分叉，停止部署，不重置本地提交。' }
     & git.exe -C $Root -c core.longpaths=true merge --ff-only --no-overwrite-ignore $target | Out-Host
     if ($LASTEXITCODE) { throw 'MCP 仅快进更新失败。' }
     Confirm-CleanMcpMain
-    if ((& git.exe -C $Root rev-parse HEAD) -ne $target) { throw 'MCP 更新后版本不一致。' }
+    if ((& git.exe -C $Root -c core.longpaths=true rev-parse HEAD) -ne $target) { throw 'MCP 更新后版本不一致。' }
 }
 
 function Start-McpMigration([string]$Root) {

@@ -89,6 +89,28 @@ class Publication(unittest.TestCase):
         self.assertEqual(self.git("show", "HEAD:a.txt"), b"edited\n")
         self.assertEqual(self.file.read_bytes(), b"later\n")
 
+    def test_all_preserves_unrelated_crlf(self):
+        untouched = self.root / "untouched.txt"
+        self.git("config", "core.autocrlf", "true")
+        untouched.write_bytes(b"keep\r\n")
+        (self.root / ".gitattributes").write_bytes(b"* text=auto\n")
+        self.git("add", "untouched.txt", ".gitattributes")
+        self.git("commit", "-qm", "fixture")
+        self.base = scope.state()[1]
+        self.git("config", "core.autocrlf", "false")
+        self.git("config", "core.eol", "lf")
+        self.git("config", "core.safecrlf", "true")
+        self.assertEqual(scope.guard.changes(), ["a.txt"])
+        self.run_plan("3", "test", "y")
+        self.assertEqual(self.git("diff", "--name-only", self.base, "HEAD"), b"a.txt\n")
+        self.assertEqual(untouched.read_bytes(), b"keep\r\n")
+        self.assertEqual(self.git("show", "HEAD:untouched.txt"), b"keep\n")
+        self.file.write_bytes(b"new\r\n")
+        before = scope.state()
+        with self.assertRaisesRegex(ValueError, "换行冲突"):
+            self.run_plan("3")
+        self.assertEqual(scope.state(), before)
+
     def test_same_size(self):
         self.file.write_bytes(b"edit\n")
         self.run_plan("3", "test", "y")
@@ -210,7 +232,7 @@ class Publication(unittest.TestCase):
         tools = self.root / "tools"
         (tools / "lib").mkdir(parents=True)
         copy_guard(self.root)
-        for name in ("git_publish_v2.2.1.ps1", "lib/publish_scope.py", "lib/git_network.ps1"):
+        for name in ("git_publish_v2.2.2.ps1", "lib/publish_scope.py", "lib/git_network.ps1"):
             shutil.copyfile(ROOT / "tools" / name, tools / name)
         (tools / "validate_repository.ps1").write_text("exit 0", encoding="utf-8-sig")
         (tools / "lib/github_proxy_guard.ps1").write_text(
@@ -220,7 +242,7 @@ class Publication(unittest.TestCase):
         self.git("init", "--bare", "-q", remote)
         self.git("remote", "add", "origin", remote)
         self.git("push", "-q", "origin", "main")
-        self.ps(tools / "git_publish_v2.2.1.ps1", "2\n1\ntest\ny\n")
+        self.ps(tools / "git_publish_v2.2.2.ps1", "2\n1\ntest\ny\n")
         self.assertNotEqual(scope.state()[1], self.base)
         self.assertEqual(self.git("rev-parse", "origin/main"), self.git("rev-parse", "HEAD"))
         self.assertEqual(self.git("show", "HEAD:a.txt"), b"edited\n")

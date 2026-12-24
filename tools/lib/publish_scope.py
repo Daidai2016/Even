@@ -50,15 +50,18 @@ def select(mode, names, staged):
 def add(mode, chosen, env=None):
     if mode == "1":
         return
-    if mode == "3":
-        git("add", "--all", env=env)
-    else:
-        # A staged deletion has no working path to pass to git add.
-        existing = paths("ls-files", "--cached", "--others", "--exclude-standard", env=env)
-        batch = sorted(chosen & existing)
-        if batch:
+    # Preview and stage the same literal paths. Unrelated CRLF files must never be re-added.
+    # A staged deletion has no working path to pass to git add.
+    existing = paths("ls-files", "--cached", "--others", "--exclude-standard", env=env)
+    batch = sorted(chosen & existing)
+    if batch:
+        try:
             git("--literal-pathspecs", "add", "--all", "--pathspec-from-file=-",
                 "--pathspec-file-nul", env=env, data=("\0".join(batch)+"\0").encode())
+        except subprocess.CalledProcessError as exc:
+            if b"would be replaced by" in (exc.stderr or b""):
+                raise ValueError("所选文件存在 LF/CRLF 换行冲突，请按 .gitattributes 统一换行后重试。") from None
+            raise
 
 
 def preview(mode, chosen, index):
@@ -139,7 +142,7 @@ def prepare(branch, base):
         if preview(mode, chosen, index)[0] != tree:
             raise ValueError("确认后内容发生变化，请重新选择。")
         # Never expand the real index to files created after preview.
-        add("1" if mode == "1" else "2", chosen)
+        add(mode, chosen)
         expected = (branch, head, tree)
         if state() != expected:
             raise ValueError("实际暂存与预览不一致，请复查暂存区。")
@@ -160,6 +163,7 @@ def prepare(branch, base):
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     try:
         result = prepare(sys.argv[1], sys.argv[2])
         if result:

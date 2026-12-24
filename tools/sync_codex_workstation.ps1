@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Workstation One-click Sync V1.4.0
+# Codex Workstation One-click Sync V1.4.1
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -17,7 +17,7 @@ $CapabilitySyncPath = Join-Path $ProjectPath "tools\sync_codex_capabilities.ps1"
 
 function Test-WorkstationReady {
     param([string]$Root)
-    $gitDir = & git.exe -C $Root rev-parse --absolute-git-dir
+    $gitDir = & git.exe -C $Root -c core.longpaths=true rev-parse --absolute-git-dir
     if ($LASTEXITCODE -or !$gitDir) { throw '无法读取当前克隆的信息。' }
     $guard = Join-Path $Root 'tools\lib\repository_guard.py'
     if (!(Test-Path -LiteralPath $guard -PathType Leaf)) { throw '缺少仓库保护脚本。' }
@@ -78,7 +78,7 @@ try {
         Initialize-WorkstationBase $ProjectPath
         Invoke-SyncScript -ScriptPath $GitSyncPath -Arguments @('-NoPause')
         $migrationRepo = Start-McpMigration $ProjectPath
-        $gitDir = & git.exe -C $ProjectPath rev-parse --absolute-git-dir
+        $gitDir = & git.exe -C $ProjectPath -c core.longpaths=true rev-parse --absolute-git-dir
         if ($LASTEXITCODE -or !$gitDir) { throw '无法定位本机验收记录。' }
         $script:ReadyFile = Join-Path $gitDir 'design-workstation.ready'
         $firstSetup = !(Test-WorkstationReady -Root $ProjectPath)

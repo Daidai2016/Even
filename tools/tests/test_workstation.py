@@ -1,5 +1,6 @@
 """Cross-profile deployment exercises with local transports and synthetic upstreams."""
 import json
+import tempfile
 from pathlib import Path
 from offline_lab import Lab, ROOT, put, copy_guard
 
@@ -177,6 +178,26 @@ class Sync(Lab):
         self.ps("git_sync", "-CheckOnly", "-WithMcp", env=env, ok=False)
         self.assertFalse((self.lab/"codex-mcp").exists())
         self.assertFalse(self.git("branch", "-r"))
+
+    def test_deep_first_sync_without_local_longpaths(self):
+        import sys
+        sys.path.insert(0, str(ROOT / "tools/lib"))
+        self.addCleanup(sys.path.pop, 0)
+        from windows_paths import disk_path
+        self.advance(self.peer)
+        # Extended paths let TemporaryDirectory remove read-only pack files on Windows.
+        tmp = tempfile.TemporaryDirectory(dir=disk_path(self.lab), prefix="d" * (191 - len(str(self.lab))))
+        self.addCleanup(tmp.cleanup)
+        deep = self.lab / Path(tmp.name).name
+        self.git("-c", "core.longpaths=true", "clone", "--no-local", str(self.repo), str(deep))
+        self.repo = deep
+        self.git("remote", "set-url", "origin", "../source")
+        self.git("config", "--local", "core.longpaths", "false")
+        self.ps("git_sync", "-CheckOnly")
+        self.ps("git_sync")
+        self.assertEqual(self.git("-c", "core.longpaths=true", "rev-parse", "HEAD").strip().decode(),
+                         self.head(self.peer))
+        self.assertEqual(self.git("config", "--local", "core.longpaths").strip(), b"false")
 
     def test_fast_forward_and_noop(self):
         self.advance(self.peer)
