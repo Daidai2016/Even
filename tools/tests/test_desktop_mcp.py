@@ -61,6 +61,19 @@ class DesktopMcp(Lab):
             token.return_value = None
             self.assertEqual(desktop.illustrator(tr, {32002})[0], "missing")
 
+    def test_illustrator_reports_invalid_token(self):
+        class Unauthorized:
+            reason = "unauthorized"
+            def __bool__(self):
+                return False
+        tr = {"url": "http://localhost:32002/v1/mcp", "bearer_token_env_var": "LOCAL_ADOBE"}
+        with patch.object(desktop, "configured_token", return_value="sample"), patch.object(
+                desktop, "handshake", return_value=Unauthorized()):
+            state, detail, _ = desktop.illustrator(tr, {32002})
+            self.assertEqual(state, "fault")
+            self.assertIn("401", detail)
+            self.assertIn("LOCAL_ADOBE", detail)
+
     def test_providers_missing_broken_and_ready(self):
         self.assertNotIn("codex_app", desktop.NAMES)
         for name in ("cua_repl", "infinite-canvas"):

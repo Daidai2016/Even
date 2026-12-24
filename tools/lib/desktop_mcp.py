@@ -110,7 +110,10 @@ def illustrator(tr, ports):
         port = next(iter(ports))
     else:
         return "fault" if tr else "missing", "未找到唯一的 Illustrator 本机监听端口", {}
-    if not handshake(ADOBE, port, token):
+    result = handshake(ADOBE, port, token)
+    if not result:
+        if getattr(result, "reason", "") == "unauthorized":
+            return "fault", f"认证令牌无效（401），请在 Illustrator 重新生成并更新 {variable}", {}
         return "fault", "初始化握手失败，请检查端口、认证及 Illustrator MCP 开关", {}
     url = tr["url"] if old and int(old[1]) == port else f"http://127.0.0.1:{port}/v1/mcp"
     return "ok", f"本机端口 {port} 认证握手通过", {"url": url, "bearer_token_env_var": variable}

@@ -13,6 +13,15 @@ import winreg
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from windows_paths import disk_path
 
+class HandshakeResult:
+    """Boolean-like handshake outcome with an optional machine-readable reason."""
+    def __init__(self, ok, reason=""):
+        self.ok = bool(ok)
+        self.reason = reason
+    def __bool__(self):
+        return self.ok
+
+
 SERVERS = ("eagle", "qitu")
 TOKEN_VAR = "QITU_MCP_TOKEN"
 ENDPOINT = re.compile(r"http://(?:127\.0\.0\.1|localhost):(\d{1,5})/mcp/?")
@@ -58,7 +67,7 @@ def handshake(name, port, token=None):
                        "method": "initialize", "params": params}), headers)
         response = client.getresponse()
         if response.status != 200:
-            return False
+            return HandshakeResult(False, "unauthorized" if response.status == 401 else "")
         if "text/event-stream" in response.getheader("Content-Type", ""):
             for _ in range(16):
                 line = response.readline(65536)
@@ -74,8 +83,8 @@ def handshake(name, port, token=None):
         if message["id"] != 1 or not message["result"]["protocolVersion"]:
             return False
         if name == "adobe_illustrator":
-            return server == "adobe illustrator"
-        return server == "qitu" if name == "qitu" else server == "mcp server" or "eagle" in server
+            return HandshakeResult(server == "adobe illustrator")
+        return HandshakeResult(server == "qitu" if name == "qitu" else server == "mcp server" or "eagle" in server)
     except (OSError, ValueError, KeyError, TypeError, AttributeError, http.client.HTTPException):
         return False
     finally:
