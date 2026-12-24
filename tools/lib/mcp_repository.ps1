@@ -8,10 +8,13 @@ function Resolve-McpRepository {
     if (!$root) { $root = Join-Path (Split-Path $even -Parent) 'codex-mcp' }
     $remote = Get-McpOrigin
     if (!(Test-Path -LiteralPath $root)) {
-        if (!$Bootstrap) { return }
+        . (Join-Path $PSScriptRoot 'git_network.ps1')
+        if (!$Bootstrap) {
+            $null = Test-GitClonePath -Destination $root -ProjectPath $even
+            return
+        }
         . (Join-Path $PSScriptRoot 'github_proxy_guard.ps1')
         if (!(Assert-GitHubProxy -ProjectPath $even).Success) { throw '代理检查失败。' }
-        . (Join-Path $PSScriptRoot 'git_network.ps1')
         Invoke-GitRead -ProjectPath $even -RemoteUrl $remote -Action clone -GitArgs @('--config','core.longpaths=true','--branch','main','--single-branch','--',$remote,$root)
     }
     if (!(Test-Path -LiteralPath (Join-Path $root '.git')) -or

@@ -25,6 +25,32 @@ class Deployment(Lab):
         self.local = Path(self.env["CODEX_DESIGN_LOCAL"])
         self.commit("skill sources")
 
+    def test_long_source_cleanup(self):
+        import sys
+        self.cmd(sys.executable, "-B", "-c", r'''
+import sys
+from pathlib import Path
+sys.path.insert(0, "tools/lib")
+import global_skills as skills
+seen = []
+def fetch(repo, items, source):
+    seen.append(source)
+    assert not str(source).startswith(chr(92)*2 + "?")
+    root = skills.disk_path(source) / "src"
+    deep = root / ("x"*110) / ("y"*110)
+    deep.mkdir(parents=True)
+    (root/"SKILL.md").write_text("---\nname: sample\ndescription: fixture\n---\n")
+    file = deep / "example.txt"
+    assert len(str(file)) > 260
+    file.write_bytes(b"sample")
+skills.fetch = fetch
+skills.install([dict(name="sample", type="github", repository="fixture", sourcePath="src")])
+assert not skills.disk_path(seen[0]).exists()
+assert (skills.DEST/"sample"/("x"*110)/("y"*110)/"example.txt").read_bytes() == b"sample"
+import shutil
+shutil.rmtree(skills.DEST/"sample")
+''')
+
     def test_long_plugin_atomic_replace(self):
         # The plugin copy and its temporary sibling both exceed MAX_PATH.
         import sys

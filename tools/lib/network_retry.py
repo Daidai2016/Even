@@ -23,9 +23,9 @@ def transient(error):
         return True
     if isinstance(error, subprocess.CalledProcessError):
         text = str(error.stderr or "").lower()
-        if re.search(r"certificate|cert_|untrusted|revocation|authentication|permission denied|access denied|not found|could not read username|(?:error: |http/\S+ |http |connect tunnel failed, response )(401|403|404|407)\b", text):
+        if re.search(r"filename too long|git_dir.{0,2} too big|certificate|cert_|untrusted|revocation|authentication|permission denied|access denied|not found|could not read username|(?:error: |http/\S+ |http |connect tunnel failed, response )(401|403|404|407)\b", text):
             return False
-        return bool(re.search(r"failed to receive handshake|connection (?:was )?(reset|aborted|timed out)|operation timed out|(?:curl 28 )?operation too slow\b|schannel: server closed abruptly \(missing close_notify\)|connect tunnel failed, response (502|503|504)\b|timeout was reached|could not resolve (host|proxy)|failed to connect|early eof|unexpected disconnect|empty reply from server|http/2 stream .*not closed cleanly|(?:error: |http/\S+ |http )(408|429|500|502|503|504)\b", text))
+        return bool(re.search(r"curl 18\b|failed to receive handshake|connection (?:was )?(reset|aborted|timed out)|operation timed out|(?:curl 28 )?operation too slow\b|schannel: server closed abruptly \(missing close_notify\)|connect tunnel failed, response (502|503|504)\b|timeout was reached|could not resolve (host|proxy)|failed to connect|early eof|unexpected disconnect|empty reply from server|http/2 stream .*not closed cleanly|(?:error: |http/\S+ |http )(408|429|500|502|503|504)\b", text))
     return False
 
 

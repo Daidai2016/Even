@@ -20,6 +20,8 @@
 
 Windows 深目录首次克隆时，请在通过代理检查后使用 Git 的 `clone --config core.longpaths=true` 选项，确保首次检出也支持长路径。菜单 **2** 首次部署会为两个仓库分别启用该配置，不更改全局配置或系统注册表。只读网络请求遇到低速超时、代理隧道临时网关错误或 Schannel 意外断开时，最多尝试三次，重试前分别等待 1 秒和 2 秒并复核代理。证书和权限错误立即停止，推送不会自动重试。
 
+首次克隆前建议把两个仓库放在短目录，例如 D:\Even 和 D:\codex-mcp。可在 PowerShell 中用 [Text.Encoding]::UTF8.GetByteCount('D:\Even') 检查完整目标路径。菜单 1 的权限检查和菜单 2 的自动克隆会在目标达到 210 个 UTF-8 字节时提示风险。这是预警值，实际限制取决于 Git 版本和路径内容。遇到 GIT_DIR too big 或 Filename too long 时，保留原目录并换用短路径。临时传输中断 curl 18 也会触发只读重试。
+
 ### Skill 中文速查表
 
 工具箱 **6** 和桌面 **Even Codex Design → 01_开发工具 → Skill 中文速查表** 打开同一个本机页面。**2 一键部署与同步** 在技能和插件中文化成功后刷新清单。重新从入口打开可查看更新后的清单。只读检查不写入。可直接查看[日常技能示例](docs/SKILL_QUICK_REFERENCE_ZH.md)。

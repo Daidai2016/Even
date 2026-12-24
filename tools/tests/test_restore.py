@@ -75,6 +75,28 @@ Initialize-WorkstationBase $PWD.Path
         self.assertEqual((self.repo/"calls.txt").read_text().splitlines(),[
             "GitHub.GitLFS","OpenJS.NodeJS.LTS","Microsoft.VisualStudioCode","OpenAI.Codex","Python.Python.3.13"])
 
+    def test_clone_preflight(self):
+        put(self.repo/"tools/path.ps1", r"""
+$ErrorActionPreference='Stop'
+. ./tools/lib/git_network.ps1
+if (!(Test-GitClonePath ('D:/' + ('x'*206)))) { throw 'short path' }
+if (Test-GitClonePath ('D:/' + ([string][char]0x4e2d)*69)) { throw 'UTF-8 length' }
+if (!(Test-GitClonePath 'folder/../repo' -ProjectPath 'D:/base')) { throw 'relative' }
+function Assert-GitHubProxy { @{Success=$true} }
+function git.exe {
+    $global:LASTEXITCODE=0
+    if ('remote' -in $args) { return 'offline' }
+    $script:attempts++
+    $global:LASTEXITCODE=128
+    Write-Error "fatal: '`$GIT_DIR' too big curl 18"
+}
+$script:attempts=0
+try { Invoke-GitRead -ProjectPath $pwd.Path -Action clone -GitArgs @('origin','dest') }
+catch { if ($_.Exception.Message -notmatch 'core.longpaths=true') { throw }; $caught=$true }
+if (!$caught -or $script:attempts -ne 1) { throw 'path failures must not retry' }
+""")
+        self.ps("path")
+
     def test_network_retry_and_stop(self):
         put(self.repo/"tools/retry.ps1", r"""
 $ErrorActionPreference='Stop'
@@ -105,6 +127,10 @@ function Test-Case($message,$limit,$denyAt,$expected,$sleeps,$success) {
 }
 Test-Case 'schannel: failed to receive handshake, SSL/TLS connection failed' 2 0 3 '12' $true
 Test-Case 'The requested URL returned error: 503' 5 0 3 '12' $false
+Test-Case 'curl 18 transfer closed with outstanding read data remaining' 2 0 3 '12' $true
+Test-Case 'curl 18 Transferred a partial file' 5 0 3 '12' $false
+Test-Case 'curl 18 HTTP/2 403' 2 0 1 '' $false
+Test-Case 'curl 180 unrelated error' 2 0 1 '' $false
 Test-Case 'curl 56 Recv failure: Connection was reset' 2 0 3 '12' $true
 Test-Case 'certificate error: Connection was reset' 2 0 1 '' $false
 Test-Case 'Connection reset by peer' 2 2 1 '1' $false

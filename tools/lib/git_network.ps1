@@ -1,8 +1,23 @@
 ﻿# Windows PowerShell 5.1. Only retry read operations. Never print raw Git diagnostics.
+# Advisory only: Git for Windows can exhaust byte-based buffers before MAX_PATH.
+function Test-GitClonePath {
+    param([Parameter(Mandatory)][string]$Destination, [string]$ProjectPath = (Get-Location).Path)
+    $path = if ([IO.Path]::IsPathRooted($Destination)) { $Destination } else {
+        [IO.Path]::Combine($ProjectPath, $Destination)
+    }
+    $full = [IO.Path]::GetFullPath($path).TrimEnd('\','/')
+    $bytes = [Text.Encoding]::UTF8.GetByteCount($full)
+    if ($bytes -ge 210) {
+        Write-Warning "克隆目标为 $bytes 个 UTF-8 字节，Git 可能无法写入对象。建议使用短路径，例如 D:\Even 或 D:\codex-mcp。"
+        return $false
+    }
+    return $true
+}
+
 function Test-TransientGitError {
     param([string]$Message)
-    if ($Message -match 'certificate|cert_|untrusted|revocation|authentication|permission denied|access denied|not found|could not read username|(?:error: |HTTP/\S+ |HTTP |connect tunnel failed, response )(401|403|404|407)\b') { return $false }
-    return $Message -match 'failed to receive handshake|connection (?:was )?(reset|aborted|timed out)|operation timed out|(?:curl 28 )?operation too slow\b|schannel: server closed abruptly \(missing close_notify\)|connect tunnel failed, response (502|503|504)\b|timeout was reached|could not resolve (host|proxy)|failed to connect|early EOF|unexpected disconnect|empty reply from server|HTTP/2 stream .*not closed cleanly|(?:error: |HTTP/\S+ |HTTP )(408|429|500|502|503|504)\b'
+    if ($Message -match 'filename too long|git_dir.{0,2} too big|certificate|cert_|untrusted|revocation|authentication|permission denied|access denied|not found|could not read username|(?:error: |HTTP/\S+ |HTTP |connect tunnel failed, response )(401|403|404|407)\b') { return $false }
+    return $Message -match 'curl 18\b|failed to receive handshake|connection (?:was )?(reset|aborted|timed out)|operation timed out|(?:curl 28 )?operation too slow\b|schannel: server closed abruptly \(missing close_notify\)|connect tunnel failed, response (502|503|504)\b|timeout was reached|could not resolve (host|proxy)|failed to connect|early EOF|unexpected disconnect|empty reply from server|HTTP/2 stream .*not closed cleanly|(?:error: |HTTP/\S+ |HTTP )(408|429|500|502|503|504)\b'
 }
 
 function Invoke-GitRead {
@@ -13,6 +28,9 @@ function Invoke-GitRead {
         [string]$RemoteUrl,
         [switch]$Quiet
     )
+    if ($Action -eq 'clone') {
+        $null = Test-GitClonePath -Destination $GitArgs[-1] -ProjectPath $ProjectPath
+    }
     $origin = & git.exe -C $ProjectPath remote get-url origin 2>$null
     if ($LASTEXITCODE -or !$origin) { throw '未找到 origin。' }
     $options = @('-C',$ProjectPath,'-c','core.longpaths=true')
@@ -35,7 +53,11 @@ function Invoke-GitRead {
             if ($Action -eq 'ls-remote') { $lines | Where-Object { $_ -is [string] } }
             return
         }
-        if ($attempt -eq 3 -or !(Test-TransientGitError -Message ($lines -join ' '))) { break }
+        $diagnostic = $lines -join ' '
+        if ($diagnostic -match 'git_dir.{0,2} too big|filename too long') {
+            throw 'Git 路径过长。请保留原目录，改用较短的目标路径（如 D:\Even 或 D:\codex-mcp），克隆时指定 --config core.longpaths=true。'
+        }
+        if ($attempt -eq 3 -or !(Test-TransientGitError -Message $diagnostic)) { break }
         if ($Action -eq 'clone' -and (Test-Path -LiteralPath $GitArgs[-1])) {
             throw '克隆目标已存在，保留现场，不重试。'
         }

@@ -12,7 +12,7 @@ import tempfile
 import uuid
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from windows_paths import disk_path
+from windows_paths import cli_tempdir, disk_path
 from network_retry import retry_read
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -184,7 +184,9 @@ if (!(Assert-GitHubProxy -Quiet).Success -or $env:HTTPS_PROXY -cne $previous) {e
             return result.stdout.strip()
         try:
             return retry_read(run, verify) if args[0] in ("fetch", "checkout") else run()
-        except subprocess.SubprocessError:
+        except subprocess.SubprocessError as exc:
+            if re.search(r"git_dir.{0,2} too big|filename too long", str(getattr(exc, "stderr", "")), re.I):
+                raise ValueError("Git 临时路径过长。请在当前终端指定较短的本机 TEMP 和 TMP 后重试。") from None
             raise ValueError(f"获取 {repo} 失败（{args[0]}），请检查代理和仓库版本") from None
     git("init", "-q")
     git("remote", "add", "origin", url)
@@ -254,8 +256,7 @@ def install(missing):
         repo, items = pair
         print("准备", repo or "本地兼容入口", flush=True)
         try:
-            with tempfile.TemporaryDirectory() as temp:
-                source = Path(temp)
+            with cli_tempdir() as source:
                 if repo:
                     fetch(repo, items, source)
                 for item in items:

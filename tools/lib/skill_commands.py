@@ -11,6 +11,9 @@ import sys
 import tempfile
 import zipfile
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from windows_paths import cli_tempdir, disk_path
+
 ROOT = Path(__file__).resolve().parents[2]
 VERSIONS = json.loads((ROOT / "tools/config/codex_capabilities.json").read_text("utf8"))["skillCommands"]
 NPM = {"firecrawl": "firecrawl-cli", "dws": "dingtalk-workspace-cli"}
@@ -91,12 +94,12 @@ def install_npm(name, version):
 
 def install_browser(version):
     uv = shutil.which("uv.exe")
-    with tempfile.TemporaryDirectory() as work:
+    with cli_tempdir() as work:
         if not uv:
             run(sys.executable, "-I", "-m", "pip", "install", "--target", work,
                 "--only-binary=:all:", "--no-deps", "--index-url", "https://pypi.org/simple",
                 "uv==0.13.5", timeout=600)
-            uv = str(next(Path(work).rglob("uv.exe")))
+            uv = str(work / next(disk_path(work).rglob("uv.exe")).relative_to(disk_path(work)))
         python = sys.executable if (3, 11) <= sys.version_info[:2] <= (3, 13) else "3.13"
         run(uv, "tool", "install", "--python", python, "--no-build", "--default-index",
             "https://pypi.org/simple", "browser-use==" + version, timeout=1200)
