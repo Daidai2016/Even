@@ -154,7 +154,8 @@ def migrate(mode):
                     check_id(LEGACY / item["name"] / sub, key)
         if not dst.exists():
             shutil.copytree(src.resolve(), dst)
-        if files(dst) != original or files(src.resolve()) != original:
+        after = files(dst)
+        if any(k not in after or after[k] != v for k, v in original.items()) or files(src.resolve()) != original:
             raise ValueError("旧入口迁移校验失败")
         saved = safe(BACKUP / "legacy" / name)
         saved.parent.mkdir(parents=True, exist_ok=True)

@@ -100,7 +100,12 @@ function Start-McpMigration([string]$Root) {
     Update-McpCheckout $repo
     $entry = Join-Path $repo 'scripts\migration.ps1'
     if (!(Test-Path -LiteralPath $entry -PathType Leaf)) { throw 'codex-mcp 缺少换机入口。' }
-    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $entry Prepare | Out-Host
+    # codex-mcp 的 Prepare 以 UTF-8 输出，父进程走管道时须按 UTF-8 解码，否则中文乱码。
+    $previousOutputEncoding = [Console]::OutputEncoding
+    try {
+        [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
+        & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $entry Prepare | Out-Host
+    } finally { [Console]::OutputEncoding = $previousOutputEncoding }
     if ($LASTEXITCODE) { throw '换机预检失败。' }
     return $repo
 }
