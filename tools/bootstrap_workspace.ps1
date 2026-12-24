@@ -1424,9 +1424,15 @@ try {
     }
     else {
         try {
-            $mcpJson = Read-CodexListJson -CliPath $script:CodexExe -Folder $ProjectPath -Query @('mcp','list','--json') -TimeoutSeconds 15
-            $illustratorMcp = ConvertFrom-Json -InputObject $mcpJson | Where-Object name -eq 'adobe_illustrator' | Select-Object -First 1
-            $mcpJson = $null
+            # CLI 列表偶发漏项时重试一次，避免把已配置的 MCP 误报为缺失。
+            for ($Attempt = 1; $Attempt -le 2; $Attempt++) {
+                $mcpJson = Read-CodexListJson -CliPath $script:CodexExe -Folder $script:ProjectPath -Query @('mcp','list','--json') -TimeoutSeconds 15
+                $parsedMcp = ConvertFrom-Json -InputObject $mcpJson
+                $illustratorMcp = $parsedMcp | Where-Object name -eq 'adobe_illustrator' | Select-Object -First 1
+                $mcpJson = $null
+                if ($illustratorMcp) { break }
+                if ($Attempt -eq 1) { Start-Sleep -Milliseconds 500 }
+            }
             if ($illustratorMcp.enabled) {
                 Add-Status `
                     -Name "MCP配置" `
@@ -1441,11 +1447,23 @@ try {
                     -Action "启用 adobe_illustrator MCP 配置"
             }
             else {
-                Add-Status `
-                    -Name "MCP配置" `
-                    -Value "未找到 adobe_illustrator" `
-                    -Status "Warning" `
-                    -Action "启动 Illustrator MCP 后运行菜单 2"
+                $configPath = if ($env:CODEX_HOME) { Join-Path $env:CODEX_HOME 'config.toml' } else { Join-Path $HOME '.codex\config.toml' }
+                $configuredInFile = (Test-Path -LiteralPath $configPath -PathType Leaf) -and
+                    ((Get-Content -LiteralPath $configPath -Raw -ErrorAction SilentlyContinue) -match '(?m)^\s*\[mcp_servers\.adobe_illustrator\]\s*$')
+                if ($configuredInFile) {
+                    Add-Status `
+                        -Name "MCP配置" `
+                        -Value "adobe_illustrator 已写入配置，但 CLI 列表未返回" `
+                        -Status "Warning" `
+                        -Action "重开终端后运行菜单 3 复查 MCP 列表"
+                }
+                else {
+                    Add-Status `
+                        -Name "MCP配置" `
+                        -Value "未找到 adobe_illustrator" `
+                        -Status "Warning" `
+                        -Action "启动 Illustrator 并开启 MCP 后运行菜单 2"
+                }
             }
         }
         catch {
