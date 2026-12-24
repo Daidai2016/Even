@@ -143,7 +143,10 @@ def migrate(mode):
         else:
             safe(src)
         original = files(src.resolve())
-        if not original or (dst.exists() and files(dst) != original):
+        existing = files(dst) if dst.exists() else {}
+        # 新版受管目录可能新增策略文件；只要完整包含旧入口且共有文件一致，
+        # 就安全归档旧入口，不覆盖受管目录中的任何文件。
+        if not original or any(k not in existing or existing[k] != v for k, v in original.items()):
             raise ValueError(f"两处内容不一致，保留原件：{name}")
         for item in ITEMS:
             if item["name"].split("/")[0] == name:

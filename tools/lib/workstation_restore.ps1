@@ -51,7 +51,7 @@ function Initialize-WorkstationBase([string]$Root) {
     if (!(Get-Command git.exe -ErrorAction SilentlyContinue)) { throw '请先安装 Git 并完整克隆 Even。' }
     Write-Host '安装前检查克隆、代理和两个私有仓库的读取权限。' -ForegroundColor Cyan
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Root 'tools\git_sync.ps1') -CheckOnly -WithMcp -NoPause
-    if ($LASTEXITCODE) { throw '仓库预检失败，未安装软件。请核对上方提示，代理验证可用工具箱 1 → 7。' }
+    if ($LASTEXITCODE) { throw '仓库预检失败，未安装软件。请核对上方提示，代理验证可用工具箱 1 → 5。' }
     Write-Host '步骤 1 · 检查基础软件，只补装缺少的程序。' -ForegroundColor Cyan
     foreach ($id in 'Git.Git','GitHub.GitLFS','OpenJS.NodeJS.LTS','Microsoft.VisualStudioCode','OpenAI.Codex','Python.Python.3.13') {
         if (!(Test-BasePackage $id)) {
