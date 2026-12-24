@@ -61,7 +61,7 @@ function Start-Guarded {
         }
         $homes = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'homes.json') -Encoding UTF8 -Raw | ConvertFrom-Json
         $folder = $homes.($app.Key)
-        if (!$folder) { throw '安装位置缺失，请从统一代理菜单选 4 修复。' }
+        if (!$folder) { throw '安装位置缺失，请从统一代理菜单选 6 修复。' }
         $executable = Join-Path $folder $app.Exe
         if (!(Test-Path -LiteralPath $executable -PathType Leaf)) { throw "找不到 $($executable)" }
         if ($TestOnly) { Write-Host "允许启动 $($executable)"; return 0 }

@@ -358,10 +358,16 @@ class Acceptance(Lab):
 }
 """
         p.write_text(body[:a]+mock+body[b:], encoding="utf-8-sig")
+        state = self.copy("tools/dev_proxy_sync/proxy_state_v1.ps1")
+        state.write_text("""function Get-ProxyState {
+    [pscustomobject]@{Ready=([bool]$env:LAB_READY);Clients=@();NextStep=''}
+}
+function Show-ProxyState { return (Get-ProxyState) }
+""", encoding="utf-8-sig")
         self.copy("tools/dev_proxy_sync/proxy_menu_v1.ps1")
         for ready in ("", "1"):
             self.cmd("powershell.exe","-NoProfile","-ExecutionPolicy","Bypass","-File",
-                     "tools/dev_proxy_sync/proxy_menu_v1.ps1","-Task",data=b"6\r\n",
+                     "tools/dev_proxy_sync/proxy_menu_v1.ps1","-Task",data=b"3\r\n",
                      env=dict(self.env, LAB_READY=ready),ok=bool(ready))
 
     def test_environment_exit_status(self):

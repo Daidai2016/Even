@@ -33,7 +33,7 @@ while ($true) {
         $menu = $main
         continue
     }
-    if (!$menu.Contains($choice)) { Write-Host '编号无效，未执行操作。'; exit 1 }
+    if (!$menu.Contains($choice)) { Write-Host '编号无效，请重新输入。' -ForegroundColor Yellow; continue }
     if ($menu -eq $main -and $choice -eq '5') { $menu = $maintenance; continue }
     break
 }

@@ -46,7 +46,7 @@ try {
         Write-Host '正在请求 Windows 管理员权限，请在授权提示中选择允许。'
         $arguments = '-NoProfile -STA -ExecutionPolicy Bypass -File "' + $PSCommandPath + '" -Elevated -ExpectedUserSid "' + $sid + '" -CodexDirectory "' + $codex + '"'
         try {
-            $elevatedProcess = Start-Process -FilePath $powershell -ArgumentList $arguments -Verb RunAs -WindowStyle Hidden -Wait -PassThru
+            $elevatedProcess = Start-Process -FilePath $powershell -ArgumentList $arguments -Verb RunAs -Wait -PassThru
             $elevatedProcess.Refresh()
             $code = $elevatedProcess.ExitCode
             $elevatedProcess.Dispose()

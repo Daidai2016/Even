@@ -265,7 +265,7 @@ try {
             $tempLink=Join-Path $desktop ('proxy-init-'+$stamp+'.lnk')
             $link=$shell.CreateShortcut($tempLink)
             $link.TargetPath=Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
-            $arguments='-NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File "'+$launcher+'" -CodexDirectory "'+$CodexDirectory+'" -ExpectedUserProfile "'+$env:USERPROFILE+'" -AvailableProxies "'+($available -join ',')+'"'
+            $arguments='-NoProfile -STA -ExecutionPolicy Bypass -File "'+$launcher+'" -CodexDirectory "'+$CodexDirectory+'" -ExpectedUserProfile "'+$env:USERPROFILE+'" -AvailableProxies "'+($available -join ',')+'"'
             foreach($pair in @(@('V2rayHome','v2rayN'),@('VergeHome','ClashVerge'),@('FlClashHome','FlClash'),@('PartyHome','ClashParty'))){
                 if($homes[$pair[1]]){$arguments+=' -'+$pair[0]+' "'+$homes[$pair[1]]+'"'}
             }
