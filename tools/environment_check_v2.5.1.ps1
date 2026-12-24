@@ -982,6 +982,7 @@ try {
         $transport = $Server.transport
         $status = 'Success'
         $details = @('已启用')
+        $appNotRunning = $false
         if ($audit.state -eq 'custom') { $details += '自定义配置' }
         switch ($transport.type) {
             'streamable_http' {
@@ -993,6 +994,16 @@ try {
                     } else {
                         $details += "本机端口 $($uri.Port) 未连通"
                         $status = 'Warning'
+                        $appProcess = switch -Regex ($name) {
+                            '^qitu$' { 'Qitu' }
+                            '^eagle$' { 'Eagle' }
+                            '^adobe_illustrator$' { 'Illustrator' }
+                            default { $null }
+                        }
+                        if ($appProcess -and !(Get-Process -Name $appProcess -ErrorAction SilentlyContinue)) {
+                            $details += '应用未启动'
+                            $appNotRunning = $true
+                        }
                     }
                 } else { $details += '仅检查配置，未连接远程地址' }
                 $variables = @($transport.bearer_token_env_var)
@@ -1035,7 +1046,9 @@ try {
             default { $details += '未识别传输方式'; $status = 'Warning' }
         }
         if ($status -eq 'Warning') {
-            if ($details -contains '认证变量未配置') { $details = @('缺少配置') + $details }
+            if ($details -contains '认证变量未配置' -or $appNotRunning) {
+                if ($details -contains '认证变量未配置') { $details = @('缺少配置') + $details }
+            }
             elseif ($details -notcontains '非本机路径，未检查') {
                 $details = @('运行故障') + $details
                 $status = 'Failure'
@@ -1432,7 +1445,7 @@ try {
     Add-Report "2. Git 存在本地修改或未固定仓库换行配置时仅记录为警告，不会自动修改或丢弃。"
     Add-Report "3. GitHub 网络、DNS 或代理异常只记录为警告，不会中断环境检查。"
     Add-Report "4. stdio 检查启动依赖，不执行工具。系统默认禁用不计入警告。"
-    Add-Report "5. Adobe 软件和脚本目录缺失、可选服务未启用计为警告。已启用的服务发生配置或认证故障计为失败。"
+    Add-Report "5. Adobe 软件和脚本目录缺失、可选服务或宿主应用未启动计为警告。宿主应用运行中但发生配置或认证故障计为失败。"
     Add-Report "6. 基础检查核对端口及认证，接入 codex-mcp 后另做初始化与工具列表查询，不调用业务工具。"
     Add-Report "7. 本脚本不会读取或修改 Illustrator 文档。"
     Add-Report "8. 每种运行日志分别保留最近 30 份。"
