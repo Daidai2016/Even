@@ -128,7 +128,8 @@ def shortcuts(discord_only=False):
             count+=1
             if target==pythonw and link.Arguments==args:continue
             original=target==folder/(app+'.exe') and (not link.Arguments or (app=='Discord' and link.Arguments=='--processStart Discord.exe'))
-            prior=app=='Discord' and target==pythonw and link.Arguments==f'-I "{root/"sync_v3_1.py"}" --discord'
+            managed={f'-I "{root/name}" --{app.lower()}' for name in ('sync_v3_1.py','sync_v4.py')}
+            prior=target.name.lower()=='pythonw.exe' and target.is_file() and link.Arguments in managed
             require(original or prior,str(path)+' 为自定义入口，已保留。')
             yield link,app,args
         require(count>0,app+' 未找到启动入口。')
