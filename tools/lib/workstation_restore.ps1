@@ -38,15 +38,7 @@ function Test-BasePackage([string]$Id) {
 function Install-BasePackage([string]$Id,[string]$Root) {
     if (!(Get-Command winget.exe -ErrorAction SilentlyContinue)) { throw "请安装 Windows 应用安装程序 (WinGet)，再补装 $Id。" }
     . (Join-Path $PSScriptRoot 'github_proxy_guard.ps1')
-    if (Get-Command git.exe -ErrorAction SilentlyContinue) {
-        if (!(Assert-GitHubProxy -ProjectPath $Root).Success) { throw '代理校验失败。' }
-    } else {
-        $value = Get-WindowsProxyValue
-        if (!$value -or (Test-GitHubNoProxyBypass)) { throw '安装 Git 前请先配置可用的 Windows 代理。' }
-        $ep = ConvertTo-ProxyEndpoint -ProxyValue $value
-        if (!$ep -or !(Test-ProxyEndpointReachable -HostName $ep.Host -Port $ep.Port)) { throw 'Windows 代理不可用。' }
-        $env:HTTPS_PROXY = $ep.Uri
-    }
+    if (!(Assert-GitHubProxy -ProjectPath $Root).Success) { throw '代理校验失败。' }
     if (([uri]$env:HTTPS_PROXY).UserInfo) { throw '请手动安装依赖，避免把代理凭据传给 WinGet。' }
     Write-Host "正在补装 $Id，请留意 Windows 授权提示。"
     & winget.exe install --id $Id --exact --source winget --silent --no-upgrade --proxy $env:HTTPS_PROXY
@@ -55,6 +47,11 @@ function Install-BasePackage([string]$Id,[string]$Root) {
 }
 
 function Initialize-WorkstationBase([string]$Root) {
+    if (!(Test-Path -LiteralPath (Join-Path $Root '.git'))) { throw '请使用 Git 完整克隆 Even，不能使用 ZIP 解压目录。' }
+    if (!(Get-Command git.exe -ErrorAction SilentlyContinue)) { throw '请先安装 Git 并完整克隆 Even。' }
+    Write-Host '安装前检查克隆、代理和两个私有仓库的读取权限。' -ForegroundColor Cyan
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Root 'tools\git_sync.ps1') -CheckOnly -WithMcp -NoPause
+    if ($LASTEXITCODE) { throw '仓库预检失败，未安装软件。请核对上方提示，代理验证可用工具箱 1 → 7。' }
     Write-Host '步骤 1 · 检查基础软件，只补装缺少的程序。' -ForegroundColor Cyan
     foreach ($id in 'Git.Git','GitHub.GitLFS','OpenJS.NodeJS.LTS','Microsoft.VisualStudioCode','OpenAI.Codex','Python.Python.3.13') {
         if (!(Test-BasePackage $id)) {
@@ -67,7 +64,6 @@ function Initialize-WorkstationBase([string]$Root) {
         & python.exe -I -m ensurepip
         if ($LASTEXITCODE) { throw 'Python 缺少 pip，请修复 Python 安装。' }
     }
-    if (!(Test-Path -LiteralPath (Join-Path $Root '.git'))) { throw '请使用 Git 完整克隆 Even，不能使用 ZIP 解压目录。' }
     Write-Host '步骤 2 · 检查 GitHub、工作站与 MCP 仓库。首次使用请先登录 Codex 桌面版并开启需要的桌面服务。' -ForegroundColor Cyan
 }
 

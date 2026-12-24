@@ -135,6 +135,22 @@ class Sync(Lab):
         put(repo / "revision.txt", repo.name)
         self.commit("advance", repo)
 
+    def test_access_before_clone_and_unavailable_mcp(self):
+        locator = self.copy("tools/lib/mcp_repository.ps1")
+        remote = self.lab / "mcp-origin"
+        locator.write_text(locator.read_text("utf-8-sig").replace(
+            "https://github.com/Daidai2016/codex-mcp.git", remote.as_uri()), encoding="utf-8-sig")
+        self.commit("access")
+        env = dict(self.env, HTTPS_PROXY="offline")
+        self.ps("git_sync", "-AccessOnly", env=env, ok=False)
+        self.git("clone", "--bare", str(self.peer), str(remote))
+        self.ps("git_sync", "-CheckOnly", "-WithMcp", env=env)
+        put(self.repo/"local.txt", "keep")
+        self.ps("git_sync", "-AccessOnly", env=env)
+        self.ps("git_sync", "-CheckOnly", "-WithMcp", env=env, ok=False)
+        self.assertFalse((self.lab/"codex-mcp").exists())
+        self.assertFalse(self.git("branch", "-r"))
+
     def test_fast_forward_and_noop(self):
         self.advance(self.peer)
         self.ps("git_sync", "-CheckOnly")
@@ -228,6 +244,20 @@ $link.Save()
         self.assertFalse((self.lab / "Desktop").exists())
         self.assertFalse(self.log.with_suffix(".sync").exists())
 
+    def test_retry_after_late_failure_and_finish(self):
+        marker = self.repo / ".git/design-workstation.ready"
+        for stage in ("localize_codex_skills", "environment_check_v2.5.1"):
+            calls = self.run_entry(env=dict(self.env, LAB_FAIL=stage), ok=False)
+            self.assertIn("create_desktop_shortcuts -ValidationMode", calls)
+            self.assertTrue(calls[-1].startswith(stage))
+            self.assertFalse(marker.exists())
+        put(self.repo / "scripts/migration.ps1", 'if ($env:LAB_FAIL) { exit 8 }')
+        self.run_entry(env=dict(self.env, LAB_FAIL="Finish"), ok=False)
+        self.assertFalse(marker.exists())
+        self.assertIn("environment_check_v2.5.1 -SkipRemoteCheck -NoPause", self.run_entry())
+        self.assertEqual(marker.read_bytes(), b"accepted-v1")
+        self.assertEqual(self.run_entry(), ["git_sync -NoPause", "sync_codex_capabilities -NoPause"])
+
     def test_first_setup_repeat_and_damaged_hook(self):
         self.assertTrue(any(x.startswith("create_desktop_shortcuts") for x in self.run_entry()))
         self.assertTrue(self.log.with_suffix(".sync").exists())
@@ -239,3 +269,45 @@ $link.Save()
         hook = put(self.repo / ".git/hooks/pre-commit", "#!/bin/sh\n# repository_guard.py\n")
         self.run_entry(ok=False)
         self.assertEqual(hook.read_bytes(), b"#!/bin/sh\n# repository_guard.py\n")
+
+
+class Acceptance(Lab):
+    def test_idle_listener_and_ready(self):
+        p = self.copy("tools/dev_proxy_sync/guard_proxy_v1.ps1")
+        body = p.read_text("utf-8-sig")
+        a, b = body.index("function Get-ProxyState"), body.index("function Show-ProxyState")
+        mock = """function Get-ProxyState {
+    if ($env:LAB_READY) {
+        return [pscustomobject]@{Clients=@('FlClash');TCP=@(123);UDP=@();Names=@{'123'='FlClashCore'}}
+    }
+    [pscustomobject]@{Clients=@();TCP=@();UDP=@();Names=@{}}
+}
+"""
+        p.write_text(body[:a]+mock+body[b:], encoding="utf-8-sig")
+        self.copy("tools/dev_proxy_sync/proxy_menu_v1.ps1")
+        for ready in ("", "1"):
+            self.cmd("powershell.exe","-NoProfile","-ExecutionPolicy","Bypass","-File",
+                     "tools/dev_proxy_sync/proxy_menu_v1.ps1","-Task",data=b"6\r\n",
+                     env=dict(self.env, LAB_READY=ready),ok=bool(ready))
+
+    def test_environment_exit_status(self):
+        entry = self.copy("tools/task_menu_v1.ps1")
+        put(entry.parent/"validate_repository.ps1", "exit 0")
+        p = self.copy("tools/environment_check_v2.5.1.ps1")
+        body = p.read_text("utf-8-sig")
+        # Run the actual summary, report writer and outer menu with injected counts.
+        tail = body[body.index('    Add-Report "检查摘要"'):]
+        stub = """param([switch]$NoPause)
+$ErrorActionPreference='Stop'
+$SuccessCount=10
+$WarningCount=2
+$FailCount=[int]$env:LAB_FAILURES
+$LogFile=Join-Path $pwd 'result.txt'
+$Report=New-Object 'System.Collections.Generic.List[string]'
+function Add-Report($Text) { $Report.Add($Text) }
+try {
+"""
+        p.write_text(stub+tail,encoding="utf-8-sig")
+        for count in (5,0):
+            self.ps("task_menu_v1",data=b"3\r\n",env=dict(self.env,LAB_FAILURES=str(count)),ok=not count)
+            self.assertIn(f"失败：{count}",(self.repo/"result.txt").read_text("utf-8-sig"))

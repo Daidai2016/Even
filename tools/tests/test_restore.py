@@ -45,7 +45,22 @@ Update-McpCheckout $env:LAB_ROOT
         self.assertEqual((self.dest/"new.txt").read_text(),"revision")
         self.assertEqual((self.dest/"user.txt").read_text(),"keep")
 
+    def test_zip_and_preflight_failure_block_installs(self):
+        put(self.repo/"tools/git_sync.ps1", "exit 6")
+        put(self.repo/"tools/preflight.ps1", """
+$ErrorActionPreference='Stop'
+. ./tools/lib/workstation_restore.ps1
+function Test-BasePackage($Id) { return $false }
+function Install-BasePackage($Id,$Root) { Add-Content calls.txt $Id; throw "unexpected install" }
+Initialize-WorkstationBase $env:LAB_ROOT
+""")
+        for root in (self.repo/"tools", self.repo):
+            self.ps("preflight", env=dict(self.env, LAB_ROOT=str(root)), ok=False)
+            self.assertFalse((self.repo/"calls.txt").exists())
+
     def test_package_plan(self):
+        put(self.repo/"tools/git_sync.ps1", 'if ("-CheckOnly" -notin $args -or "-WithMcp" -notin $args) {exit 1}')
+
         put(self.repo/"tools/base.ps1", """
 $ErrorActionPreference='Stop'
 . ./tools/lib/workstation_restore.ps1

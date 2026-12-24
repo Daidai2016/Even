@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Design First Workstation Setup V1.2.0
+# Codex Design First Workstation Setup V1.3.0
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -156,7 +156,7 @@ try {
 
     Write-Host ""
     Write-Host "==============================================" -ForegroundColor Green
-    Write-Host " Codex Design 本机首次部署完成" -ForegroundColor Green
+    Write-Host " Codex Design 本机部署步骤已执行，详情见上方检查结果" -ForegroundColor Green
     Write-Host "==============================================" -ForegroundColor Green
     Write-Host "完成步骤：$($CompletedSteps.Count)"
     Write-Host "重新打开 Codex 或新建任务后，即可使用插件和中文 Skill 名称。"

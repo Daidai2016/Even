@@ -1,10 +1,12 @@
 ﻿# Windows PowerShell 5.1. Only use an explicit local checkout or a sibling.
+function Get-McpOrigin { return 'https://github.com/Daidai2016/codex-mcp.git' }
+
 function Resolve-McpRepository {
     param([switch]$Bootstrap)
     $even = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
     $root = [string](& git -C $even config --local --get codex.mcpRoot 2>$null)
     if (!$root) { $root = Join-Path (Split-Path $even -Parent) 'codex-mcp' }
-    $remote = 'https://github.com/Daidai2016/codex-mcp.git'
+    $remote = Get-McpOrigin
     if (!(Test-Path -LiteralPath $root)) {
         if (!$Bootstrap) { return }
         . (Join-Path $PSScriptRoot 'github_proxy_guard.ps1')

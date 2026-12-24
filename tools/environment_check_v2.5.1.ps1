@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design 环境检查工具 V2.7.0
+# Codex Design 环境检查工具 V2.8.0
 # Windows PowerShell 5.1 / UTF-8 with BOM
 #
 # 主要功能：
@@ -499,7 +499,7 @@ try {
     # 报告标题
     # --------------------------------------
 
-    Add-Report "Codex Design 环境检查 V2.7.0"
+    Add-Report "Codex Design 环境检查 V2.8.0"
     Add-Report "========================================"
     Add-Report "检查时间：$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
     Add-Report "项目目录：$ProjectPath"
@@ -864,7 +864,7 @@ try {
         Add-Status `
             -Name "Photoshop" `
             -Value "未找到" `
-            -Status "Failure"
+            -Status "Warning"
     }
     else {
         Add-Status `
@@ -877,7 +877,7 @@ try {
         Add-Status `
             -Name "Illustrator" `
             -Value "未找到" `
-            -Status "Failure"
+            -Status "Warning"
     }
     else {
         Add-Status `
@@ -913,7 +913,7 @@ try {
         Add-Status `
             -Name "Photoshop JSX目录" `
             -Value "缺失" `
-            -Status "Failure"
+            -Status "Warning"
     }
 
     if (
@@ -935,7 +935,7 @@ try {
         Add-Status `
             -Name "Illustrator JSX目录" `
             -Value "缺失" `
-            -Status "Failure"
+            -Status "Warning"
     }
 
     foreach ($Product in @("Photoshop", "Illustrator")) {
@@ -1426,12 +1426,17 @@ try {
     Add-Report "失败：$FailCount"
     Add-Report ""
 
+    if ($FailCount) {
+        Add-Report '验收未通过。请修复标为 ❌ 的项目，再运行工具箱 2 部署、3 复查。MCP 修复入口为 4 → 2。'
+    } elseif ($WarningCount) {
+        Add-Report '必需项已通过，仍有警告。请核对可选软件、服务及未完成的在线检查。'
+    }
     Add-Report "说明："
     Add-Report "1. 仓库验证、发布保护和插件生成需要 Python 3.9 或更高版本。"
     Add-Report "2. Git 存在本地修改或未固定仓库换行配置时仅记录为警告，不会自动修改或丢弃。"
     Add-Report "3. GitHub 网络、DNS 或代理异常只记录为警告，不会中断环境检查。"
     Add-Report "4. stdio 检查启动依赖，不执行工具。系统默认禁用不计入警告。"
-    Add-Report "5. 缺少配置计为警告，已配置但运行异常计为失败。"
+    Add-Report "5. Adobe 软件和脚本目录缺失、可选服务未启用计为警告。已启用的服务发生配置或认证故障计为失败。"
     Add-Report "6. 基础检查核对端口及认证，接入 codex-mcp 后另做初始化与工具列表查询，不调用业务工具。"
     Add-Report "7. 本脚本不会读取或修改 Illustrator 文档。"
     Add-Report "8. 每种运行日志分别保留最近 30 份。"
@@ -1460,7 +1465,13 @@ try {
     }
 
     Write-Host ""
-    Write-Host "环境检查完成。" -ForegroundColor Green
+    if ($FailCount) {
+        Write-Host "环境验收未通过，失败 $FailCount 项。" -ForegroundColor Red
+    } elseif ($WarningCount) {
+        Write-Host "必需项通过，警告 $WarningCount 项。" -ForegroundColor Yellow
+    } else {
+        Write-Host "环境验收通过。" -ForegroundColor Green
+    }
     Write-Host "报告文件：$LogFile"
 }
 catch {
@@ -1478,3 +1489,6 @@ if (-not $NoPause) {
         Read-Host "按 Enter 键关闭窗口"
     )
 }
+
+if ($FailCount -gt 0) { exit 1 }
+exit 0

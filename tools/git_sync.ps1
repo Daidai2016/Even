@@ -1,10 +1,12 @@
 ﻿# ==========================================
-# Codex Design GitHub Sync Tool V2.3.0
+# Codex Design GitHub Sync Tool V2.4.0
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==========================================
 
 param(
     [switch]$CheckOnly,
+    [switch]$WithMcp,
+    [switch]$AccessOnly,
     [switch]$NoPause
 )
 
@@ -29,7 +31,7 @@ function Stop-Sync {
 try {
     Write-Host ""
     Write-Host "==================================" -ForegroundColor Cyan
-    Write-Host " Codex Design GitHub 安全同步 V2.3.0" -ForegroundColor Cyan
+    Write-Host " Codex Design GitHub 安全同步 V2.4.0" -ForegroundColor Cyan
     Write-Host "==================================" -ForegroundColor Cyan
     Write-Host ""
 
@@ -55,26 +57,33 @@ try {
         Stop-Sync -Message "错误：当前项目不是有效 Git 仓库。"
     }
 
-    $CurrentBranch = @(
-        & git.exe -C $ProjectPath branch --show-current 2>$null
-    )
-
-    if (
-        $LASTEXITCODE -ne 0 -or
-        $CurrentBranch.Count -eq 0 -or
-        ([string]$CurrentBranch[0]).Trim() -ne "main"
-    ) {
-        Stop-Sync -Message "同步已停止：当前分支不是 main。"
+    if (!(Test-Path -LiteralPath (Join-Path $ProjectPath '.git'))) {
+        Stop-Sync -Message '请在 Even 完整克隆根目录运行。'
     }
+    if (!$AccessOnly) {
+        $shallow = & git.exe -C $ProjectPath rev-parse --is-shallow-repository
+        if ($LASTEXITCODE -or $shallow -ne 'false') { Stop-Sync -Message '请使用完整克隆，不能使用浅克隆。' }
+        $CurrentBranch = @(
+            & git.exe -C $ProjectPath branch --show-current 2>$null
+        )
 
-    $Status = @(& git.exe -C $ProjectPath status --porcelain)
+        if (
+            $LASTEXITCODE -ne 0 -or
+            $CurrentBranch.Count -eq 0 -or
+            ([string]$CurrentBranch[0]).Trim() -ne "main"
+        ) {
+            Stop-Sync -Message "同步已停止：当前分支不是 main。"
+        }
 
-    if ($LASTEXITCODE -ne 0) {
-        Stop-Sync -Message "无法读取 Git 工作区状态。"
-    }
+        $Status = @(& git.exe -C $ProjectPath status --porcelain)
 
-    if ($Status.Count -gt 0) {
-        Stop-Sync -Message "同步已停止：检测到未提交修改。"
+        if ($LASTEXITCODE -ne 0) {
+            Stop-Sync -Message "无法读取 Git 工作区状态。"
+        }
+
+        if ($Status.Count -gt 0) {
+            Stop-Sync -Message "同步已停止：检测到未提交修改。"
+        }
     }
 
     $Origin = & git.exe -C $ProjectPath remote get-url origin 2>$null
@@ -91,20 +100,31 @@ try {
     $env:GIT_TERMINAL_PROMPT = "0"
 
     try {
-        if ($CheckOnly) {
-            Write-Host "正在通过已确认代理验证 GitHub 远程……" `
-                -ForegroundColor Yellow
-
-            & git.exe -C $ProjectPath `
-                ls-remote --exit-code origin refs/heads/main |
-                Out-Null
-
-            if ($LASTEXITCODE -ne 0) {
-                Stop-Sync -Message "GitHub 远程 main 当前不可访问。"
+        if ($CheckOnly -or $AccessOnly) {
+            & git.exe -C $ProjectPath ls-remote --exit-code origin refs/heads/main 2>$null | Out-Null
+            if ($LASTEXITCODE) { Stop-Sync -Message 'Even 的 main 不可访问，请检查代理、登录及读取权限。' }
+            Write-Host '代理验证通过，Even 的 main 可读取。' -ForegroundColor Green
+            if ($WithMcp -or $AccessOnly) {
+                . (Join-Path $PSScriptRoot 'lib\mcp_repository.ps1')
+                $checkout = Resolve-McpRepository
+                if ($checkout) {
+                    if (!$AccessOnly) {
+                        $branch = & git.exe -C $checkout branch --show-current
+                        if ($LASTEXITCODE -or $branch -ne 'main') { Stop-Sync -Message 'codex-mcp 不在 main。' }
+                        $changes = @(& git.exe -C $checkout status --porcelain)
+                        if ($LASTEXITCODE -or $changes.Count) { Stop-Sync -Message 'codex-mcp 工作区不干净，已停止。' }
+                    }
+                    if (!(Assert-GitHubProxy -ProjectPath $checkout).Success) { Stop-Sync -Message 'codex-mcp 代理不可用。' }
+                    & git.exe -C $checkout ls-remote --exit-code origin refs/heads/main 2>$null | Out-Null
+                } else {
+                    $remote = Get-McpOrigin
+                    $actual = & git.exe -C $ProjectPath ls-remote --get-url $remote
+                    if ($LASTEXITCODE -or $actual -cne $remote) { Stop-Sync -Message 'codex-mcp 地址被重写，已停止。' }
+                    & git.exe -C $ProjectPath --config-env=http.proxy=HTTPS_PROXY ls-remote --exit-code $remote refs/heads/main 2>$null | Out-Null
+                }
+                if ($LASTEXITCODE) { Stop-Sync -Message 'codex-mcp 的 main 不可访问，请检查代理、登录及读取权限。' }
+                Write-Host 'codex-mcp 的 main 可读取。' -ForegroundColor Green
             }
-
-            Write-Host "GitHub 代理与远程 main 验证通过。" `
-                -ForegroundColor Green
             exit 0
         }
 

@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Workstation One-click Sync V1.3.0
+# Codex Workstation One-click Sync V1.4.0
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -26,6 +26,8 @@ function Test-WorkstationReady {
     if ($LASTEXITCODE -ne 0) {
         throw "无法确认 Git 提交和推送保护。请核对当前克隆的钩子配置，已保留原件。$($result -join ' ')"
     }
+    if (!(Test-Path -LiteralPath $script:ReadyFile -PathType Leaf) -or
+        [IO.File]::ReadAllText($script:ReadyFile) -cne 'accepted-v1') { return $false }
     $config = Get-Content -LiteralPath (Join-Path $Root 'tools\config\shortcut_config.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     $entry = @($config.shortcuts | Where-Object type -eq 'codex_capability_sync')
     if ($entry.Count -ne 1) { throw '请检查一键部署与同步的快捷方式配置。' }
@@ -76,10 +78,17 @@ try {
         Initialize-WorkstationBase $ProjectPath
         Invoke-SyncScript -ScriptPath $GitSyncPath -Arguments @('-NoPause')
         $migrationRepo = Start-McpMigration $ProjectPath
-        if (Test-WorkstationReady -Root $ProjectPath) {
+        $gitDir = & git.exe -C $ProjectPath rev-parse --absolute-git-dir
+        if ($LASTEXITCODE -or !$gitDir) { throw '无法定位本机验收记录。' }
+        $script:ReadyFile = Join-Path $gitDir 'design-workstation.ready'
+        $firstSetup = !(Test-WorkstationReady -Root $ProjectPath)
+        if (!$firstSetup) {
             Write-Host '已部署，正在同步 Skills 和插件。' -ForegroundColor Cyan
             Invoke-SyncScript -ScriptPath $CapabilitySyncPath -Arguments @('-NoPause')
         } else {
+            if (Test-Path -LiteralPath $script:ReadyFile -PathType Leaf) {
+                Remove-Item -LiteralPath $script:ReadyFile -ErrorAction Stop
+            }
             Write-Host '新克隆或部署不完整，正在配置本机。' -ForegroundColor Cyan
             Invoke-SyncScript -ScriptPath (Join-Path $PSScriptRoot 'setup_codex_design_workstation.ps1') -Arguments @('-NoPause')
         }
@@ -88,8 +97,12 @@ try {
         & python.exe -I -B (Join-Path $PSScriptRoot 'lib\skill_preferences.py')
         if ($LASTEXITCODE -ne 0) { throw '技能部署已完成，速查表偏好同步未完成。' }
         Invoke-SyncScript -ScriptPath (Join-Path $migrationRepo 'scripts\migration.ps1') -Arguments @('Finish')
+        if ($firstSetup) {
+            [IO.File]::WriteAllText($script:ReadyFile, 'accepted-v1')
+            Write-Host '首次部署的必需步骤已通过，已保存本机验收记录。' -ForegroundColor Green
+        }
     }
-    Write-Host '完成。如有新能力，请重新打开 Codex。' -ForegroundColor Green
+    Write-Host '同步完成。请重开 Codex，选工具箱 3 复查环境及 MCP 待处理项。' -ForegroundColor Green
 }
 catch {
     Write-Host ""

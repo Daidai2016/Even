@@ -1,4 +1,4 @@
-﻿# Toolbox v1.6. Windows PowerShell 5.1.
+﻿# Toolbox v1.7. Windows PowerShell 5.1.
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 $main = [ordered]@{
@@ -24,7 +24,7 @@ $menu = $main
 while ($true) {
     Write-Host 'Codex Design 工具箱' -ForegroundColor Cyan
     if ($menu -eq $main) {
-        Write-Host '新电脑按 1 → 2 → 3 操作，代理已就绪可从 2 开始。日常同步选 2。' -ForegroundColor DarkCyan
+        Write-Host '新电脑按 1 → 2 → 3 操作。代理已就绪或日常同步选 2，重开 Codex 后选 3 验收。' -ForegroundColor DarkCyan
     }
     foreach ($key in $menu.Keys) { Write-Host "$key  $($menu[$key][0])" }
     $choice = ([string](Read-Host '输入编号，回车返回或退出')).Trim()

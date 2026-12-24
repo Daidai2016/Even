@@ -91,8 +91,8 @@ try {
         $state = Get-ProxyState
         Show-ProxyState $state
         if (!$state.TCP.Count -and !$state.UDP.Count -and !$state.Clients.Count) {
-            Write-Host '空闲，可从桌面启动代理。'
-            exit 0
+            Write-Host '7897 空闲，代理尚未启动。启动后重新检查。' -ForegroundColor Yellow
+            exit 2
         }
         foreach ($app in $apps) {
             if (Test-Ready $state $app) { Write-Host "通过，$($app.Label) 的 TCP 监听 PID 唯一，进程名匹配。"; exit 0 }
