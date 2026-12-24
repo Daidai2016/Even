@@ -27,7 +27,7 @@ article{border:1px solid var(--line);border-radius:16px;background:white;align-s
 <dialog id="guide"><div class="line spread"><h2>使用说明</h2><button class="outline" onclick="this.closest('dialog').close()">关闭</button></div>
 <p><b>查找</b>　按 / 聚焦搜索框。用空格组合关键词，可同时筛选场景、重要程度和来源。点星标可收藏。</p>
 <p><b>调用</b>　复制命令、提示词正文或含命令的完整提示词，粘贴到 Codex。输入 $ 后从菜单确认技能。同名入口请核对来源和版本，纯文本命令不能锁定插件版本。附图、文件和上下文需自行提供。</p>
-<p><b>重要程度</b>　核心、常用、专项是按日常设计与办公场景给出的建议，非使用频次统计。可在详情中修改，和收藏一起保存到本机 .local/skill-preferences.json。请从工具箱 6 或桌面快捷方式打开，直接打开 HTML 仅可查阅。工具箱 3 会通过独立分支同步到其他电脑，仓库读者可见技能 ID、偏好及修改时间。提示词编辑仅在本次打开期间保留。</p>
+<p><b>重要程度</b>　核心、常用、专项是按日常设计与办公场景给出的建议，非使用频次统计。可在详情中修改，和收藏一起保存到本机 .local/skill-preferences.json。请从工具箱 6 或桌面快捷方式打开，直接打开 HTML 仅可查阅。工具箱 2 会通过独立分支同步到其他电脑，仓库读者可见技能 ID、偏好及修改时间。提示词编辑仅在本次打开期间保留。</p>
 <p><b>范围</b>　由一键部署与同步更新的本机安装目录快照，含系统技能和插件缓存。缓存可能包含不同版本，是否可调用以当前会话菜单、插件启用状态和授权为准。页面只复制文字，不执行命令。</p><button class="outline" id="resetprefs" style="margin-top:18px">恢复默认重要程度</button></dialog>
 <dialog id="manual"><h2>请手动复制</h2><p>浏览器限制了剪贴板访问。按 Ctrl+C 或长按选中文字复制。</p><textarea readonly id="fallback"></textarea><button class="primary" onclick="this.closest('dialog').close()">完成</button></dialog>
 <div id="toast" role="status" hidden></div>

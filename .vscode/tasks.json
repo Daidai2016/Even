@@ -3,7 +3,7 @@
   "tasks": [
     {
       "label": "Codex Design 工具箱",
-      "detail": "环境与 MCP 检查 · 统一代理 · 一键部署与同步 · 提交并推送",
+      "detail": "统一代理 → 一键部署与同步 → 环境、MCP 与仓库检查",
       "type": "process",
       "command": "${env:windir}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
       "args": [

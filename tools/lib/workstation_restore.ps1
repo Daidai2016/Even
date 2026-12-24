@@ -59,7 +59,7 @@ function Initialize-WorkstationBase([string]$Root) {
     foreach ($id in 'Git.Git','GitHub.GitLFS','OpenJS.NodeJS.LTS','Microsoft.VisualStudioCode','OpenAI.Codex','Python.Python.3.13') {
         if (!(Test-BasePackage $id)) {
             Install-BasePackage $id $Root
-            if (!(Test-BasePackage $id)) { throw "$id 版本或 PATH 未就绪。请重开终端后运行菜单 3。" }
+            if (!(Test-BasePackage $id)) { throw "$id 版本或 PATH 未就绪。请重开终端后运行菜单 2。" }
         }
         Write-Host "  已就绪  $id"
     }

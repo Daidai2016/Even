@@ -119,7 +119,7 @@ try {
         if ($LASTEXITCODE -or !$Target) { Stop-Sync -Message '无法确认远程提交。' }
         & git.exe -C $ProjectPath merge-base HEAD $Target | Out-Null
         if ($LASTEXITCODE -eq 1) {
-            Stop-Sync -Message '没有共同历史，可能是历史重建前的克隆或浅克隆。保留原目录，另行完整克隆后运行工具箱 3。'
+            Stop-Sync -Message '没有共同历史，可能是历史重建前的克隆或浅克隆。保留原目录，另行完整克隆后运行工具箱 2。'
         }
         if ($LASTEXITCODE) { Stop-Sync -Message '无法核对共同历史。' }
         $Divergence = @(

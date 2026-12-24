@@ -10,7 +10,7 @@ class McpMenu(Lab):
         self.other = self.lab / "codex-mcp"
 
     def menu(self, key, ok=True):
-        return self.ps("task_menu_v1", data=b"7\r\n" + key + b"\r\n", ok=ok)
+        return self.ps("task_menu_v1", data=b"4\r\n" + key + b"\r\n", ok=ok)
 
     def test_missing_and_cancel(self):
         self.menu(b"")

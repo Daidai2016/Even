@@ -11,6 +11,6 @@ if (!$id -or $id -eq '0') { exit 0 }
 if ($id -notmatch '^[1-7]$') { exit 2 }
 $action = $commands[[int]$id-1]
 $repo = Resolve-McpRepository -Bootstrap:($action -eq 'Install')
-if (!$repo) { throw '请先运行 7 → 2 安装 codex-mcp。' }
+if (!$repo) { throw '请先运行 4 → 2 安装 codex-mcp。' }
 & (Join-Path $repo 'scripts\manage.ps1') $action
 exit $LASTEXITCODE

@@ -1445,7 +1445,7 @@ try {
                     -Name "MCP配置" `
                     -Value "未找到 adobe_illustrator" `
                     -Status "Warning" `
-                    -Action "启动 Illustrator MCP 后运行菜单 3"
+                    -Action "启动 Illustrator MCP 后运行菜单 2"
             }
         }
         catch {
@@ -1534,7 +1534,7 @@ try {
         if (Test-TcpPort -ComputerName $endpoint.DnsSafeHost -Port $port -TimeoutMilliseconds 800) {
             Add-Status -Name 'MCP本地端口' -Value "Illustrator 端口 $port 正在监听" -Status Success
         } else {
-            Add-Status -Name 'MCP本地端口' -Value "Illustrator 端口 $port 未连通" -Status Warning -Action '启动 Illustrator MCP 后运行菜单 3'
+            Add-Status -Name 'MCP本地端口' -Value "Illustrator 端口 $port 未连通" -Status Warning -Action '启动 Illustrator MCP 后运行菜单 2'
         }
     }
     $illustratorMcp = $null

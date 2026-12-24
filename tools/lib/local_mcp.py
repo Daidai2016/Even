@@ -100,7 +100,7 @@ def discover(name, current, ports, settings):
                     (var and (name != "qitu" or var != TOKEN_VAR))):
         return None, "保留自定义或已停用的配置"
     if not ports:
-        return None, "未发现应用监听，请启动应用及其 MCP 服务后重跑菜单 3"
+        return None, "未发现应用监听，请启动应用及其 MCP 服务后重跑菜单 2"
     if name == "eagle":
         if prior and int(prior[1]) in ports and handshake(name, int(prior[1])):
             return (transport["url"], None), ""

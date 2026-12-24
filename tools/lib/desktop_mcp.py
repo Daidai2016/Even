@@ -203,7 +203,7 @@ def main(mode):
                 continue
             changes[name, key] = target
             if mode != "apply":
-                state, detail = ("fault" if name in servers else "missing"), "需运行菜单 3 更新本机配置"
+                state, detail = ("fault" if name in servers else "missing"), "需运行菜单 2 更新本机配置"
                 continue
             section = name + (".env" if key.startswith("env.") else "")
             text = put(text, section, key.split(".")[-1], target)

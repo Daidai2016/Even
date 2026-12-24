@@ -1093,7 +1093,7 @@ try {
         }
         foreach ($app in 'eagle','qitu','adobe_illustrator','snow-shot','node_repl','cua_repl','infinite-canvas') {
             if ($app -notin @($servers.name)) {
-                $reason = if ($desktopAudit.$app.detail) { $desktopAudit.$app.detail } else { '请启动应用及其 MCP 服务后运行菜单 3' }
+                $reason = if ($desktopAudit.$app.detail) { $desktopAudit.$app.detail } else { '请启动应用及其 MCP 服务后运行菜单 2' }
                 Add-Status -Name $app -Value "缺少配置：$reason" -Status Warning
             }
         }
@@ -1117,10 +1117,10 @@ try {
             }
         }
         if ($seen.Count -ne 7 -or $probeCode) {
-            Add-Status -Name 'codex-mcp' -Value '部分服务不可用，运行工具箱 7 → 1 查看' -Status Warning
+            Add-Status -Name 'codex-mcp' -Value '部分服务不可用，运行工具箱 4 → 1 查看' -Status Warning
         }
     } else {
-        Add-Report '未接入 codex-mcp，保留原环境检查。可从 7 → 2 安装。'
+        Add-Report '未接入 codex-mcp，保留原环境检查。可从 4 → 2 安装。'
     }
     $desktopAudit = $null
     $servers = $null
