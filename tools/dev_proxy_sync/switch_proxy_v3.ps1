@@ -169,7 +169,7 @@ try {
             'ClashParty' { $partyExe }
             'v2rayN' { $script:VCoreExecutable }
             'FlClash' { Join-Path $FlClashHome 'FlClash.exe' }
-            'ClashVerge' { Join-Path $VergeHome 'verge-mihomo.exe' }
+            'ClashVerge' { Join-Path $VergeHome 'clash-verge.exe' }
         }
         if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) { throw 'Target executable not found. Supply the installation directory parameter.' }
         if ($Proxy -eq 'ClashVerge') {
@@ -195,7 +195,8 @@ try {
     } elseif ($Proxy -eq 'ClashParty') {
         Start-Hidden $executable $partyWork @('-d', ('"' + $partyWork + '"'))
     } elseif ($Proxy -eq 'ClashVerge') {
-        Start-Hidden $executable $VergeHome @('-d', ('"' + $VergeData + '"'), '-f', ('"' + $coreConfig + '"'))
+        # Launch the visible client so the tray/UI appears; the client starts its own verge-mihomo Core.
+        Start-Process -FilePath $executable -WorkingDirectory $VergeHome | Out-Null
     } else {
         $directory = if ($Proxy -eq 'v2rayN') { $V2rayHome } else { $FlClashHome }
         Start-Hidden $executable $directory @()

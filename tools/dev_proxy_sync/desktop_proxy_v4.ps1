@@ -140,7 +140,8 @@ try {
             throw 'Proxy switch failed.'
         }
     } finally { $process.Dispose() }
-    $message = if ($choice -eq 'Stop') { '代理内核已停止。系统代理设置及 Codex 环境保留。' } else { $choice + ' 内核已启动并监听 7897。系统代理及 Codex 环境保持不变。' }
+    $productName = switch ($choice) { 'ClashVerge' { 'Clash Verge' }; 'ClashParty' { 'Clash Party' }; default { $choice } }
+    $message = if ($choice -eq 'Stop') { '代理内核已停止。系统代理设置及 Codex 环境保留。' } else { "$productName 已启动并监听 7897。系统代理及 Codex 环境保持不变。" }
     [Windows.Forms.MessageBox]::Show($message, '统一代理 7897') | Out-Null
 } catch {
     # Do not display raw parser errors: malformed configuration may contain private data.
