@@ -20,6 +20,7 @@
         "echo": false,
         "focus": true,
         "clear": true,
+        "close": true,
         "panel": "dedicated",
         "showReuseMessage": false
       },

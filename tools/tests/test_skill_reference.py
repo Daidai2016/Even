@@ -8,7 +8,7 @@ class SkillReference(Lab):
     def setUp(self):
         super().setUp()
         for name in (
-            "tools/lib/skill_reference.py", "tools/lib/skill_reference.ps1",
+            "tools/lib/skill_reference.py", "tools/lib/skill_reference.ps1", "tools/lib/menu_nav.ps1",
             "tools/config/skill_reference.json", "tools/templates/skill_reference.html",
             "tools/config/shortcut_config.json", "tools/config/codex_skills_zh-CN.json",
             "docs/SKILL_QUICK_REFERENCE_ZH.md",

@@ -1,7 +1,11 @@
 ﻿# ==========================================
-# Codex Design Git Status Tool V1.2.1
+# Codex Design Git Status Tool V1.2.2
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==========================================
+
+param(
+    [switch]$NoPause
+)
 
 $ErrorActionPreference = "Stop"
 
@@ -77,6 +81,8 @@ catch {
     exit 1
 }
 finally {
-    Write-Host ""
-    [void](Read-Host "按 Enter 键继续...")
+    if (-not $NoPause) {
+        Write-Host ""
+        [void](Read-Host "按 Enter 键继续...")
+    }
 }

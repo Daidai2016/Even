@@ -25,7 +25,8 @@
 
 param(
     [string]$OutputRoot = "",
-    [switch]$ValidationMode
+    [switch]$ValidationMode,
+    [switch]$NoPause
 )
 
 
@@ -263,7 +264,7 @@ function Write-SetupLog {
 
 function Wait-BeforeExit {
 
-    if ($ValidationMode) {
+    if ($ValidationMode -or $NoPause) {
         return
     }
 

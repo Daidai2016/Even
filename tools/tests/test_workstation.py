@@ -365,6 +365,7 @@ class Acceptance(Lab):
 function Show-ProxyState { return (Get-ProxyState) }
 """, encoding="utf-8-sig")
         self.copy("tools/dev_proxy_sync/proxy_menu_v1.ps1")
+        self.copy("tools/lib/menu_nav.ps1")
         for ready in ("", "1"):
             self.cmd("powershell.exe","-NoProfile","-ExecutionPolicy","Bypass","-File",
                      "tools/dev_proxy_sync/proxy_menu_v1.ps1","-Task",data=b"3\r\n",
@@ -372,6 +373,7 @@ function Show-ProxyState { return (Get-ProxyState) }
 
     def test_environment_exit_status(self):
         entry = self.copy("tools/task_menu_v1.ps1")
+        self.copy("tools/lib/menu_nav.ps1")
         put(entry.parent/"validate_repository.ps1", "exit 0")
         p = self.copy("tools/environment_check_v2.5.1.ps1")
         body = p.read_text("utf-8-sig")

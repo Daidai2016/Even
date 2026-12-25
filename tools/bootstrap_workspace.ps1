@@ -21,7 +21,8 @@
 # ==========================================
 
 param(
-    [switch]$ValidationMode
+    [switch]$ValidationMode,
+    [switch]$NoPause
 )
 
 $ErrorActionPreference = "Stop"
@@ -1870,6 +1871,6 @@ catch {
 }
 
 Write-Host ""
-if (-not $ValidationMode) {
+if (-not $ValidationMode -and -not $NoPause) {
     [void](Read-Host "按 Enter 键关闭窗口")
 }
