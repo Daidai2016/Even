@@ -38,5 +38,6 @@ function Invoke-McpMenu {
 }
 
 $result = Invoke-McpMenu
+Clear-ToolboxPythonCache
 if ($InProcess) { return [int]$result }
 exit [int]$result

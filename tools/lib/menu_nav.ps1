@@ -1,5 +1,19 @@
 ﻿# Shared navigation helper for Codex Design toolbox menus. Windows PowerShell 5.1.
 $script:ToolboxParentCode = 10
+$env:PYTHONDONTWRITEBYTECODE = '1'
+
+function Clear-ToolboxPythonCache {
+    $projectRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+    $roots = @($projectRoot)
+    $sibling = Join-Path (Split-Path -Parent $projectRoot) 'codex-mcp'
+    if (Test-Path -LiteralPath $sibling) { $roots += $sibling }
+    foreach ($root in $roots) {
+        if (!(Test-Path -LiteralPath $root)) { continue }
+        Get-ChildItem -LiteralPath $root -Directory -Recurse -Force -Filter '__pycache__' -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' } |
+            ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+}
 
 function Read-ToolboxChoice {
     param([string]$Prompt)
@@ -32,6 +46,7 @@ function Show-ToolboxAfterTask {
     } else {
         Write-Host "任务已结束（退出码 $Code）。" -ForegroundColor Yellow
     }
+    Clear-ToolboxPythonCache
     Write-Host '1  关闭终端窗口    2  返回上一级菜单'
     while ($true) {
         $choice = Read-ToolboxChoice '请选择（回车返回上一级菜单）'

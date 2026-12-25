@@ -131,5 +131,6 @@ function Invoke-ProxyMenu {
 }
 
 $result = Invoke-ProxyMenu
+Clear-ToolboxPythonCache
 if ($InProcess) { return [int]$result }
 exit [int]$result

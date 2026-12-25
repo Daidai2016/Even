@@ -45,6 +45,7 @@ function Invoke-SubMenu {
 }
 
 $menu = $main
+try {
 while ($true) {
     if ($menu -eq $main) {
         Write-Host 'Codex Design 工具箱' -ForegroundColor Cyan
@@ -86,4 +87,7 @@ while ($true) {
     }
     if (Show-ToolboxAfterTask $code) { continue }
     exit $code
+}
+} finally {
+    Clear-ToolboxPythonCache
 }
