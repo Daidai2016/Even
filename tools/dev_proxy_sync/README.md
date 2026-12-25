@@ -5,7 +5,7 @@
 | 选项 | 作用 |
 | --- | --- |
 | 1 初始化 | 首次部署或刷新桌面入口。备份后统一混合端口、配置 Codex `.env` 并创建桌面快捷方式。不会启动或停止代理，也不改 Windows 系统代理。成功后返回终端，按 2 统一VPN本地端口7897；桌面互斥图标可在完成后选 6 → 1 安装。 |
-| 2 统一VPN本地端口7897 | 选择 v2rayN、Clash Verge、FlClash 或 Clash Party。先检查目标和进程归属，再停止上一款内核并启动所选代理；选择 Clash Verge 会打开客户端界面并由其启动内核。会短暂断网。 |
+| 2 统一VPN本地端口7897 | 选择 v2rayN、Clash Verge、FlClash 或 Clash Party。先检查目标和进程归属，再停止上一款内核并打开所选客户端界面，由客户端启动其内核。会短暂断网。 |
 | 3 检查 7897 | 只读列出客户端、TCP 监听和 UDP 占用的进程名与 PID，空闲或进程不匹配时返回非零。此项不测试外网。 |
 | 4 配置开发环境 | 经当前 Windows 手动代理检测服务并预览变更。仅输入 Y 或 y 才写入。 |
 | 5 验证两仓库访问 | 核对 Git 或 Windows 代理，经代理只读查询 Even 和 codex-mcp 的 main 分支。未克隆 codex-mcp 时不会创建目录。临时网络异常最多尝试 3 次，代理、证书或权限检查失败时停止。 |
@@ -19,10 +19,10 @@
 
 | 软件 | 所需配置和切换方式 |
 | --- | --- |
-| v2rayN | 需要 `guiConfigs/guiNConfig.json`、`binConfigs/config.json` 和对应内核。GUI 设为不改变系统代理，切换时直接启动 sing-box 或 Xray。 |
+| v2rayN | 需要 `guiConfigs/guiNConfig.json`、`binConfigs/config.json` 和对应内核。GUI 设为不改变系统代理，切换时打开 v2rayN 客户端，由客户端启动 sing-box 或 Xray。 |
 | Clash Verge | 需要 `verge.yaml` 和 `clash-verge.yaml`。切换时打开 Clash Verge 客户端，由客户端启动 `verge-mihomo`；系统代理接管与 TUN 需保持关闭。 |
 | FlClash | 需要 `shared_preferences.json`。初始化关闭客户端的系统代理接管，沿用 Windows 绕过列表。切换时启动客户端。 |
-| Clash Party | 先启用混合端口。仅修改 `%APPDATA%\mihomo-party` 下 `mihomo.yaml` 和 `work/config.yaml` 的 `mixed-port`，保留 HTTP、SOCKS 端口和订阅规则。直接使用自带内核及 work 目录。 |
+| Clash Party | 先启用混合端口。仅修改 `%APPDATA%\mihomo-party` 下 `mihomo.yaml` 和 `work/config.yaml` 的 `mixed-port`，保留 HTTP、SOCKS 端口和订阅规则。切换时打开 Clash Party 客户端，由客户端使用自带内核及 work 目录。 |
 
 便携版或多个安装副本可从仓库根目录运行 [初始化脚本](initialize_proxy_v2.ps1)，按需指定 `-V2rayHome`、`-VergeHome`、`-FlClashHome`、`-PartyHome`。例如：
 

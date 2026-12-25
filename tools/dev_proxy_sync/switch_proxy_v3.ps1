@@ -110,13 +110,6 @@ function Stop-Managed {
     if (@(Get-ManagedProcesses).Count -or @(Get-Listeners).Count) { throw 'Previous proxy is still running; next proxy not started.' }
     Assert-Unchanged
 }
-function Start-Hidden {
-    param([string]$Executable, [string]$Directory, [string[]]$Arguments)
-    $params = @{ FilePath = $Executable; WorkingDirectory = $Directory; WindowStyle = 'Hidden'; PassThru = $true }
-    if ($Arguments) { $params.ArgumentList = $Arguments }
-    Start-Process @params | Out-Null
-}
-
 try {
     $Acquired = $Mutex.WaitOne(0)
     if (-not $Acquired) { throw 'Another switch is already running.' }
@@ -166,8 +159,8 @@ try {
             }
         }
         $executable = switch ($Proxy) {
-            'ClashParty' { $partyExe }
-            'v2rayN' { $script:VCoreExecutable }
+            'ClashParty' { Join-Path $PartyHome 'Clash Party.exe' }
+            'v2rayN' { Join-Path $V2rayHome 'v2rayN.exe' }
             'FlClash' { Join-Path $FlClashHome 'FlClash.exe' }
             'ClashVerge' { Join-Path $VergeHome 'clash-verge.exe' }
         }
@@ -190,17 +183,14 @@ try {
     Stop-Managed
     $script:OperationStage = 'Start'
     if ($Proxy -eq 'Stop') { Write-Host 'Core stopped; system proxy and Codex .env unchanged.'; return }
-    if ($Proxy -eq 'v2rayN') {
-        Start-Hidden $script:VCoreExecutable (Split-Path $script:VCoreConfig) $script:VCoreArgs
-    } elseif ($Proxy -eq 'ClashParty') {
-        Start-Hidden $executable $partyWork @('-d', ('"' + $partyWork + '"'))
-    } elseif ($Proxy -eq 'ClashVerge') {
-        # Launch the visible client so the tray/UI appears; the client starts its own verge-mihomo Core.
-        Start-Process -FilePath $executable -WorkingDirectory $VergeHome | Out-Null
-    } else {
-        $directory = if ($Proxy -eq 'v2rayN') { $V2rayHome } else { $FlClashHome }
-        Start-Hidden $executable $directory @()
+    # Launch the visible client so the tray/UI appears; each client starts its own Core.
+    $launchDirectory = switch ($Proxy) {
+        'v2rayN' { $V2rayHome }
+        'ClashParty' { $PartyHome }
+        'ClashVerge' { $VergeHome }
+        default { $FlClashHome }
     }
+    Start-Process -FilePath $executable -WorkingDirectory $launchDirectory | Out-Null
     $script:OperationStage = 'Wait'
     $ready = $false
     for ($attempt = 0; $attempt -lt 60; $attempt++) {
