@@ -69,11 +69,31 @@ function Get-AllowedPaths {
         (Join-Path $env:ProgramFiles 'FlClashHelperService\FlClashCore.exe')
     )
 }
+function Get-ProcessImagePath {
+    param($Process)
+    try { if ($Process.Path) { return [string]$Process.Path } } catch { }
+    try {
+        $detail = Get-CimInstance -ClassName Win32_Process -Filter ('ProcessId = ' + [int]$Process.Id) -ErrorAction Stop
+        if ($detail -and $detail.ExecutablePath) { return [string]$detail.ExecutablePath }
+    } catch { }
+    return $null
+}
+function Test-AllowedProcess {
+    param($Process)
+    $paths = @(Get-AllowedPaths)
+    $path = Get-ProcessImagePath $Process
+    if ($path) { return ([IO.Path]::GetFullPath($path) -in $paths) }
+    # Service-owned cores (for example Clash Verge service mode runs verge-mihomo as SYSTEM)
+    # do not expose their image path to a regular administrator token. Accept only known core
+    # names when the matching executable exists at an allowed location.
+    $coreNames = @('xray', 'sing-box', 'verge-mihomo', 'mihomo', 'mihomo-alpha', 'mihomo-smart', 'FlClashCore')
+    if ($Process.ProcessName -notin $coreNames) { return $false }
+    return (@($paths | Where-Object { [IO.Path]::GetFileNameWithoutExtension($_) -ieq $Process.ProcessName -and (Test-Path -LiteralPath $_ -PathType Leaf) }).Count -gt 0)
+}
 function Assert-ProcessOwnership {
     param($Processes)
-    $allowed = Get-AllowedPaths
     foreach ($item in $Processes) {
-        if (-not $item.Path -or $item.Path -notin $allowed) {
+        if (-not (Test-AllowedProcess $item)) {
             throw 'Unknown process location; no process stopped. Check install paths or run as administrator.'
         }
     }
@@ -97,13 +117,13 @@ function Stop-Managed {
     # GUI termination intentionally bypasses normal-exit Windows proxy cleanup.
     foreach ($name in @('v2rayN', 'clash-verge', 'FlClash', 'Clash Party')) {
         foreach ($item in @(Get-ManagedProcesses | Where-Object ProcessName -eq $name)) {
-            if (-not $item.Path -or $item.Path -notin (Get-AllowedPaths)) { throw 'Process location changed; stop refused.' }
+            if (-not (Test-AllowedProcess $item)) { throw 'Process location changed; stop refused.' }
             Stop-Process -Id $item.Id -ErrorAction Stop
             $item.WaitForExit(3000) | Out-Null
         }
     }
     foreach ($item in @(Get-ManagedProcesses)) {
-        if (-not $item.Path -or $item.Path -notin (Get-AllowedPaths)) { throw 'Process location changed; stop refused.' }
+        if (-not (Test-AllowedProcess $item)) { throw 'Process location changed; stop refused.' }
         Stop-Process -Id $item.Id -ErrorAction Stop
         $item.WaitForExit(5000) | Out-Null
     }
@@ -201,7 +221,7 @@ try {
             $expectedNames = switch ($Proxy) { 'ClashParty' { [IO.Path]::GetFileNameWithoutExtension($partyExe) }; 'v2rayN' { @('xray', 'sing-box') }; 'ClashVerge' { @('verge-mihomo') }; 'FlClash' { @('FlClashCore') } }
             foreach ($listener in $listeners) {
                 $owner = Get-Process -Id $listener.OwningProcess -ErrorAction Stop
-                if ($owner.ProcessName -notin $expectedNames -or $owner.Path -notin (Get-AllowedPaths)) { throw '7897 listener is not the selected Core.' }
+                if ($owner.ProcessName -notin $expectedNames -or -not (Test-AllowedProcess $owner)) { throw '7897 listener is not the selected Core.' }
             }
             $ready = $true; break
         }

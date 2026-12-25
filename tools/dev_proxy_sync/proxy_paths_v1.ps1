@@ -13,7 +13,9 @@ function Find-Home {
     }
     $processName = [IO.Path]::GetFileNameWithoutExtension($Executable)
     foreach ($process in @(Get-Process -Name $processName -ErrorAction SilentlyContinue)) {
-        if ($process.Path) { $candidates.Add((Split-Path $process.Path)) }
+        $processPath = $null
+        try { $processPath = $process.Path } catch { }
+        if ($processPath) { $candidates.Add((Split-Path $processPath)) }
     }
     foreach ($command in @(Get-Command $Executable -CommandType Application -ErrorAction SilentlyContinue)) { $candidates.Add((Split-Path $command.Source)) }
     foreach ($root in @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall','HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall')) {
