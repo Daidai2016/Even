@@ -1,5 +1,6 @@
-﻿# Toolbox v1.7.2. Windows PowerShell 5.1.
+﻿# Toolbox v1.7.3. Windows PowerShell 5.1.
 $ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
 $main = [ordered]@{
     '1' = @('统一代理 7897','dev_proxy_sync\proxy_menu_v1.ps1')

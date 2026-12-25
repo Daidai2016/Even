@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design 环境检查工具 V2.9.0
+# Codex Design 环境检查工具 V2.9.1
 # Windows PowerShell 5.1 / UTF-8 with BOM
 #
 # 主要功能：
@@ -30,6 +30,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+[Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
 
 . (Join-Path $PSScriptRoot "lib\adobe_installation.ps1")
 
@@ -499,7 +500,7 @@ try {
     # 报告标题
     # --------------------------------------
 
-    Add-Report "Codex Design 环境检查 V2.9.0"
+    Add-Report "Codex Design 环境检查 V2.9.1"
     Add-Report "========================================"
     Add-Report "检查时间：$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
     Add-Report "项目目录：$ProjectPath"

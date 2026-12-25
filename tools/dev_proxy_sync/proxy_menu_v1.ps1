@@ -1,5 +1,6 @@
 ﻿param([switch]$Task, [string]$SwitchUserSid)
 $ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
 
 $script:ProxyState = $null
 

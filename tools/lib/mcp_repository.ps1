@@ -13,6 +13,16 @@ function Resolve-McpRepository {
     } finally { [Console]::OutputEncoding = $encoding }
     if (!$root) { $root = Join-Path (Split-Path $even -Parent) 'codex-mcp' }
     $root = Resolve-GitCloneDestination -Destination $root -ProjectPath $even
+    $prefix = $even.TrimEnd('\','/') + '\'
+    if ($root.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) {
+        $relative = $root.Substring($prefix.Length).Replace('\','/') + '/'
+        if ($relative -match '^\.git/') { throw '不能在 Even 的 .git 目录内部署 codex-mcp。' }
+        & git -C $even check-ignore -q -- $relative 2>$null
+        if ($LASTEXITCODE -eq 1) {
+            throw 'codex.mcpRoot 位于 Even 内且未被 Git 忽略，后续同步会被阻止。请改用 ../codex-mcp 或已忽略的 work/codex-mcp（git check-ignore）。'
+        }
+        if ($LASTEXITCODE) { throw '无法检查 codex.mcpRoot 的 Git 忽略状态，已停止。' }
+    }
     $remote = Get-McpOrigin
     if (!(Test-Path -LiteralPath $root)) {
         if (!$Bootstrap) {

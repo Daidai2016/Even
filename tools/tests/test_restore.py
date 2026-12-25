@@ -142,7 +142,7 @@ foreach ($case in 'partial','empty','decoy','race','absolute') {
         locator = self.copy("tools/lib/mcp_repository.ps1")
         locator.write_text(locator.read_text("utf-8-sig").replace(
             "https://github.com/Daidai2016/codex-mcp.git", self.remote.as_uri()), encoding="utf-8-sig")
-        self.git("config", "--local", "codex.mcpRoot", "../共享 工具 [1]/./codex-mcp")
+        self.git("config", "--local", "codex.mcpRoot", "../共享 工具 [1]/./codex-mcp/")
         for file in ("manage.ps1", "local_mcp.py", "desktop_mcp.py", "test_mcp.py"):
             put(self.repo/"scripts"/file, "# fixture")
         self.commit("mcp fixture")
@@ -158,6 +158,20 @@ if ($actual -cne $env:LAB_EXPECTED -or (Resolve-McpRepository) -cne $actual) { t
         target = self.lab/"共享 工具 [1]"/"codex-mcp"
         self.ps("resolve", env=dict(self.env, LAB_EXPECTED=str(target), HTTPS_PROXY="offline"))
         self.assertEqual(self.head(target), self.head())
+
+    def test_nested_checkout_requires_git_ignore(self):
+        self.copy("tools/lib/mcp_repository.ps1")
+        put(self.repo/".gitignore", "/work/\n")
+        put(self.repo/"tools/nested.ps1", r"""
+$ErrorActionPreference='Stop'
+. ./tools/lib/mcp_repository.ps1
+if (Resolve-McpRepository) { throw 'unexpected checkout' }
+""")
+        self.git("config", "--local", "codex.mcpRoot", "./inner [1]/codex-mcp")
+        self.assertIn(b"check-ignore", self.ps("nested", ok=False))
+        self.assertFalse((self.repo/"inner [1]").exists())
+        self.git("config", "--local", "codex.mcpRoot", "./work/inner [1]/codex-mcp/")
+        self.ps("nested")
 
     def test_network_retry_and_stop(self):
         put(self.repo/"tools/retry.ps1", r"""

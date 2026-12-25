@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design GitHub Sync Tool V2.5.2
+# Codex Design GitHub Sync Tool V2.5.3
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==========================================
 
@@ -11,6 +11,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+[Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
 $ProjectPath = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $ProxyGuardScript = Join-Path $PSScriptRoot "lib\github_proxy_guard.ps1"
 
@@ -31,7 +32,7 @@ function Stop-Sync {
 try {
     Write-Host ""
     Write-Host "==================================" -ForegroundColor Cyan
-    Write-Host " Codex Design GitHub 安全同步 V2.5.2" -ForegroundColor Cyan
+    Write-Host " Codex Design GitHub 安全同步 V2.5.3" -ForegroundColor Cyan
     Write-Host "==================================" -ForegroundColor Cyan
     Write-Host ""
 

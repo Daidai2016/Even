@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Workstation One-click Sync V1.4.1
+# Codex Workstation One-click Sync V1.4.2
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -10,6 +10,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+[Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
 $ProjectPath = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $GitSyncPath = Join-Path $ProjectPath "tools\git_sync.ps1"
 $CapabilitySyncPath = Join-Path $ProjectPath "tools\sync_codex_capabilities.ps1"

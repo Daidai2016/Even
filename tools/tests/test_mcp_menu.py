@@ -12,6 +12,12 @@ class McpMenu(Lab):
     def menu(self, key, ok=True):
         return self.ps("task_menu_v1", data=b"4\r\n" + key + b"\r\n", ok=ok)
 
+    def test_chinese_menu_from_legacy_console(self):
+        out = self.cmd("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
+                       "[Console]::OutputEncoding=[Text.Encoding]::GetEncoding(936); & ./tools/task_menu_v1.ps1",
+                       data=b"4\r\n0\r\n")
+        self.assertIn("MCP 服务管理", out.decode("utf8"))
+
     def test_missing_and_cancel(self):
         self.menu(b"")
         self.menu(b"9", ok=False)

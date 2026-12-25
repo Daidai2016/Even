@@ -1,5 +1,5 @@
 ﻿# ==================================================
-# Codex Skills and Plugins Reconciler V1.8.0
+# Codex Skills and Plugins Reconciler V1.8.1
 # Windows PowerShell 5.1 / UTF-8 with BOM
 # ==================================================
 
@@ -11,6 +11,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+[Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
 
 . (Join-Path $PSScriptRoot "lib\codex_cli.ps1")
 $ProjectPath = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path

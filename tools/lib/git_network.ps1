@@ -6,7 +6,10 @@ function Resolve-GitCloneDestination {
         throw '克隆路径不明确，请使用完整绝对路径或相对仓库根目录的路径。'
     }
     $path = [IO.Path]::Combine($ProjectPath, $Destination)
-    return [IO.Path]::GetFullPath($path)
+    # PowerShell 5.1 can pass a quoted trailing backslash as a literal quote to git.exe.
+    $full = [IO.Path]::GetFullPath($path)
+    if ($full.Length -gt [IO.Path]::GetPathRoot($full).Length) { return $full.TrimEnd('\','/') }
+    return $full
 }
 
 # Advisory only: Git for Windows can exhaust byte-based buffers before MAX_PATH.
