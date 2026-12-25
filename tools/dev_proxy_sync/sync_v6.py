@@ -47,12 +47,15 @@ def scopes():
     return result
 def probe(entry):
     path,expected=entry
-    for _ in range(2):
+    last='无响应'
+    for attempt in range(3):
+        if attempt:time.sleep(1)
         cmd=[str(Path(os.environ['SystemRoot'])/'System32/curl.exe'),'-q','--proxy',uri,'--noproxy','localhost,127.0.0.1,::1','--silent','--connect-timeout','6','--max-time','12','--output','NUL','--write-out','%{http_connect}|%{http_code}|%{ssl_verify_result}']
         if path in ('github.com/','chatgpt.com/','api.openai.com/v1/models','accounts.google.com/'):cmd.append('--head')
         p=subprocess.run(cmd+['https://'+path],capture_output=True)
+        last=(p.stdout.decode(errors='replace') if p.returncode==0 else 'exit '+str(p.returncode))
         if p.returncode==0 and p.stdout in [f'200|{n}|0'.encode() for n in expected]:return path+'  '+p.stdout.decode()
-    raise RuntimeError(path+' 代理探测未通过，未直连重试。')
+    raise RuntimeError(path+' 代理探测未通过（'+last+'），未直连重试。')
 
 discord=Path(os.environ['LOCALAPPDATA'])/'Discord'
 agy=Path(os.environ['LOCALAPPDATA'])/'Programs/antigravity'
