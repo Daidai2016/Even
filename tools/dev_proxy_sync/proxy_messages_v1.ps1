@@ -1,6 +1,10 @@
 ﻿# Safe, fixed user-facing errors; never display raw configuration/parser output.
 function Get-ProxyFailureMessage {
     param([int]$Code)
+    if ($Code -in 23..26) {
+        $field = @('系统代理开关','系统代理地址或端口','代理例外列表','自动配置脚本地址')[$Code - 23]
+        return ($field + '发生变化，已停止后续操作，未回写系统设置。请先选 3 检查监听，再核对客户端系统代理接管设置。')
+    }
     switch ($Code) {
         11 { return '已有切换任务正在运行，请等待它结束后再试。' }
         12 { return '没有足够权限停止代理内核，或进程安装路径无法确认。请使用当前用户的管理员权限，并核对软件安装目录。' }

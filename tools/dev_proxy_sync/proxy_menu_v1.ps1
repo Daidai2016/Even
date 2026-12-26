@@ -5,6 +5,21 @@ $ErrorActionPreference = 'Stop'
 
 $script:ProxyState = $null
 
+function Invoke-ProxyPicker {
+    # Wait only for the dialog process. Its VPN descendants must outlive the menu.
+    $picker = Join-Path $PSScriptRoot 'desktop_proxy_v4.ps1'
+    $start = New-Object Diagnostics.ProcessStartInfo
+    $start.FileName = Join-Path $PSHOME 'powershell.exe'
+    $start.Arguments = '-NoProfile -STA -ExecutionPolicy Bypass -File "' + $picker + '" -KeepEnvironment'
+    $start.UseShellExecute = $false
+    $start.CreateNoWindow = $true
+    $process = [Diagnostics.Process]::Start($start)
+    try {
+        $process.WaitForExit()
+        return [int]$process.ExitCode
+    } finally { $process.Dispose() }
+}
+
 function Invoke-ProxySwitch {
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
     $principal = New-Object Security.Principal.WindowsPrincipal($identity)
@@ -12,7 +27,8 @@ function Invoke-ProxySwitch {
         throw '请使用当前用户的管理员权限。'
     }
     if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-        $code = Invoke-ToolboxPowerShellFile -ScriptPath (Join-Path $PSScriptRoot 'desktop_proxy_v4.ps1') -Arguments @('-KeepEnvironment') -Sta
+        $code = Invoke-ProxyPicker
+        if ($SwitchUserSid) { return [int]$code }
         if ($code) {
             . (Join-Path $PSScriptRoot 'proxy_messages_v1.ps1')
             throw (Get-ProxyFailureMessage $code)
@@ -21,7 +37,7 @@ function Invoke-ProxySwitch {
     }
     if ($SwitchUserSid) { throw '未获得管理员权限。' }
     $arguments = '-NoProfile -STA -ExecutionPolicy Bypass -File "' + $PSCommandPath + '" -SwitchUserSid ' + $identity.User.Value
-    $child = Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -ArgumentList $arguments -Verb RunAs -PassThru
+    $child = Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -ArgumentList $arguments -Verb RunAs -WindowStyle Hidden -PassThru
     try {
         Write-Host '请在弹出的「统一代理 7897」窗口中选择代理...' -ForegroundColor Yellow
         if (-not $child.WaitForExit(120000)) {
@@ -53,7 +69,7 @@ function Invoke-ProxyMenu {
     while ($true) {
         $script:ProxyState = Show-ProxyState
         Write-Host '统一代理 7897' -ForegroundColor Cyan
-        Write-Host '1  初始化（首次必做）    2  统一VPN本地端口7897    3  检查 7897'
+        Write-Host '1  初始化并统一端口 7897    2  启动或切换代理（会短暂断网）    3  检查 7897'
         Write-Host '4  配置开发环境    5  验证两仓库访问'
         Write-Host '6  互斥图标管理（安装/恢复）    7  返回上级    0  关闭终端窗口'
         Write-Host '首次配置按 1 → 2 → 3 → 4 → 5 依次操作；已初始化可直接从 2 开始。初始化前先在客户端导入节点并退出界面/内核。'
@@ -71,8 +87,8 @@ function Invoke-ProxyMenu {
             Write-Host '编号无效，请重新输入。' -ForegroundColor Yellow
             continue
         }
-        if (-not $script:ProxyState.Ready -and $choice -in @('2','3','4','5')) {
-            Write-Host '配置尚未统一到 7897，请先选 1 初始化；当前未执行操作。' -ForegroundColor Yellow
+        if (-not $script:ProxyState.Ready -and $choice -in @('2','4','5')) {
+            Write-Host '请先处理上表中的配置问题。可选 3 只读检查，允许断网后再退出客户端并选 1 初始化。' -ForegroundColor Yellow
             $blocked = $true
             continue
         }
@@ -113,7 +129,7 @@ function Invoke-ProxyMenu {
                 '1' {
                     $code = Invoke-ProxyChild 'launch_initialize_v2.ps1'
                     if ($code -eq 0) {
-                        Write-Host '配置已写入，代理尚未启动。请按 2 统一VPN本地端口7897或启动内核，再按 3 检查端口、按 5 验证仓库。桌面互斥图标可在完成后选 6 安装。'
+                        Write-Host '配置已写入，代理尚未启动。请按 2 启动或切换代理，再按 3 检查端口、按 5 验证仓库。桌面互斥图标可在完成后选 6 安装。'
                     }
                 }
                 '2' { $code = Invoke-ProxySwitch }

@@ -88,7 +88,7 @@ try {
     $form.FormBorderStyle = 'FixedDialog'; $form.MaximizeBox = $false; $form.TopMost = $true
     $label = New-Object Windows.Forms.Label
     $label.Text = if ($state -and -not $state.Ready) {
-        "部分客户端配置尚未统一到 7897。`n请先在代理菜单选 1 初始化，再执行切换。"
+        "部分客户端端口或代理模式需检查。`n请先在代理菜单选 1 初始化，再执行切换。"
     } else {
         "选择代理软件，Codex 始终使用 127.0.0.1:7897。`n未就绪或未安装的软件按钮不可用。"
     }

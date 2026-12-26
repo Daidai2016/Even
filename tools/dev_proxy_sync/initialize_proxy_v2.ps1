@@ -1,4 +1,4 @@
-﻿# New-computer initialization v2.1.1. Windows PowerShell 5.1 / UTF-8 BOM.
+﻿# New-computer initialization v2.1.2. Windows PowerShell 5.1 / UTF-8 BOM.
 # Never starts/stops an application, changes system proxy, or sends network requests.
 param(
     [string]$V2rayHome,
@@ -113,6 +113,7 @@ function Add-JsonPlan {
 }
 . (Join-Path $PSScriptRoot 'proxy_paths_v1.ps1')
 
+. (Join-Path $PSScriptRoot 'proxy_gui_v1.ps1')
 function Set-YamlPort {
     param([string]$Path,[string]$Key)
     $text = Read-Text $Path -Required
@@ -197,7 +198,9 @@ try {
     if($homes.ClashVerge) {
         if(-not (Test-Path -LiteralPath (Join-Path $homes.ClashVerge 'verge-mihomo.exe') -PathType Leaf)){Stop-Initialization 'Clash Verge 内核未安装完整。'}
         $data=Join-Path $env:APPDATA 'io.github.clash-verge-rev.clash-verge-rev'
-        Set-YamlPort (Join-Path $data 'verge.yaml') 'mixed_port'
+        $vergePath=Join-Path $data 'verge.yaml'
+        try { Add-TextPlan $vergePath (Get-VergeGuiText (Read-Text $vergePath -Required)) }
+        catch { Stop-Initialization '请检查 Clash Verge 界面端口、TUN 和系统代理配置，未写入。' }
         Set-YamlPort (Join-Path $data 'clash-verge.yaml') 'mixed-port'
         if(Test-Path -LiteralPath (Join-Path $data 'config.yaml')){Set-YamlPort (Join-Path $data 'config.yaml') 'mixed-port'}
     }
@@ -222,13 +225,15 @@ try {
         $data=Join-Path $env:APPDATA 'mihomo-party'
         try {
             $settings=Read-Text (Join-Path $data 'config.yaml') -Required
+            Assert-PartyProxyMode $settings
+            Add-TextPlan (Join-Path $data 'config.yaml') (Get-PartyGuiText $settings)
             $null=Get-PartyCore $homes.ClashParty $settings
             foreach($file in @('mihomo.yaml','work\config.yaml')) {
                 $path=Join-Path $data $file
                 Add-TextPlan $path (Get-PartyPortText (Read-Text $path -Required))
             }
         } catch {
-            Stop-Initialization 'Clash Party 本机配置结构不受支持。请检查内核、首次生成的配置、混合端口和 TUN 开关。'
+            Stop-Initialization 'Clash Party 本机配置结构不受支持。请检查内核、首次生成的配置、混合端口、系统代理接管和 TUN 开关。'
         }
     }
     Plan-CodexEnvironment

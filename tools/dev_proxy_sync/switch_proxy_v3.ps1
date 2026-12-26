@@ -1,4 +1,4 @@
-﻿# Unified 7897 switcher v3.1. Windows PowerShell 5.1.
+﻿# Unified 7897 switcher v3.1.1. Windows PowerShell 5.1.
 param(
     [ValidateSet('v2rayN', 'ClashVerge', 'FlClash', 'ClashParty', 'Stop')]
     [string]$Proxy,
@@ -9,6 +9,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'proxy_messages_v1.ps1')
+. (Join-Path $PSScriptRoot 'proxy_gui_v1.ps1')
 $script:OperationStage = 'Preflight'
 $FixedPort = 7897
 $RegistryPath = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
@@ -41,7 +42,17 @@ function Test-BytesEqual {
     return $true
 }
 function Assert-Unchanged {
-    if ((Get-ProxySnapshot) -cne $script:BeforeProxy) { throw 'System proxy changed externally. Stopped; no registry write-back.' }
+    $current = Get-ProxySnapshot
+    if ($current -cne $script:BeforeProxy) {
+        $before = $script:BeforeProxy | ConvertFrom-Json
+        $after = $current | ConvertFrom-Json
+        foreach ($field in 'ProxyEnable','ProxyServer','ProxyOverride','AutoConfigURL') {
+            if (($before.$field | ConvertTo-Json -Compress) -cne ($after.$field | ConvertTo-Json -Compress)) {
+                throw ('System proxy changed: ' + $field)
+            }
+        }
+        throw 'System proxy changed.'
+    }
     $current = if (Test-Path -LiteralPath $EnvPath) { [IO.File]::ReadAllBytes($EnvPath) } else { $null }
     if (-not (Test-BytesEqual $script:BeforeEnv $current)) { throw 'Codex .env changed externally. Stopped.' }
 }
@@ -104,6 +115,15 @@ function Assert-ProcessOwnership {
 }
 function Assert-LocalPolicy {
     param([string]$Target)
+    if ($Target -eq 'v2rayN') {
+        $gui = Get-Content -LiteralPath (Join-Path $V2rayHome 'guiConfigs\guiNConfig.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+        if (@($gui.Inbound).Count -ne 1 -or $gui.Inbound[0].LocalPort -ne 7897 -or
+            $gui.TunModeItem.EnableTun -or $gui.SystemProxyItem.SysProxyType -ne 2) { throw 'Check v2rayN GUI policy.' }
+    }
+    if ($Target -eq 'ClashVerge') {
+        $prefs = Get-Content -LiteralPath (Join-Path $VergeData 'verge.yaml') -Raw -Encoding UTF8
+        if ((Get-VergeGuiText $prefs) -cne $prefs) { throw 'Check Clash Verge GUI policy.' }
+    }
     if ($Target -eq 'FlClash') {
         $prefs = Get-Content -LiteralPath (Join-Path $env:APPDATA 'com.follow\clash\shared_preferences.json') -Raw -Encoding UTF8 | ConvertFrom-Json
         $config = $prefs.'flutter.config' | ConvertFrom-Json
@@ -172,6 +192,8 @@ try {
             $partyData = Join-Path $env:APPDATA 'mihomo-party'
             $partyWork = Join-Path $partyData 'work'
             $partySettings = Get-Content -LiteralPath (Join-Path $partyData 'config.yaml') -Raw -Encoding UTF8
+            Assert-PartyProxyMode $partySettings
+            if ((Get-PartyGuiText $partySettings) -cne $partySettings) { throw 'Check Clash Party GUI port.' }
             $partyExe = Get-PartyCore $PartyHome $partySettings
             foreach ($file in @('mihomo.yaml','work\config.yaml')) {
                 $partyText = Get-Content -LiteralPath (Join-Path $partyData $file) -Raw -Encoding UTF8
@@ -199,6 +221,7 @@ try {
             $yaml = $null
         }
     }
+    Assert-Unchanged
     $script:OperationStage = 'Stop'
     Stop-Managed
     $script:OperationStage = 'Start'
@@ -240,6 +263,10 @@ try {
         '^Previous proxy' { 15; break }
         '^Target Core did not listen' { 16; break }
         '^7897 listener' { 17; break }
+        '^System proxy changed: ProxyEnable$' { 23; break }
+        '^System proxy changed: ProxyServer$' { 24; break }
+        '^System proxy changed: ProxyOverride$' { 25; break }
+        '^System proxy changed: AutoConfigURL$' { 26; break }
         '^System proxy changed' { 18; break }
         '^Codex .env changed' { 19; break }
         default {
