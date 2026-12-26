@@ -1,4 +1,4 @@
-﻿# Toolbox v2.0.1. Windows PowerShell 5.1.
+﻿# Toolbox v2.0.2. Windows PowerShell 5.1.
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
@@ -10,7 +10,7 @@ $main = [ordered]@{
     '4' = @('MCP 服务管理','lib\mcp_menu.ps1')
     '5' = @('部署与维护')
     '6' = @('Skill 中文速查表','lib\skill_reference.ps1')
-    '7' = @('提交并推送','git_publish_v2.2.2.ps1')
+    '7' = @('提交并推送','git_publish_v2.2.3.ps1')
 }
 $maintenance = [ordered]@{
     '1' = @('重新部署本机','setup_codex_design_workstation.ps1')

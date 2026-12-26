@@ -1,5 +1,5 @@
 ﻿# ==========================================
-# Codex Design 工作区恢复工具 V1.2.7
+# Codex Design 工作区恢复工具 V1.2.8
 # Windows PowerShell 5.1 / UTF-8 with BOM
 #
 # 功能：
@@ -594,13 +594,13 @@ try {
 
     Write-Host ""
     Write-Host "==============================================" -ForegroundColor Cyan
-    Write-Host " Codex Design 工作区恢复工具 V1.2.7" -ForegroundColor Cyan
+    Write-Host " Codex Design 工作区恢复工具 V1.2.8" -ForegroundColor Cyan
     Write-Host "==============================================" -ForegroundColor Cyan
     Write-Host ""
     Write-Host "项目目录：$script:ProjectPath"
     Write-Host "开始时间：$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
 
-    Add-Report "Codex Design 工作区恢复工具 V1.2.7"
+    Add-Report "Codex Design 工作区恢复工具 V1.2.8"
     Add-Report "=============================================="
     Add-Report "项目目录：$script:ProjectPath"
     Add-Report "开始时间：$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
@@ -681,7 +681,7 @@ try {
         ".vscode\tasks.json",
         "tools\git_status.ps1",
         "tools\git_sync.ps1",
-        "tools\git_publish_v2.2.2.ps1",
+        "tools\git_publish_v2.2.3.ps1",
         "tools\lib\publish_scope.py",
         "tools\configure_repository_git.ps1",
         "tools\environment_check_v2.5.1.ps1",
@@ -716,7 +716,7 @@ try {
     $PowerShellToolFiles = @(
         "tools\git_status.ps1",
         "tools\git_sync.ps1",
-        "tools\git_publish_v2.2.2.ps1",
+        "tools\git_publish_v2.2.3.ps1",
         "tools\configure_repository_git.ps1",
         "tools\environment_check_v2.5.1.ps1",
         "tools\validate_repository.ps1",

@@ -1,7 +1,7 @@
 ﻿# =============================================
 # Even Codex Design Desktop Workspace Generator
 #
-# Version: 2.5.1
+# Version: 2.5.2
 #
 # 功能：
 # 1. 自动识别当前项目根目录
@@ -34,7 +34,7 @@ $ErrorActionPreference = "Stop"
 
 . (Join-Path $PSScriptRoot "lib\adobe_installation.ps1")
 
-$ToolVersion = "2.5.1"
+$ToolVersion = "2.5.2"
 
 
 # =============================================
@@ -90,7 +90,7 @@ $GitStatusScript = Join-Path `
 
 $GitPublishScript = Join-Path `
     $ToolsPath `
-    "git_publish_v2.2.2.ps1"
+    "git_publish_v2.2.3.ps1"
 
 
 $EnvironmentCheckScript = Join-Path `

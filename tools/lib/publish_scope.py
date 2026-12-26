@@ -126,6 +126,9 @@ def prepare(branch, base):
         message = input("提交说明（留空取消）：").strip()
         if not message:
             raise ValueError("已取消。")
+        if "\ufffd" in message or "\x00" in message:
+            raise ValueError("提交说明包含无效字符，请检查输入编码。")
+        print("提交说明：" + message)
         confirm("提交上述内容并推送到 origin/" + branch + "。")
     elif head == base:
         print("无需发布。")
@@ -150,11 +153,14 @@ def prepare(branch, base):
         git("diff", "--cached", "--check")
         if state() != expected:
             raise ValueError("提交前检测到并发修改。")
-        git("commit", "-m", message)
+        payload = (message + "\n").encode("utf-8")
+        git("-c", "i18n.commitEncoding=UTF-8", "commit", "-F", "-", data=payload)
         current = state()
         if (current[0] != branch or git("rev-parse", "HEAD^{tree}") != tree or
                 git("rev-parse", "HEAD^").decode().strip() != head):
             raise ValueError("提交与预览不符，已停止推送。")
+        if git("cat-file", "commit", current[1]).partition(b"\n\n")[2] != payload:
+            raise ValueError("本地提交说明与预览不符，已停止推送。请检查提交和 Git 钩子。")
         head = current[1]
         print("已创建本地提交。")
     guard.outgoing(base, head)
@@ -162,6 +168,9 @@ def prepare(branch, base):
 
 
 if __name__ == "__main__":
+    # -I ignores PYTHONUTF8. Windows pipes otherwise use the ANSI code page.
+    if not sys.stdin.isatty():
+        sys.stdin.reconfigure(encoding="utf-8-sig", errors="strict")
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     try:
@@ -169,6 +178,8 @@ if __name__ == "__main__":
         if result:
             with Path(sys.argv[3]).open("x", encoding="ascii") as out:
                 out.write(result)
+    except UnicodeDecodeError:
+        sys.exit("输入不是有效的 UTF-8，请核对终端或管道编码。")
     except ValueError as exc:
         sys.exit(str(exc))
     except (EOFError, KeyboardInterrupt):

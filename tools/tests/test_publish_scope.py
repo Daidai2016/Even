@@ -227,12 +227,29 @@ class Publication(unittest.TestCase):
         self.assertFalse(self.ps(hook, payload))
         self.assertTrue(list((self.root / "work/hook-validation").glob("*.txt")))
 
+    def test_invalid_message_stops_before_staging(self):
+        with self.assertRaisesRegex(ValueError, "无效字符"):
+            self.run_plan("3", "中文\ufffd")
+        self.assertEqual(scope.state()[1], self.base)
+        self.assertFalse(self.git("diff", "--cached", "--name-only"))
+
+    def test_modified_message_stops_before_push(self):
+        def change_message(*args, **kwargs):
+            if "commit" in args and "-F" in args:
+                kwargs["data"] = b"unexpected change\n"
+            return self.git(*args, **kwargs)
+
+        with patch.object(scope, "git", side_effect=change_message):
+            with self.assertRaisesRegex(ValueError, "提交说明与预览不符"):
+                self.run_plan("3", "中文说明", "y")
+        self.assertNotEqual(scope.state()[1], self.base)
+
     def test_entry_local_only(self):
         # Exercise the actual PowerShell wrapper, pinned push and final fetch via file transport.
         tools = self.root / "tools"
         (tools / "lib").mkdir(parents=True)
         copy_guard(self.root)
-        for name in ("git_publish_v2.2.2.ps1", "lib/publish_scope.py", "lib/git_network.ps1"):
+        for name in ("git_publish_v2.2.3.ps1", "lib/publish_scope.py", "lib/git_network.ps1"):
             shutil.copyfile(ROOT / "tools" / name, tools / name)
         (tools / "validate_repository.ps1").write_text("exit 0", encoding="utf-8-sig")
         (tools / "lib/github_proxy_guard.ps1").write_text(
@@ -242,7 +259,10 @@ class Publication(unittest.TestCase):
         self.git("init", "--bare", "-q", remote)
         self.git("remote", "add", "origin", remote)
         self.git("push", "-q", "origin", "main")
-        self.ps(tools / "git_publish_v2.2.2.ps1", "2\n1\ntest\ny\n")
+        message = "修复工具箱：中文提交说明、标点与 UTF-8 🚀"
+        self.ps(tools / "git_publish_v2.2.3.ps1", f"2\n1\n{message}\ny\n")
+        raw = self.git("--git-dir=" + remote, "cat-file", "commit", "refs/heads/main")
+        self.assertEqual(raw.split(b"\n\n", 1)[1], (message + "\n").encode("utf-8"))
         self.assertNotEqual(scope.state()[1], self.base)
         self.assertEqual(self.git("rev-parse", "origin/main"), self.git("rev-parse", "HEAD"))
         self.assertEqual(self.git("show", "HEAD:a.txt"), b"edited\n")
