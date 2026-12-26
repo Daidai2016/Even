@@ -143,17 +143,29 @@ def migrate(mode):
         else:
             safe(src)
         original = files(src.resolve())
-        existing = files(dst) if dst.exists() else {}
-        # 新版受管目录可能新增策略文件；只要完整包含旧入口且共有文件一致，
-        # 就安全归档旧入口，不覆盖受管目录中的任何文件。
-        if not original or any(k not in existing or existing[k] != v for k, v in original.items()):
-            raise ValueError(f"两处内容不一致，保留原件：{name}")
+        if not original:
+            raise ValueError(f"旧入口为空，保留原件：{name}")
+        # Only compare an existing destination. A missing one needs a first copy.
+        present = os.path.lexists(dst)
+        if present:
+            existing = files(dst)
+            if any(existing.get(k) != v for k, v in original.items()):
+                raise ValueError(f"两处内容不一致，保留原件：{name}")
         for item in ITEMS:
             if item["name"].split("/")[0] == name:
                 for sub, key in entries(item).items():
                     check_id(LEGACY / item["name"] / sub, key)
-        if not dst.exists():
-            shutil.copytree(src.resolve(), dst)
+        if not present:
+            # Publish a verified copy only. Interrupted copies must not block retries.
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=dst.parent) as tmp:
+                staged = Path(tmp) / name
+                shutil.copytree(src.resolve(), staged, symlinks=True)
+                if files(staged) != original or files(src.resolve()) != original:
+                    raise ValueError("旧入口复制校验失败")
+                if os.path.lexists(dst):
+                    raise ValueError(f"迁移期间出现新目录，保留原件：{name}")
+                staged.rename(dst)
         after = files(dst)
         if any(k not in after or after[k] != v for k, v in original.items()) or files(src.resolve()) != original:
             raise ValueError("旧入口迁移校验失败")

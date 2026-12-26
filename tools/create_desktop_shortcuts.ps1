@@ -1,7 +1,7 @@
 ﻿# =============================================
 # Even Codex Design Desktop Workspace Generator
 #
-# Version: 2.5.0
+# Version: 2.5.1
 #
 # 功能：
 # 1. 自动识别当前项目根目录
@@ -34,7 +34,7 @@ $ErrorActionPreference = "Stop"
 
 . (Join-Path $PSScriptRoot "lib\adobe_installation.ps1")
 
-$ToolVersion = "2.5.0"
+$ToolVersion = "2.5.1"
 
 
 # =============================================
@@ -1073,49 +1073,35 @@ function Set-EvenFolderIcon {
             "desktop.ini"
 
 
-        if (
-            Test-Path `
-                -LiteralPath $DesktopIniFile `
-                -PathType Leaf
-        ) {
-
-            $ExistingDesktopIniItem = Get-Item `
-                -LiteralPath $DesktopIniFile `
-                -Force
-
-
-            $ExistingDesktopIniItem.Attributes = `
-                $ExistingDesktopIniItem.Attributes -band `
-                (-bnot [IO.FileAttributes]::ReadOnly)
-        }
-
-
         $DesktopIniContent = @(
             "[.ShellClassInfo]",
             "IconResource=`"$FolderIconFile`",0",
             "ConfirmFileOp=0"
         )
-
-
-        # desktop.ini 使用 UTF-16 LE，确保 Windows 资源管理器稳定读取路径。
-
-        [IO.File]::WriteAllLines(
-            $DesktopIniFile,
-            $DesktopIniContent,
-            [Text.Encoding]::Unicode
-        )
-
-
-        $DesktopIniItem = Get-Item `
-            -LiteralPath $DesktopIniFile `
-            -Force
-
-
-        $DesktopIniItem.Attributes = `
-            $DesktopIniItem.Attributes -bor `
-            [IO.FileAttributes]::Hidden -bor `
-            [IO.FileAttributes]::System
-
+        $content = ($DesktopIniContent -join "`r`n") + "`r`n"
+        $flags = [IO.FileAttributes]::Hidden -bor [IO.FileAttributes]::System
+        if (Test-Path -LiteralPath $DesktopIniFile -PathType Leaf) {
+            $original = [IO.File]::GetAttributes($DesktopIniFile)
+            if ($original -band [IO.FileAttributes]::ReparsePoint) {
+                throw "desktop.ini 为链接，已保留。"
+            }
+            # Windows 拒绝直接覆盖隐藏或系统文件。内容一致时保留原文件。
+            if ([IO.File]::ReadAllText($DesktopIniFile) -cne $content) {
+                $protected = $flags -bor [IO.FileAttributes]::ReadOnly
+                try {
+                    [IO.File]::SetAttributes($DesktopIniFile, ($original -band (-bnot $protected)))
+                    [IO.File]::WriteAllText($DesktopIniFile, $content, [Text.Encoding]::Unicode)
+                } finally {
+                    [IO.File]::SetAttributes($DesktopIniFile, $original)
+                }
+            }
+        } else {
+            [IO.File]::WriteAllText($DesktopIniFile, $content, [Text.Encoding]::Unicode)
+        }
+        $attributes = [IO.File]::GetAttributes($DesktopIniFile)
+        if (($attributes -band $flags) -ne $flags) {
+            [IO.File]::SetAttributes($DesktopIniFile, ($attributes -bor $flags))
+        }
 
         $FolderItem = Get-Item `
             -LiteralPath $FolderPath `

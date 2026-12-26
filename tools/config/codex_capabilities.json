@@ -131,6 +131,6 @@
     "firecrawl": "1.32.0"
   },
   "pluginMarketplaces": [
-    { "name": "infinite-canvas-local", "source": "https://github.com/basketikun/infinite-canvas.git", "sparse": [ ".agents/plugins", "plugins/infinite-canvas" ] }
+    { "name": "infinite-canvas-local", "source": "https://github.com/basketikun/infinite-canvas.git", "sparse": [ ".agents/plugins", "agent-plugins/infinite-canvas", "plugins/infinite-canvas" ] }
   ]
 }

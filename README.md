@@ -46,7 +46,7 @@ Windows 深目录首次克隆时，请在通过代理检查后使用 Git 的 `cl
 一键部署先同步 71 个全局技能到当前用户的 `.codex/skills`，再处理插件。全部 71 项仅手动触发，输入 `$技能ID` 调用，例如 `$systematic-debugging`。单独核验可运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/sync_codex_capabilities.ps1 -SkillsOnly -CheckOnly -NoPause`。
 
 - 新电脑使用 8 个仓库技能、55 个固定版本的公开技能和 8 个兼容入口。同步范围为技能 ID、中文界面和调用策略。已安装的第三方正文、其他技能和本机工具环境保留。公开版本或兼容入口可能与个人改写版不同。
-- 旧目录中内容一致的受管副本移到用户目录下的 `.codex/backups/skill-sync`，冲突会中止并保留原件。下载失败可重试，已装好的技能不会重复下载。
+- 仅有旧入口时，先校验技能 ID 并复制到新目录。新目录已存在时，须包含旧入口的全部文件且内容一致。核验通过后将旧入口移到用户目录下的 `.codex/backups/skill-sync`，冲突会中止并保留原件。下载失败可重试，已装好的技能不会重复下载。
 - 同步会补装当前用户缺少的 `browser-use`、`dws` 和 `firecrawl`，版本见能力清单。保留已有可用版本，命令异常时报告错误。只读检查仅核验版本。
 - Browser Use 由 uv 隔离安装，缺少 uv 时临时通过 pip 获取。另两个命令使用 npm 全局目录，保留新生成的 PowerShell 启动文件为包内备份，优先使用 `.cmd`。安装不自动登录、不写入密钥、不额外分发技能。
 - 使用手册、OpenMontage 项目、模型和凭据不随 Git 同步。依赖本机程序的技能需另备运行环境。

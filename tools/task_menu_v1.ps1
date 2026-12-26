@@ -1,4 +1,4 @@
-﻿# Toolbox v2.0.0. Windows PowerShell 5.1.
+﻿# Toolbox v2.0.1. Windows PowerShell 5.1.
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
@@ -68,6 +68,17 @@ while ($true) {
         if (!$maintenance.Contains($choice)) { Write-Host '编号无效，请重新输入。' -ForegroundColor Yellow; continue }
     }
     $entry = $menu[$choice]
+    if ($entry[1] -eq 'lib\skill_reference.ps1') {
+        # The local Skill server lives beyond the menu. Do not wait on its process tree.
+        $code = 0
+        try { & (Join-Path $PSScriptRoot $entry[1]) }
+        catch {
+            Write-Host '速查表启动失败，请检查 Python 和页面文件。' -ForegroundColor Red
+            $code = 1
+        }
+        if (Show-ToolboxAfterTask $code) { continue }
+        exit $code
+    }
     if ($entry[1] -eq 'dev_proxy_sync\proxy_menu_v1.ps1') {
         $code = Invoke-SubMenu $entry[1] @{ Task = $true; FromMenu = $true; InProcess = $true }
         if ($code -eq $ToolboxParentCode) { $menu = $main; continue }

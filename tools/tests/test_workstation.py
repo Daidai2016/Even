@@ -158,6 +158,22 @@ shutil.rmtree(skills.DEST/"sample")
                            cwd=self.repo, env=self.env, capture_output=True, timeout=30)
         self.assertEqual(r.returncode, 3, r.stderr)
 
+    def test_legacy_first_copy_and_repeat(self):
+        import sys
+        legacy = self.install.parents[1] / ".agents/skills/dws"
+        put(legacy / "SKILL.md", "---\nname: dws\ndescription: offline\n---\n")
+        put(legacy / "references/local.md", "personal")
+        before = files(legacy)
+        command = "import sys; sys.path.insert(0, 'tools/lib'); import global_skills as g; g.migrate('apply')"
+        self.cmd(sys.executable, "-I", "-B", "-c", command)
+        self.assertFalse(legacy.exists())
+        self.assertEqual(files(self.install / "dws"), before)
+        self.cmd(sys.executable, "-I", "-B", "-c", command)
+        backups = list((self.install.parent / "backups/skill-sync").glob("*/legacy/dws"))
+        self.assertEqual(len(backups), 1)
+        self.assertEqual(files(backups[0]), before)
+        self.assertEqual(files(self.install / "dws"), before)
+
     def test_legacy_conflict(self):
         legacy = self.install.parents[1] / ".agents/skills/dws"
         one = put(legacy / "SKILL.md", "personal legacy")

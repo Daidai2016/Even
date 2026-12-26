@@ -2,9 +2,10 @@
 # Windows PowerShell 5.1 / UTF-8 with BOM
 
 function Get-CodexVersionResult {
+    param([string]$Executable = "codex")
     # Application includes both standalone .exe and npm .cmd launchers.
     # Resolve the actual launcher without relying on an npm installation path.
-    $Command = Get-Command "codex" -CommandType Application `
+    $Command = Get-Command $Executable -CommandType Application `
         -ErrorAction SilentlyContinue | Select-Object -First 1
 
     $Result = [pscustomobject]@{
@@ -52,7 +53,7 @@ function Get-CodexVersionResult {
 }
 
 
-# Read-only CLI lists v1.2. Never log the raw response.
+# Read-only CLI lists v1.2.1. Never log the raw response.
 function Read-CodexListJson {
     param([string]$CliPath, [string]$Folder, [string[]]$Query, [int]$TimeoutSeconds = 30)
     $scoped = $Query.Count -eq 5 -and ($Query -join ' ') -cmatch '\Aplugin list --marketplace [a-z0-9][a-z0-9_-]* --json\z'
@@ -84,12 +85,22 @@ function Read-RemoteInstalledPlugins {
     # app-server refreshes .system skills on startup. Match the desktop build if installed.
     param([string]$CliPath)
     $cli = $CliPath
-    if (Get-Command Get-AppxPackage -ErrorAction SilentlyContinue) {
-        $app = Get-AppxPackage -Name OpenAI.Codex -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($app.InstallLocation) {
-            $binary = Join-Path $app.InstallLocation 'app\resources\codex.exe'
-            if (Test-Path -LiteralPath $binary -PathType Leaf) { $cli = $binary }
+    # WindowsApps can expose a file that this user cannot execute. Only prefer
+    # the desktop build after a successful launch. Never retry a failed RPC as local data.
+    try {
+        if (Get-Command Get-AppxPackage -ErrorAction SilentlyContinue) {
+            $app = Get-AppxPackage -Name OpenAI.Codex -ErrorAction Stop | Select-Object -First 1
+            if ($app.InstallLocation) {
+                $binary = Join-Path $app.InstallLocation 'app\resources\codex.exe'
+                if ($binary -ne $CliPath -and (Test-Path -LiteralPath $binary -PathType Leaf)) {
+                    $desktop = Get-CodexVersionResult -Executable $binary
+                    if ($desktop.Success) { $cli = $desktop.Path }
+                }
+            }
         }
+    } catch {
+        # Appx discovery is optional. The caller already checked the CLI on PATH.
+        $cli = $CliPath
     }
     $result = & python.exe -I -B (Join-Path $PSScriptRoot 'remote_plugins.py') $cli
     if ($LASTEXITCODE) { throw '无法读取远程账户的已安装插件列表。' }
